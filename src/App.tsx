@@ -86,22 +86,22 @@ function FieldSlot({ unit, side, slot, selected, target, deployable, ready, onCl
   )
 }
 
-function HandCard({ card, playable, selected, reason, offset, onClick }: {
-  card: Card; playable: boolean; selected: boolean; reason: string | null; offset: number; onClick: (keyboard: boolean) => void
+function HandCard({ card, playable, selected, previewOpen, reason, offset, onClick }: {
+  card: Card; playable: boolean; selected: boolean; previewOpen: boolean; reason: string | null; offset: number; onClick: () => void
 }) {
   const pointer = useRef<{ x: number; y: number } | null>(null)
   const moved = useRef(false)
   const [pressed, setPressed] = useState(false)
   const fan = { '--card-offset': offset, '--card-tilt': `${offset * 2.2}deg`, '--card-drop': `${Math.abs(offset) * 3}px` } as CSSProperties
   return (
-    <button type="button" className={`hand-card ${playable ? 'playable' : 'blocked'}${selected ? ' selected' : ''}${pressed ? ' pressed' : ''}`}
+    <button type="button" className={`hand-card ${playable ? 'playable' : 'blocked'}${selected ? ' selected' : ''}${previewOpen ? ' preview-open' : ''}${pressed ? ' pressed' : ''}`}
       aria-pressed={selected} style={fan}
       onPointerDown={(event) => { if (event.isPrimary && event.button === 0) { pointer.current = { x: event.clientX, y: event.clientY }; moved.current = false; setPressed(true) } }}
       onPointerMove={(event) => { const start = pointer.current; if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) { moved.current = true; setPressed(false) } }}
       onPointerUp={() => { pointer.current = null; setPressed(false) }}
       onPointerCancel={() => { pointer.current = null; moved.current = true; setPressed(false) }}
       onPointerLeave={() => { if (pointer.current) moved.current = true; pointer.current = null; setPressed(false) }}
-      onClick={(event) => { if (event.detail === 0 || !moved.current) onClick(event.detail === 0); moved.current = false }}
+      onClick={(event) => { if (event.detail === 0 || !moved.current) onClick(); moved.current = false }}
       aria-label={`${card.name}, custo ${card.cost}. ${cardText(card)} ${reason ?? 'Jogável.'}`}>
       <span className="cost" title="Custo de energia">{card.cost}</span>
       {playable && <span className="playable-card-mark" aria-hidden="true">✓</span>}
@@ -113,6 +113,72 @@ function HandCard({ card, playable, selected, reason, offset, onClick }: {
         {card.kind === 'unit' && <Stats attack={card.attack} health={card.health} />}
       </span>
     </button>
+  )
+}
+
+function CardPreview({ card, reason, needsTarget, onConfirm, onClose }: {
+  card: Card; reason: string | null; needsTarget: boolean; onConfirm: (keyboard: boolean) => void; onClose: () => void
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const gesture = useRef<{ x: number; y: number; id: number } | null>(null)
+  const suppressClick = useRef(false)
+  const [drag, setDrag] = useState(0)
+  const [dragging, setDragging] = useState(false)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (dialog && !dialog.open) dialog.showModal()
+  }, [])
+
+  return (
+    <dialog ref={dialogRef} className="card-preview-layer" aria-label={`Carta ampliada: ${card.name}`}
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
+      <button type="button" className={`card-preview ${reason ? 'blocked' : 'playable'}${dragging ? ' dragging' : ''}`}
+        style={{ '--preview-drag': `${drag}px` } as CSSProperties}
+        aria-label={`${card.name}, custo ${card.cost}.${card.kind === 'unit' ? ` ${card.attack} ataque e ${card.health} vida.` : ''} ${cardText(card)} ${reason ?? (needsTarget ? 'Confirme para escolher um alvo.' : 'Toque para jogar.')} Deslize para baixo ou pressione Esc para retornar à mão.`}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return
+          gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId }
+          suppressClick.current = false
+          event.currentTarget.setPointerCapture(event.pointerId)
+        }}
+        onPointerMove={(event) => {
+          const start = gesture.current
+          if (!start || start.id !== event.pointerId) return
+          const dx = event.clientX - start.x
+          const dy = event.clientY - start.y
+          if (Math.hypot(dx, dy) > 12) { suppressClick.current = true; setDragging(true) }
+          setDrag(Math.max(0, dy))
+        }}
+        onPointerUp={(event) => {
+          const start = gesture.current
+          gesture.current = null
+          setDragging(false)
+          setDrag(0)
+          if (!start || start.id !== event.pointerId) return
+          const dx = event.clientX - start.x
+          const dy = event.clientY - start.y
+          if (Math.hypot(dx, dy) > 12) suppressClick.current = true
+          if (dy > 68 && dy > Math.abs(dx)) onClose()
+        }}
+        onPointerCancel={() => { gesture.current = null; suppressClick.current = true; setDragging(false); setDrag(0) }}
+        onClick={(event) => {
+          if (event.detail === 0 || !suppressClick.current) onConfirm(event.detail === 0)
+          suppressClick.current = false
+        }}>
+        <span className="cost" title="Custo de energia">{card.cost}</span>
+        <Art index={card.art} className="preview-art" />
+        <span className="preview-copy">
+          <span className="card-type">{card.kind === 'unit' ? 'Unidade' : 'Tática'}</span>
+          <strong>{card.name}</strong>
+          <span className="card-desc">{cardText(card)}</span>
+          {card.kind === 'unit' && <Stats attack={card.attack} health={card.health} />}
+          <span className="preview-status">{reason ?? (needsTarget ? 'Toque para escolher um alvo' : 'Toque para jogar')}</span>
+          <span className="preview-handle" aria-hidden="true">⌄</span>
+        </span>
+      </button>
+    </dialog>
   )
 }
 
@@ -157,6 +223,7 @@ function Dialog({ children, onClose }: { children: ReactNode; onClose: () => voi
 export function App() {
   const [match, setMatch] = useState(loadMatch)
   const [selection, setSelection] = useState<Selection | null>(null)
+  const [previewOpen, setPreviewOpen] = useState(false)
   const [modal, setModal] = useState<Modal>(null)
   const turnHeading = useRef<HTMLHeadingElement>(null)
   const handRef = useRef<HTMLDivElement>(null)
@@ -166,17 +233,17 @@ export function App() {
   useEffect(() => {
     if (!focusTarget.current) return
     focusTarget.current = false
-    document.querySelector<HTMLButtonElement>('.slot.deployable, .slot.target, .core.target, .selection-inspector .primary')?.focus()
-  }, [selection])
+    document.querySelector<HTMLButtonElement>('.slot.deployable, .slot.target, .core.target')?.focus({ preventScroll: true })
+  }, [selection, previewOpen])
 
   useEffect(() => {
-    if (!selection || modal) return
+    if (!selection || modal || previewOpen) return
     function escape(event: KeyboardEvent) {
       if (event.key === 'Escape') setSelection(null)
     }
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
-  }, [selection, modal])
+  }, [selection, modal, previewOpen])
 
   useEffect(() => {
     const hand = handRef.current
@@ -216,18 +283,20 @@ export function App() {
   })
   const selectedId = selection && 'hand' in selection ? match?.sides.player.hand[selection.hand] : undefined
   const selectedCard = selectedId ? getCard(selectedId) : null
-  const immediate = chosen.find((action) => action.kind === 'cast' && action.target === null)
+  const needsTarget = chosen.length > 1 && chosen.every((action) => action.kind === 'cast')
   const status = match?.winner ? (match.winner === 'player' ? 'Vitória!' : 'Derrota') : canPlay ? 'Seu turno' : 'Turno da IA'
 
   function start() {
     setModal(null)
     setSelection(null)
+    setPreviewOpen(false)
     setMatch(createMatch())
   }
 
   function perform(action: Action) {
     setMatch((current) => current?.active === 'player' && current === match ? applyAction(current, action) : current)
     setSelection(null)
+    setPreviewOpen(false)
   }
 
   function targetAction(target: Target) {
@@ -241,21 +310,26 @@ export function App() {
     if (action) perform(action)
   }
 
-  function tapHand(hand: number, keyboard: boolean, playable: boolean) {
-    if (selection && 'hand' in selection && selection.hand === hand) {
-      const deploy = chosen.find((action) => action.kind === 'deploy')
-      const cast = chosen.length === 1 && chosen[0]?.kind === 'cast' ? chosen[0] : null
-      if (deploy || cast) {
-        perform((deploy ?? cast)!)
-      } else if (!chosen.length) {
-        setSelection(null)
-      } else {
-        document.querySelector<HTMLButtonElement>('.slot.target, .core.target')?.focus({ preventScroll: true })
-      }
-      return
-    }
-    focusTarget.current = keyboard && playable
+  function tapHand(hand: number) {
     setSelection({ hand })
+    setPreviewOpen(true)
+  }
+
+  function closePreview() {
+    setPreviewOpen(false)
+    setSelection(null)
+  }
+
+  function confirmPreview(keyboard: boolean) {
+    const deploy = chosen.find((action) => action.kind === 'deploy')
+    const cast = chosen.length === 1 && chosen[0]?.kind === 'cast' ? chosen[0] : null
+    const action = deploy ?? cast
+    if (action) perform(action)
+    else if (!chosen.length) closePreview()
+    else {
+      focusTarget.current = keyboard
+      setPreviewOpen(false)
+    }
   }
 
   function blockedReason(card: Card, playable: boolean): string | null {
@@ -266,18 +340,6 @@ export function App() {
     if (card.kind === 'unit') return 'Seu campo está cheio.'
     if (card.effect.kind === 'draw') return 'Baralho vazio.'
     return 'Sem alvos válidos.'
-  }
-
-  function hint() {
-    if (selectedCard) {
-      const reason = blockedReason(selectedCard, chosen.length > 0)
-      if (reason) return reason
-    }
-    if (match?.winner || !canPlay) return null
-    if (immediate) return 'Toque novamente na carta para comprar ou confirme.'
-    if (selectedCard?.kind === 'unit') return 'Toque na carta novamente para invocar, ou escolha uma posição.'
-    if (selectedCard || selection) return 'Escolha um dos alvos destacados.'
-    return 'Selecione uma carta ou uma unidade pronta para atacar.'
   }
 
   return (
@@ -355,14 +417,6 @@ export function App() {
             <section className="hand-panel" aria-label="Sua mão">
               <div className="section-heading"><h2>Sua mão <span>{match.sides.player.hand.length}</span></h2>
                 <span>{handOverflow ? 'Deslize ↔ · ' : ''}▥ {match.sides.player.deck.length} no baralho</span></div>
-              <div className="selection-inspector">
-                <div className="selection-copy" aria-live="polite">
-                  {selectedCard && <p className="selected-info"><strong>{selectedCard.name}</strong> · {selectedCard.cost} energia · {selectedCard.kind === 'unit' ? `${selectedCard.attack} ataque · ${selectedCard.health} vida · ` : ''}{cardText(selectedCard)}</p>}
-                  <p className="turn-hint">{hint() ?? (match.winner ? (match.winner === 'player' ? 'O núcleo da Forja Rubra foi destruído.' : 'Seu núcleo foi destruído.') : 'A Forja Rubra está jogando.')}</p>
-                </div>
-                {immediate && <button type="button" className="primary" onClick={() => perform(immediate)}>Jogar tática <span aria-hidden="true">→</span></button>}
-                {selection && <button type="button" className="cancel-selection secondary" onClick={() => setSelection(null)} aria-label="Cancelar seleção">×</button>}
-              </div>
               <div className="hand-cards" ref={handRef} style={{ '--hand-count': match.sides.player.hand.length } as CSSProperties}>
                 {match.sides.player.hand.length === 0 && <p className="empty-hand">Você está sem cartas na mão.</p>}
                 {match.sides.player.hand.map((id, hand) => {
@@ -370,19 +424,17 @@ export function App() {
                   const card = getCard(id)
                   const playable = actions.some((action) => 'hand' in action && action.hand === hand)
                   return <HandCard key={`${hand}-${id}`} card={card} offset={hand - (match.sides.player.hand.length - 1) / 2}
-                    playable={playable} reason={blockedReason(card, playable)}
-                    selected={selected} onClick={(keyboard) => tapHand(hand, keyboard, playable)} />
+                    playable={playable} reason={blockedReason(card, playable)} previewOpen={previewOpen && selected}
+                    selected={selected} onClick={() => tapHand(hand)} />
                 })}
               </div>
             </section>
 
-            <section className="history-panel" aria-label="Registro da partida">
-              <div className="section-heading"><h2>Registro da partida</h2></div>
-              <ol>{match.log.map((message, index) => <li key={`${index}-${message}`}>{message}</li>)}</ol>
-            </section>
           </div>
         )}
       </main>
+      {previewOpen && selectedCard && <CardPreview card={selectedCard} reason={blockedReason(selectedCard, chosen.length > 0)}
+        needsTarget={needsTarget} onConfirm={confirmPreview} onClose={closePreview} />}
       {modal && <Dialog onClose={() => setModal(null)}>
         <div className="dialog-heading"><h2 id="dialog-title">{modal === 'rules' ? 'Como jogar' : 'Reiniciar a partida?'}</h2>
           <button className="quiet" aria-label="Fechar" onClick={() => setModal(null)}>×</button></div>
@@ -390,7 +442,7 @@ export function App() {
           <ol className="rules-list">
             <li>Reduza o núcleo adversário de {CORE_HEALTH} a zero para vencer.</li>
             <li>A cada novo turno, compre uma carta e reponha a energia. Sua capacidade sobe em 1, até 7.</li>
-            <li>Toque numa carta para inspecioná-la. Toque novamente para jogar ou escolha uma posição ou alvo válido. Cartas bloqueadas retornam à mão.</li>
+            <li>Toque numa carta para ampliá-la e toque nela novamente para jogar. Deslize a carta ampliada para baixo para devolvê-la à mão. Táticas com vários alvos pedem que você escolha um destino.</li>
             <li>Unidades atacam uma vez por turno a partir do turno seguinte. Em combate, ambas causam dano. Atacantes precisam mirar uma Guarda inimiga quando houver uma em campo.</li>
             <li>Se o baralho acabar, cada tentativa de compra causa dano crescente ao seu núcleo.</li>
           </ol>

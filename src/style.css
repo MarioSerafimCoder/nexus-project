@@ -68,7 +68,7 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
 .layout.in-match .page-title { margin-bottom: 12px }
 .layout.in-match h1 { font-size: clamp(26px, 4vw, 36px) }
 .game-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; align-items: start }
-.arena-panel, .history-panel, .hand-panel { border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); min-width: 0 }
+.arena-panel, .hand-panel { border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); min-width: 0 }
 .arena-panel {
   overflow: hidden;
   border-color: #45555d;
@@ -243,8 +243,6 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
 .turn-heading h2 { margin-top: 2px; font-size: 20px; letter-spacing: -.04em; line-height: 1.04 }
 .turn-dot { background: var(--rose); box-shadow: none }
 .turn-dot.active { background: var(--mint); box-shadow: 0 0 11px #aaff9166 }
-.turn-hint { color: var(--muted); font-size: 13px; line-height: 1.4 }
-.selected-info { color: #d4e4df; font-size: 12px }
 .turn-buttons { width: 100%; display: grid; gap: 5px }
 .turn-buttons button { padding: 8px; gap: 7px; justify-content: center; text-align: center }
 
@@ -253,33 +251,6 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
 .section-heading h2 { font-size: 16px; letter-spacing: -.02em }
 .section-heading > span, .section-heading h2 span { font: 11px var(--mono); color: var(--muted) }
 .section-heading h2 span { margin-left: 3px }
-.selection-inspector {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 68px;
-  padding: 7px 8px;
-  border: 1px solid #34454a;
-  border-left: 2px solid #698f75;
-  border-radius: 5px;
-  background: #10191d;
-}
-.selection-copy { flex: 1; display: grid; gap: 3px; min-width: 0; color: #bacac7; font-size: 13px; line-height: 1.3; overflow-wrap: anywhere }
-.selection-copy strong { color: #edf2ed }
-.selection-copy .stats { font-size: 13px }
-.selection-inspector .primary { flex: none; padding: 6px 10px; gap: 5px }
-.cancel-selection {
-  flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 4px 7px;
-  border: 1px solid #52635f;
-  border-radius: 5px;
-  background: #1b2a2c;
-  justify-content: center;
-  font-size: 22px;
-}
-.cancel-selection:active { background: #304640 }
 .hand-cards {
   display: flex;
   align-items: stretch;
@@ -320,12 +291,17 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
 .hand-card .hand-art { pointer-events: none }
 .hand-card.selected, .hand-card:focus-visible {
   z-index: 3;
-  transform: translateY(-10px) scale(1.045) rotate(0deg);
+  transform: translateY(-5px) rotate(0deg);
   border-color: var(--mint);
   outline-offset: -2px;
   box-shadow: 0 0 0 1px #aaff91, 0 0 18px #aaff914d, 0 8px 15px #0009;
 }
-.hand-card.blocked.selected { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 0 18px #f2cc8640, 0 8px 15px #0009 }
+.hand-card.blocked.selected { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 0 10px #f2cc8640, 0 8px 15px #0009 }
+.hand-card.preview-open {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(var(--card-drop, 0px)) rotate(var(--card-tilt, 0deg));
+}
 .hand-card:active, .hand-card.pressed {
   border-color: var(--mint);
   filter: brightness(1.14);
@@ -343,11 +319,6 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
 .hand-copy .stats { margin-top: auto; padding-top: 3px; justify-content: space-between; width: 100% }
 .empty-hand { margin: 8px 0; color: var(--muted); font-size: 13px }
 
-.history-panel { padding: 12px 14px; align-self: stretch }
-.history-panel ol { list-style: none; padding: 0; color: var(--muted); max-height: 154px; overflow: auto; scrollbar-width: thin; font-size: 12px; line-height: 1.35 }
-.history-panel li { padding: 5px 0; border-bottom: 1px solid #29363b }
-.history-panel li:first-child { color: #e0ebe5 }
-
 dialog { width: min(92vw, 465px); max-height: 90vh; overflow: auto; margin: auto; padding: 20px; background: #161f24; color: #edf2ed; border: 1px solid #435956; border-radius: 10px }
 dialog::backdrop { background: #050a0cc9 }
 dialog .primary { min-width: 112px }
@@ -358,6 +329,129 @@ dialog .primary { min-width: 112px }
 .rules-list li + li { margin-top: 6px }
 .dialog-actions { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px }
 dialog > p { color: var(--muted); font-size: 14px }
+
+/* Full-screen card inspection and swipe-to-dismiss. */
+dialog.card-preview-layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.card-preview-layer[open] { display: grid; place-items: center }
+.card-preview-layer::backdrop { background: #050b10cd; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px) }
+body:has(.card-preview-layer[open]) { overflow: hidden }
+.card-preview {
+  --preview-accent: var(--amber);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(300px, calc(100vw - 40px));
+  max-height: 82vh;
+  max-height: 82dvh;
+  padding: 3px;
+  border: 2px solid var(--preview-accent);
+  border-radius: 13px;
+  color: #f0f6f0;
+  background: #112026;
+  text-align: left;
+  box-shadow: 0 0 0 3px #0a1519, 0 0 40px #b1e5a52c, 0 25px 55px #000a;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateY(var(--preview-drag, 0px));
+  transition: transform .2s cubic-bezier(.2, .75, .25, 1), filter .1s ease;
+  animation: preview-reveal .19s cubic-bezier(.18, .75, .25, 1) both;
+}
+.card-preview.playable, .card-preview:has(.playable-card-mark) { --preview-accent: var(--mint) }
+.card-preview.dragging { transition: none; animation: none; cursor: grabbing }
+.card-preview:active { filter: brightness(1.06) }
+.card-preview:focus-visible { outline-color: var(--preview-accent); outline-offset: 5px }
+.preview-art {
+  position: relative;
+  display: block;
+  flex: 0 1 auto;
+  align-self: center;
+  width: 100%;
+  max-width: 44vh;
+  max-width: 44dvh;
+  border-radius: 8px 8px 0 0;
+  pointer-events: none;
+}
+.preview-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #101a2130, transparent 35%, transparent 76%, #101e25ba) }
+.card-preview .cost {
+  top: 11px;
+  left: 11px;
+  width: 43px;
+  height: 43px;
+  border-color: var(--preview-accent);
+  color: #efffea;
+  font: 800 26px var(--mono);
+  background: #122728e8;
+  box-shadow: 0 3px 14px #000a;
+}
+.card-preview .playable-card-mark {
+  top: 11px;
+  right: 11px;
+  left: auto;
+  width: 29px;
+  height: 29px;
+  font-size: 19px;
+}
+.preview-copy {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  gap: 6px;
+  padding: 12px 13px 8px;
+  background: linear-gradient(135deg, #233238, #142025 56%);
+  border-top: 1px solid #53756a;
+  border-radius: 0 0 8px 8px;
+  overflow-wrap: anywhere;
+}
+.preview-copy .card-type { font-size: 11px; color: #b7cbc2 }
+.preview-copy strong { font-size: clamp(22px, 6.4vw, 26px); line-height: 1.06; letter-spacing: -.025em }
+.preview-copy .card-desc { font-size: 15px; line-height: 1.34; color: #d6e2de }
+.preview-copy .stats { justify-content: space-between; gap: 8px; font-size: 22px; line-height: 1.12 }
+.preview-copy .stats span { flex: 1; padding: 4px 7px; text-align: center; border-radius: 5px }
+.preview-status {
+  display: block;
+  padding: 7px 8px;
+  border: 1px solid var(--preview-accent);
+  border-radius: 5px;
+  color: var(--preview-accent);
+  background: #0e181d;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.preview-handle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 15px;
+  margin: 1px auto 0;
+  color: #a3beb4;
+  font-size: 24px;
+  line-height: .8;
+}
+@keyframes preview-reveal {
+  from { opacity: 0; scale: .88; translate: 0 26px }
+  to { opacity: 1; scale: 1; translate: 0 0 }
+}
 
 @media (hover: hover) and (pointer: fine) {
   .hand-card:hover:not(.selected, .pressed, :active) { filter: brightness(1.1); border-color: #b0c8be }
@@ -408,18 +502,11 @@ dialog > p { color: var(--muted); font-size: 14px }
   .turn-heading { gap: 3px }
   .turn-heading .eyebrow { font-size: 9px }
   .turn-heading h2 { margin-top: 1px; font-size: 16px }
-  .turn-hint { font-size: 11px }
-  .selected-info { font-size: 11px }
   .turn-buttons button { width: 100%; min-width: 0; min-height: 44px; padding: 4px; font-size: 11px; gap: 3px; line-height: 1.12; overflow-wrap: anywhere }
   .turn-buttons button > span { flex: none }
   .hand-panel { padding: 7px 7px 0 }
-  .history-panel { padding: 7px }
   .hand-panel .section-heading { margin-bottom: 5px }
   .hand-panel .section-heading > span { font-size: 10px; text-align: right }
-  .selection-inspector { min-height: 58px; padding: 5px 6px; gap: 4px }
-  .selection-copy { font-size: 11px; line-height: 1.3 }
-  .selection-inspector .primary { max-width: 84px; padding: 5px 6px; font-size: 11px; line-height: 1.1; text-align: center }
-  .cancel-selection { padding: 4px; width: 44px }
   .hand-cards { gap: 3px; padding: 20px 8px 11px }
   .hand-card { flex-basis: clamp(99px, 26vw, 128px); grid-template-rows: 68px 1fr }
   .hand-cards:has(> .hand-card:nth-child(4)) .hand-card + .hand-card { margin-left: -24px }
@@ -431,8 +518,6 @@ dialog > p { color: var(--muted); font-size: 14px }
   .hand-copy .stats span { padding: 1px 2px }
   .cost { width: 24px; height: 24px; font-size: 15px }
   .playable-card-mark { left: 5px; right: auto; top: 33px; width: 17px; height: 17px; font-size: 11px }
-  .hand-card.selected, .hand-card:focus-visible { transform: translateY(-13px) scale(1.065) rotate(0deg) }
-  .history-panel ol { max-height: 96px }
   .duel-art { min-height: 240px; height: 60vw }
   .duel-art .art { width: 68% }
   .duel-meet .mark { width: 35px; height: 35px }
@@ -475,15 +560,38 @@ dialog > p { color: var(--muted); font-size: 14px }
   .battlefield { padding-block: 5px }
   .slot { height: clamp(57px, 17vw, 73px) }
   .midline { margin-block: 3px }
-  .selection-inspector { min-height: 53px; padding-block: 4px }
   .hand-cards { padding-top: 19px; padding-bottom: 6px }
   .hand-card { grid-template-rows: 62px 1fr }
   .hand-copy { padding-block: 4px }
 }
 
+@media (max-height: 560px) {
+  .preview-art { max-width: 34vh; max-width: 34dvh }
+  .preview-copy { gap: 4px; padding: 8px 11px 5px }
+  .preview-copy strong { font-size: 22px }
+  .preview-copy .card-desc { font-size: 13px }
+  .preview-copy .stats { font-size: 18px }
+  .preview-status { padding: 4px 6px; font-size: 11px }
+  .preview-handle { margin-block: 0 }
+}
+
+@media (orientation: landscape) and (max-height: 470px) and (min-width: 530px) {
+  .card-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    width: min(510px, calc(100vw - 38px));
+  }
+  .preview-art { width: 100%; max-width: 100%; align-self: center; border-radius: 8px 0 0 8px }
+  .preview-copy { align-content: center; border-top: none; border-left: 1px solid #53756a; border-radius: 0 8px 8px 0 }
+  .card-preview .playable-card-mark { left: calc(50% - 38px); right: auto }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition: none !important }
   .hand-card.selected, .hand-card:focus-visible { transform: rotate(0deg) }
+  .hand-card.preview-open { transform: translateY(var(--card-drop, 0px)) rotate(var(--card-tilt, 0deg)) }
   .hand-card:active .hand-art, .hand-card.pressed .hand-art { transform: none }
   .slot[aria-disabled=false]:active, .core.target:active { transform: none }
+  .card-preview { animation: none }
 }
