@@ -7,6 +7,7 @@ test('a arena continua recebendo cliques depois de impactos e rolagem', async ({
   match.sides.player.board[1] = { card: 'aegis', health: 4, ready: true }
   await page.addInitScript((state) => localStorage.setItem('nexus-match-v1', JSON.stringify(state)), match)
   await page.goto('/')
+  await page.getByRole('button', { name: 'Continuar partida' }).click()
   const first = page.locator('[data-combat-anchor="player-0"]')
   const second = page.locator('[data-combat-anchor="player-1"]')
   await first.click()

@@ -5,6 +5,11 @@ import type { CombatVisual } from './CombatFx.tsx'
 import { DrawMotion } from './DrawMotion.tsx'
 import { PreviewMotion, useHandCardDrag } from './PreviewMotion.tsx'
 import { TargetGuide } from './TargetGuide.tsx'
+import { PlayerLobby } from './PlayerLobby.tsx'
+import type { Difficulty } from './lobby-types.ts'
+import { defaultPlayerDeck, validateDeck } from './game/decks.ts'
+import { MATCH_CONFIG_SAVE, PROFILE_SAVE, readMatchConfig, readProfile } from './player-profile.ts'
+import { isReducedMotion } from './motion.ts'
 import { PlaytestDialog } from './PlaytestDialog.tsx'
 import { abandonRun, beginRun, emptyLedger, finishRun, PLAYTEST_SAVE, rateRun, restoreLedger } from './playtest.ts'
 import type { Ledger } from './playtest.ts'
@@ -28,7 +33,7 @@ const pilots = {
 }
 
 type Selection = { hand: number } | { slot: number }
-type Modal = 'rules' | 'restart' | 'playtest' | 'review' | null
+type Modal = 'rules' | 'restart' | 'replace' | 'playtest' | 'review' | null
 type Combat = { before: Match; beforeHandIds: number[]; visual: CombatVisual; landed: boolean; announcement: string }
 
 function anchor(target: Target): string {
@@ -185,24 +190,6 @@ function Energy({ energy, capacity }: { energy: number; capacity: number }) {
   </div>
 }
 
-function Lobby({ onStart }: { onStart: () => void }) {
-  return (
-    <section className="lobby" aria-label="Nova partida">
-      <div className="duel-art">
-        <Art index={0} className="duel-player" />
-        <Art index={4} className="duel-opponent" />
-        <div className="duel-meet"><Mark /></div>
-        <div className="duel-name"><span>Você</span><strong>Vanguarda Prisma</strong></div>
-        <div className="duel-name hostile"><span>Adversário · IA</span><strong>Forja Rubra</strong></div>
-      </div>
-      <div className="lobby-footer">
-        <div><h2>Duelo de núcleos</h2><p>Mobilize suas unidades e reduza o núcleo inimigo a zero.</p></div>
-        <button type="button" className="primary" onClick={onStart}>Iniciar partida <span aria-hidden="true">→</span></button>
-      </div>
-    </section>
-  )
-}
-
 function Dialog({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -216,6 +203,10 @@ function Dialog({ children, onClose }: { children: ReactNode; onClose: () => voi
 
 export function App() {
   const [committedMatch, setMatch] = useState(loadMatch)
+  const [view, setView] = useState<'lobby' | 'game'>('lobby')
+  const [profile, setProfile] = useState(readProfile)
+  const [matchConfig, setMatchConfig] = useState(readMatchConfig)
+  const [pendingDifficulty, setPendingDifficulty] = useState<Difficulty | null>(null)
   const [ledger, setLedger] = useState(loadLedger)
   const [playtestLink, setPlaytestLink] = useState(loadPlaytestLink)
   const currentMatch = useRef(committedMatch)
@@ -242,6 +233,19 @@ export function App() {
   }, [])
 
   useEffect(() => stopCombat, [stopCombat])
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.reducedMotion = String(profile.settings.reducedMotion)
+    return () => { delete document.documentElement.dataset.reducedMotion }
+  }, [profile.settings.reducedMotion])
+
+  useEffect(() => {
+    try { localStorage.setItem(PROFILE_SAVE, JSON.stringify(profile)) } catch { /* Preferências mantidas nesta sessão. */ }
+  }, [profile])
+
+  useEffect(() => {
+    try { localStorage.setItem(MATCH_CONFIG_SAVE, JSON.stringify(matchConfig)) } catch { /* Configuração mantida nesta sessão. */ }
+  }, [matchConfig])
 
   useLayoutEffect(() => {
     if (combat) { hadCombat.current = true; return }
@@ -287,7 +291,7 @@ export function App() {
         return rect ? [{ impact, rect }] : []
       })
       if (impacts.length || playedCard) {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const reduced = isReducedMotion()
         const lead = !reduced && action.kind === 'cast' && action.target ? SPELL_REVEAL : 0
         const delay = reduced ? 0 : IMPACT_AT + lead
         const sourceCard = 'hand' in action && before.active === 'player'
@@ -324,7 +328,7 @@ export function App() {
     if (match !== committedMatch || !handPositions.current) return
     const positions = handPositions.current
     handPositions.current = null
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (isReducedMotion()) return
     const animations: Animation[] = []
     for (const { instance, rect } of positions) {
       const card = handRef.current?.querySelector<HTMLElement>(`[data-hand-instance="${instance}"]`)
@@ -381,11 +385,11 @@ export function App() {
   }, [committedMatch, playtestLink])
 
   useEffect(() => {
-    if (!committedMatch || committedMatch.active !== 'opponent' || committedMatch.winner || combat || draw || modal) return
-    const action = chooseAction(committedMatch)
+    if (view !== 'game' || !committedMatch || committedMatch.active !== 'opponent' || committedMatch.winner || combat || draw || modal) return
+    const action = chooseAction(committedMatch, matchConfig.difficulty)
     const timer = window.setTimeout(() => resolveAction(committedMatch, action), action.kind === 'end' ? 300 : 175)
     return () => window.clearTimeout(timer)
-  }, [committedMatch, combat, draw, modal, resolveAction])
+  }, [view, committedMatch, combat, draw, modal, resolveAction, matchConfig.difficulty])
 
   useEffect(() => {
     if (match?.winner) turnHeading.current?.focus()
@@ -406,25 +410,29 @@ export function App() {
     ? [`[data-combat-anchor="${anchor(action.target)}"]`] : [])
   const status = match?.winner ? (match.winner === 'player' ? 'Vitória!' : 'Derrota') : match?.active === 'player' ? 'Seu turno' : 'Turno da IA'
 
-  function start(playtest = false) {
+  function start(playtest = false, difficulty: Difficulty = 'normal', deck: string[] = profile.deck) {
     stopCombat()
     handPositions.current = null
     setCombat(null)
     setModal(null)
     setSelection(null)
     setPreviewOpen(false)
+    setPendingDifficulty(null)
+    setView('game')
+    const chosenDeck = playtest ? defaultPlayerDeck() : [...deck]
+    setMatchConfig({ difficulty: playtest ? 'normal' : difficulty, deck: chosenDeck })
     let next: Match
     if (playtest) {
       const id = globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}-${Math.random().toString(36).slice(2)}`
       const started = beginRun(ledger, id, Date.now())
       setLedger(started.ledger)
       setPlaytestLink(id)
-      next = createMatch(Math.random, { first: started.run.first,
+      next = createMatch(Math.random, { playerDeck: chosenDeck, first: started.run.first,
         ...(started.run.condition === 'second-card' ? { openingBonus: 'second-card' as const } : {}) })
     } else {
       setLedger((previous) => abandonRun(previous, Date.now()))
       setPlaytestLink(null)
-      next = createMatch()
+      next = createMatch(Math.random, { playerDeck: chosenDeck })
     }
     const nextHandIdentity = createHandIdentity(next.sides.player.hand, currentHandIdentity.current.next)
     currentHandIdentity.current = nextHandIdentity
@@ -432,6 +440,28 @@ export function App() {
     currentMatch.current = next
     setMatch(next)
     setDraw(openingDraws(next))
+  }
+
+  function openLobby() {
+    stopCombat()
+    setCombat(null)
+    setDraw(null)
+    setSelection(null)
+    setPreviewOpen(false)
+    setModal(null)
+    setView('lobby')
+  }
+
+  function play(difficulty: Difficulty) {
+    if (committedMatch && !committedMatch.winner) {
+      setPendingDifficulty(difficulty)
+      setModal('replace')
+    } else start(false, difficulty)
+  }
+
+  function restart() {
+    if (playtestLink) start(false, 'normal', defaultPlayerDeck())
+    else start(false, matchConfig.difficulty, matchConfig.deck)
   }
 
   function perform(action: Action) {
@@ -510,18 +540,22 @@ export function App() {
         <div className="top-inner">
           <div className="brand"><Mark /><span>NEXUS<span>PROJECT</span></span></div>
           <nav aria-label="Jogo">
+            {view === 'game' && <button className="quiet" onClick={openLobby}>Lobby</button>}
             <button className="quiet" onClick={() => setModal('rules')}><span className="help-icon" aria-hidden="true">?</span> Regras</button>
             <button className="quiet" onClick={() => setModal('playtest')}>Testes</button>
-            {match && <button className="quiet" onClick={() => match.winner ? start() : setModal('restart')}><span aria-hidden="true">↻</span> Reiniciar</button>}
+            {view === 'game' && match && <button className="quiet" onClick={() => match.winner || !profile.settings.confirmRestart ? restart() : setModal('restart')}><span aria-hidden="true">↻</span> Reiniciar</button>}
           </nav>
         </div>
       </header>
-      <main className={`layout${match ? ' in-match' : ''}`}>
-        <div className="page-title">
+      <main className={`layout${view === 'game' && match ? ' in-match' : ''}${view === 'lobby' ? ' lobby-layout' : ''}`}>
+        {view === 'game' && match && <div className="page-title">
           <h1>Arena tática</h1>
           <span className="match-mode"><span /> Partida solo</span>
-        </div>
-        {!match ? <Lobby onStart={() => start()} /> : (
+        </div>}
+        {view === 'lobby' || !match ? <PlayerLobby deck={profile.deck} settings={profile.settings}
+          onSaveDeck={(deck) => { if (!validateDeck(deck)) setProfile((previous) => ({ ...previous, deck: [...deck] })) }}
+          onSettings={(settings) => setProfile((previous) => ({ ...previous, settings }))}
+          onPlay={play} onResume={committedMatch && !committedMatch.winner ? () => setView('game') : undefined} /> : (
           <div className="game-layout" aria-busy={Boolean(combat || draw)}>
             <section className="arena-panel" aria-label="Campo de batalha">
               <div className="arena-top">
@@ -574,7 +608,7 @@ export function App() {
                     <span className={`turn-dot${canPlay ? ' active' : ''}`} aria-hidden="true" />
                   </div>}
                   <div className="turn-buttons">
-                    {match.winner ? <button type="button" className="primary" onClick={() => start()}>Jogar novamente <span aria-hidden="true">↻</span></button> :
+                    {match.winner ? <button type="button" className="primary" onClick={restart}>Jogar novamente <span aria-hidden="true">↻</span></button> :
                     <button type="button" className="primary" aria-label={match.active === 'player' ? 'Encerrar turno' : 'Turno da IA'} disabled={!canPlay} onClick={() => perform({ kind: 'end' })}>
                       {match.active === 'player' ? <>Encerrar <span aria-hidden="true">→</span></> : <>IA <span aria-hidden="true">···</span></>}
                     </button>
@@ -617,7 +651,7 @@ export function App() {
         hasUnfinishedMatch={Boolean(committedMatch && !committedMatch.winner)}
         onStart={() => start(true)} onClose={() => setModal(null)} onRate={(id, rating) => setLedger((previous) => rateRun(previous, id, rating))} />}
       {modal && modal !== 'playtest' && modal !== 'review' && <Dialog onClose={() => setModal(null)}>
-        <div className="dialog-heading"><h2 id="dialog-title">{modal === 'rules' ? 'Como jogar' : 'Reiniciar a partida?'}</h2>
+        <div className="dialog-heading"><h2 id="dialog-title">{modal === 'rules' ? 'Como jogar' : modal === 'replace' ? 'Iniciar nova partida?' : 'Reiniciar a partida?'}</h2>
           <button className="quiet" aria-label="Fechar" onClick={() => setModal(null)}>×</button></div>
         {modal === 'rules' ? <>
           <ol className="rules-list">
@@ -630,7 +664,9 @@ export function App() {
           <button className="primary" onClick={() => setModal(null)}>Entendi <span aria-hidden="true">→</span></button>
         </> : <>
           <p>A partida atual será substituída por uma nova.</p>
-          <div className="dialog-actions"><button className="secondary" onClick={() => setModal(null)}>Cancelar</button><button className="primary" onClick={() => start()}>Reiniciar</button></div>
+          <div className="dialog-actions"><button className="secondary" onClick={() => setModal(null)}>Cancelar</button>
+            <button className="primary" onClick={() => modal === 'replace' ? start(false, pendingDifficulty ?? 'normal') : restart()}>
+              {modal === 'replace' ? 'Iniciar nova partida' : 'Reiniciar'}</button></div>
         </>}
       </Dialog>}
     </>

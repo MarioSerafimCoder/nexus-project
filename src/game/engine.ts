@@ -1,5 +1,6 @@
 import { DECKS, getCard } from './cards.ts'
 import type { Side, UnitCard } from './cards.ts'
+import { validateDeck } from './decks.ts'
 
 export const CORE_HEALTH = 18
 export const SLOT_COUNT = 4
@@ -79,8 +80,8 @@ function shuffled(cards: string[], random: () => number): string[] {
   return next
 }
 
-function pilot(side: Side, first: Side, random: () => number): PlayerState {
-  const deck = shuffled(DECKS[side], random)
+function pilot(side: Side, first: Side, random: () => number, playerDeck?: readonly string[]): PlayerState {
+  const deck = shuffled(side === 'player' && playerDeck ? [...playerDeck] : DECKS[side], random)
   const starter = deck.findIndex((id) => {
     const card = getCard(id)
     return card.kind === 'unit' && card.cost === 1
@@ -94,16 +95,20 @@ function pilot(side: Side, first: Side, random: () => number): PlayerState {
   }
 }
 
-export type MatchOptions = { first?: Side; openingBonus?: 'second-card' }
+export type MatchOptions = { first?: Side; openingBonus?: 'second-card'; playerDeck?: readonly string[] }
 
 export function createMatch(random: () => number = Math.random, options: MatchOptions = {}): Match {
+  if (options.playerDeck !== undefined) {
+    const error = validateDeck(options.playerDeck)
+    if (error) throw new Error(error)
+  }
   const first = options.first ?? 'player'
   return {
     turn: 1, active: first, winner: null,
     ...(first === 'opponent' ? { first } : {}),
     ...(options.openingBonus ? { openingBonus: options.openingBonus } : {}),
     sides: {
-      player: pilot('player', first, random),
+      player: pilot('player', first, random, options.playerDeck),
       opponent: pilot('opponent', first, random),
     },
     log: [first === 'player' ? 'Partida iniciada. Você joga primeiro.' : 'Partida iniciada. A IA joga primeiro.'],

@@ -35,6 +35,7 @@ test('teste de equilíbrio registra conclusão, nota, exportação e restaura o 
     localStorage.setItem(key, JSON.stringify(match))
   }, matchKey)
   await page.reload()
+  await page.getByRole('button', { name: 'Continuar partida' }).click()
   await page.locator('[data-combat-anchor="player-0"]').click()
   await page.locator('[data-combat-anchor="opponent-core"]').click()
   await expect(page.getByText('Vitória!', { exact: true })).toBeVisible()

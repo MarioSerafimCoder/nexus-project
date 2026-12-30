@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { TargetGuide } from './TargetGuide.tsx'
+import { isReducedMotion as reducedMotion } from './motion.ts'
 import './preview-motion.css'
 
 type Drop = (x: number, y: number) => boolean
@@ -16,7 +17,6 @@ type Props = {
 }
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value))
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function angleOf(element: HTMLElement) {
   const transform = getComputedStyle(element).transform

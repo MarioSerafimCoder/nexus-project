@@ -105,7 +105,9 @@ function winningAction(state: Match): Action | null {
   return null
 }
 
-export function chooseAction(state: Match): Action {
+export type Difficulty = 'easy' | 'normal' | 'hard'
+
+function normalAction(state: Match): Action {
   const win = winningAction(state)
   if (win) return win
   let best: Action = { kind: 'end' }
@@ -116,6 +118,93 @@ export function chooseAction(state: Match): Action {
       best = action
       bestScore = value
     }
+  }
+  return best
+}
+
+// A beginner opponent follows immediate priorities without looking for combinations.
+function easyScore(state: Match, action: Action): number {
+  const own = state.sides[state.active]
+  switch (action.kind) {
+    case 'end': return 0
+    case 'deploy': return 5 + getCard(own.hand[action.hand]!).cost / 10
+    case 'attack': {
+      const health = targetHealth(state, action.target)
+      const attack = unitCard(own.board[action.slot]!).attack
+      if (action.target.slot === null) return health <= attack ? 20 : 6
+      return health <= attack ? 5 : 2
+    }
+    case 'cast': {
+      const card = getCard(own.hand[action.hand]!)
+      if (card.kind !== 'tactic') return 0
+      if (card.effect.kind === 'draw') return own.hand.length <= 4 && own.deck.length >= card.effect.amount ? 2 : 0
+      if (!action.target) return 0
+      const health = targetHealth(state, action.target)
+      if (card.effect.kind === 'repair') return health <= 4 ? 4 : 1
+      if (health <= card.effect.amount) return action.target.slot === null ? 20 : 5
+      return 3
+    }
+  }
+}
+
+// Evaluate only visible board state. No opponent hand or deck order is inspected.
+function boardValue(state: Match, side: Match['active']): number {
+  const other = side === 'player' ? 'opponent' : 'player'
+  const units = (board: Match['sides']['player']['board']) => board.reduce((total, unit) => {
+    if (!unit) return total
+    const card = unitCard(unit)
+    return total + 1 + card.attack * 1.35 + unit.health * .7 + Number(!!card.guard) * 1.8 + Number(unit.ready) * .6
+  }, 0)
+  const own = state.sides[side]
+  const enemy = state.sides[other]
+  return (own.health - enemy.health) * 1.25 + units(own.board) - units(enemy.board) + own.energy * .12
+}
+
+function hardAction(state: Match): Action {
+  const win = winningAction(state)
+  if (win) return win
+  const side = state.active
+  const before = boardValue(state, side)
+  let best: Action = { kind: 'end' }
+  let bestValue = 0
+  const seen = new Set<string>()
+  for (const action of legalActions(state)) {
+    if (action.kind === 'end') continue
+    const own = state.sides[side]
+    // Equivalent copies and empty deployment slots have the same value.
+    const key = JSON.stringify(action.kind === 'deploy' ? ['deploy', own.hand[action.hand]] :
+      action.kind === 'cast' ? ['cast', own.hand[action.hand], action.target] : action)
+    if (seen.has(key)) continue
+    seen.add(key)
+    let value: number
+    if (action.kind === 'cast') {
+      const card = getCard(own.hand[action.hand]!)
+      if (card.kind === 'tactic' && card.effect.kind === 'draw') {
+        // Drawing would expose hidden cards to the evaluator. Estimate its value instead.
+        value = own.hand.length <= 3 && own.deck.length >= card.effect.amount ? 3 : 0
+        if (value > bestValue) { best = action; bestValue = value }
+        continue
+      }
+    }
+    const next = applyAction(state, action)
+    if (next === state) continue
+    if (next.winner === side) return action
+    value = boardValue(next, side) - before + score(state, action) * .12
+    if ('hand' in action) value -= 1.1
+    if (value > bestValue) { best = action; bestValue = value }
+  }
+  return best
+}
+
+export function chooseAction(state: Match, difficulty: Difficulty = 'normal'): Action {
+  if (difficulty === 'normal') return normalAction(state)
+  if (state.winner) return { kind: 'end' }
+  if (difficulty === 'hard') return hardAction(state)
+  let best: Action = { kind: 'end' }
+  let bestValue = 0
+  for (const action of legalActions(state)) {
+    const value = easyScore(state, action)
+    if (value > bestValue) { best = action; bestValue = value }
   }
   return best
 }

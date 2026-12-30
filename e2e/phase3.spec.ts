@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(state))
   }, { key: saveKey, state: match })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Continuar partida' }).tap()
   await expect(page.locator('.hand-card')).toHaveCount(3)
 })
 
@@ -81,6 +82,7 @@ test('compras duplicadas recebem IDs distintos e sobrevivem à recarga', async (
     sessionStorage.setItem('duplicate-draw-fixture', '1')
   }, { key: saveKey, state: match })
   await page.reload()
+  await page.getByRole('button', { name: 'Continuar partida' }).tap()
   await expect(page.locator('.hand-card').first()).toHaveAccessibleName(/Relé de Dados/)
   const oldIds = await page.locator('.hand-card').evaluateAll((cards) => cards.slice(1).map((card) => card.getAttribute('data-hand-instance')))
   await page.locator('.hand-card').first().tap({ position: { x: 10, y: 15 } })
@@ -92,6 +94,7 @@ test('compras duplicadas recebem IDs distintos e sobrevivem à recarga', async (
   expect(ids.slice(0, 2)).toEqual(oldIds)
   expect(new Set(ids).size).toBe(4)
   await page.reload()
+  await page.getByRole('button', { name: 'Continuar partida' }).tap()
   await expect(page.locator('.hand-card')).toHaveCount(4)
   expect(await page.locator('.hand-card').evaluateAll((cards) => cards.map((card) => card.getAttribute('data-hand-instance')))).toEqual(ids)
 })

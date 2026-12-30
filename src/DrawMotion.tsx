@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { cardText, getCard } from './game/cards.ts'
 import type { Draw } from './game/draw-feedback.ts'
+import { isReducedMotion } from './motion.ts'
 
 function transform(x: number, y: number, width: number, height: number, sx: number, sy: number, angle: number, turn = 0) {
   return `translate3d(${x - width / 2}px, ${y - height / 2}px, 0) rotate(${angle}deg) scale(${sx}, ${sy}) perspective(800px) rotateY(${turn}deg)`
@@ -12,7 +13,7 @@ export function DrawMotion({ cards, hand, onComplete }: { cards: Draw[]; hand: s
   useLayoutEffect(() => {
     const root = layer.current
     if (!root) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (isReducedMotion()) {
       onComplete()
       return
     }

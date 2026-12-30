@@ -14,6 +14,19 @@
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 
+html[data-reduced-motion='true'] *, html[data-reduced-motion='true'] *::before, html[data-reduced-motion='true'] *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (max-width: 390px) {
+  body:has(.in-match) .top-inner .brand > span:last-child > span { display: none }
+  body:has(.in-match) .top-inner nav .help-icon,
+  body:has(.in-match) .top-inner nav button > span[aria-hidden='true'] { display: none }
+}
+
 * { box-sizing: border-box }
 body { margin: 0; min-width: 300px; background: radial-gradient(ellipse at 45% -12%, #182528 0, transparent 58%), var(--bg) }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }

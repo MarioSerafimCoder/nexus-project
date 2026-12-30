@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, type CSSProperties } from 'react'
 import type { CombatImpact } from './game/combat-feedback.ts'
 import { cardText, getCard } from './game/cards.ts'
+import { isReducedMotion } from './motion.ts'
 import './combat-motion.css'
 
 export const IMPACT_AT = 390
@@ -41,7 +42,7 @@ export function CombatFx({ visual, landed }: { visual: CombatVisual; landed: boo
 
   useLayoutEffect(() => {
     if (visual.kind !== 'attack' || visual.sourceArt === undefined || !visual.source ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      isReducedMotion()) return
     const sourceRect = visual.source
     const sourceSlot = Array.from(document.querySelectorAll<HTMLElement>('[data-combat-anchor]')).find((element) => {
       const rect = element.getBoundingClientRect()
@@ -55,7 +56,7 @@ export function CombatFx({ visual, landed }: { visual: CombatVisual; landed: boo
   }, [visual.kind, visual.source, visual.sourceArt])
 
   useEffect(() => {
-    if (!landed || visual.kind !== 'attack' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!landed || visual.kind !== 'attack' || isReducedMotion()) return
     const battlefield = document.querySelector<HTMLElement>('.battlefield')
     if (!battlefield?.animate) return
     // Keep interactive elements stationary during impact to preserve hit testing.
