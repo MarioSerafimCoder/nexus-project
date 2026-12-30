@@ -532,6 +532,126 @@ body:has(.card-preview-layer[open]) { overflow: hidden }
   to { opacity: 1; scale: 1; translate: 0 0 }
 }
 
+.combat-fx {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.combat-announcement { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.combat-fx-trail {
+  --fx-trail-color: #ffcf83;
+  position: fixed;
+  width: var(--distance);
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--fx-trail-color) 76%, #fff3e0);
+  box-shadow: 0 0 7px var(--fx-trail-color);
+  transform: translateY(-50%) rotate(var(--angle));
+  transform-origin: left center;
+  opacity: 0;
+  animation: combat-trail .26s ease-out both;
+}
+.combat-fx-trail.cast { --fx-trail-color: #94e7ff; height: 4px }
+.combat-fx-trail.deploy { --fx-trail-color: #aaff91; height: 3px }
+@keyframes combat-trail {
+  from { transform: translateY(-50%) rotate(var(--angle)) scale(.1, 1); opacity: 0 }
+  25% { opacity: .95 }
+  55% { transform: translateY(-50%) rotate(var(--angle)); opacity: .85 }
+  to { transform: translateY(-50%) rotate(var(--angle)) scaleY(.2); opacity: 0 }
+}
+
+.combat-fx-impact {
+  --fx-color: #ffb27f;
+  --fx-diameter: clamp(56px, 16vw, 80px);
+  position: fixed;
+  width: var(--fx-diameter);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.combat-fx-impact.heal { --fx-color: #b9ff9d }
+.combat-fx-impact.deploy { --fx-color: #a0f1ff }
+.combat-fx-impact.ko { --fx-color: #ff93aa; --fx-diameter: clamp(63px, 18vw, 100px) }
+.combat-fx-impact::before, .combat-fx-impact::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.combat-fx-impact::before {
+  border: 2px solid var(--fx-color);
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 45%, var(--fx-color) 120%);
+  box-shadow: 0 0 11px var(--fx-color), inset 0 0 10px var(--fx-color);
+  animation: combat-ring .32s ease-out var(--fx-delay, 0ms) both;
+}
+.combat-fx-impact::after {
+  inset: 22%;
+  background: var(--fx-color);
+  clip-path: polygon(50% 0, 56% 38%, 90% 10%, 65% 44%, 100% 50%, 64% 56%, 90% 90%, 56% 65%, 50% 100%, 44% 64%, 10% 90%, 36% 56%, 0 50%, 36% 44%, 10% 10%, 44% 36%);
+  animation: combat-flare .31s ease-out var(--fx-delay, 0ms) both;
+}
+.combat-fx-impact.heal::before { border-style: dashed }
+.combat-fx-impact.heal::after {
+  clip-path: polygon(41% 15%, 59% 15%, 59% 41%, 85% 41%, 85% 59%, 59% 59%, 59% 85%, 41% 85%, 41% 59%, 15% 59%, 15% 41%, 41% 41%);
+}
+.combat-fx-impact.deploy::before { border-radius: 4px; rotate: 45deg; border-style: dashed }
+.combat-fx-impact.deploy::after { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
+.combat-fx-impact.ko::before { border: 3px double var(--fx-color) }
+.combat-fx-impact.ko::after {
+  clip-path: polygon(6% 8%, 49% 43%, 96% 7%, 62% 51%, 95% 94%, 50% 60%, 8% 96%, 39% 50%);
+}
+.combat-fx-number {
+  position: absolute;
+  z-index: 1;
+  top: 12%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 6px;
+  border: 1px solid var(--fx-color);
+  border-radius: 5px;
+  color: var(--fx-color);
+  background: #0b111af5;
+  box-shadow: 0 2px 6px #000a;
+  font: 900 clamp(18px, 5.5vw, 26px) var(--mono);
+  line-height: 1.14;
+  white-space: nowrap;
+  animation: combat-number .32s cubic-bezier(.17, .7, .28, 1) var(--fx-delay, 0ms) both;
+}
+.combat-fx-number:empty { display: none }
+/* On a lethal hit leave room to read the damage delta and the destruction marker. */
+.combat-fx-impact.ko .combat-fx-number { top: auto; bottom: 8%; font-size: clamp(13px, 3.8vw, 18px) }
+
+@keyframes combat-ring {
+  from { transform: scale(.33); opacity: 0 }
+  23% { opacity: 1 }
+  to { transform: scale(1.15); opacity: 0 }
+}
+@keyframes combat-flare {
+  from { transform: scale(.3) rotate(-18deg); opacity: 0 }
+  28% { transform: scale(1.28); opacity: .85 }
+  to { transform: scale(.74) rotate(11deg); opacity: 0 }
+}
+@keyframes combat-number {
+  from { transform: translateY(3px) scale(.8); opacity: 0 }
+  20% { transform: translateY(-3px) scale(1.08); opacity: 1 }
+  78% { opacity: 1 }
+  to { transform: translateY(-16px); opacity: 0 }
+}
+.combat-fx-ghost {
+  position: fixed;
+  overflow: hidden;
+  border: 2px solid #e4bac2;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  animation: combat-ghost .3s ease-out both;
+}
+.combat-fx-ghost .art { position: absolute; top: 50%; width: 100%; translate: 0 -50% }
+@keyframes combat-ghost {
+  from { opacity: .75 }
+  to { opacity: 0; filter: saturate(.3) brightness(1.25); transform: scale(.84) }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .hand-card:hover:not(.selected, .pressed, :active) { filter: brightness(1.1) }
   .slot.ready:hover .unit-art::before, .slot.target:hover .unit-art::before { filter: brightness(1.12) }
@@ -674,4 +794,7 @@ body:has(.card-preview-layer[open]) { overflow: hidden }
   .hand-card:active .hand-art, .hand-card.pressed .hand-art { transform: none }
   .slot[aria-disabled=false]:active, .core.target:active { transform: none }
   .card-preview { animation: none }
+  .combat-fx-trail, .combat-fx-ghost { display: none }
+  .combat-fx-impact::before, .combat-fx-impact::after, .combat-fx-number { animation: none; transform: none }
+  .combat-fx-impact::after { opacity: .55 }
 }

@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import { COMBAT_DURATION, CombatFx, IMPACT_AT, REDUCED_DURATION } from './CombatFx.tsx'
+import type { CombatVisual } from './CombatFx.tsx'
 import { chooseAction } from './game/ai.ts'
+import { combatFeedback } from './game/combat-feedback.ts'
 import { cardText, getCard } from './game/cards.ts'
 import type { Card, Side } from './game/cards.ts'
 import { applyAction, CORE_HEALTH, createMatch, legalActions, sameTarget, SLOT_COUNT, unitCard } from './game/engine.ts'
@@ -14,6 +17,11 @@ const pilots = {
 
 type Selection = { hand: number } | { slot: number }
 type Modal = 'rules' | 'restart' | null
+type Combat = { before: Match; visual: CombatVisual; landed: boolean; announcement: string }
+
+function anchor(target: Target): string {
+  return `${target.side}-${target.slot ?? 'core'}`
+}
 
 function loadMatch(): Match | null {
   try {
@@ -48,6 +56,7 @@ function Core({ side, match, target, onClick }: {
   const pilot = match.sides[side]
   return (
     <button type="button" className={`core ${side}${target ? ' target' : ''}`} onClick={onClick}
+      data-combat-anchor={anchor({ side, slot: null })}
       aria-disabled={!target} tabIndex={target ? 0 : -1} aria-label={`${side === 'player' ? 'Seu núcleo' : 'Núcleo da IA'}, ${pilot.health} de vida${target ? ', alvo válido' : ''}`}>
       <Art index={pilots[side].art} className="core-art" />
       <span className="core-info">
@@ -74,6 +83,7 @@ function FieldSlot({ unit, side, slot, selected, target, deployable, ready, sele
     : `Posição ${slot + 1} vazia ${side === 'player' ? 'no seu campo' : 'no campo da IA'}${deployable ? ', disponível para invocação' : ''}`
   return (
     <button type="button" className={`slot ${side}${card ? ' occupied' : ''}${card?.guard ? ' guard' : ''}${selected ? ' selected' : ''}${target ? ' target' : ''}${deployable ? ' deployable' : ''}${ready ? ' ready' : ''}${unit && !unit.ready ? ' spent' : ''}`}
+      data-combat-anchor={anchor({ side, slot })}
       aria-label={name} aria-pressed={selectable ? selected : undefined} aria-disabled={!available} tabIndex={available ? 0 : -1} onClick={onClick}>
       {card && unit ? <>
         <Art index={card.art} className="unit-art" />
@@ -226,7 +236,11 @@ function Dialog({ children, onClose }: { children: ReactNode; onClose: () => voi
 }
 
 export function App() {
-  const [match, setMatch] = useState(loadMatch)
+  const [committedMatch, setMatch] = useState(loadMatch)
+  const currentMatch = useRef(committedMatch)
+  const [combat, setCombat] = useState<Combat | null>(null)
+  const timers = useRef<number[]>([])
+  const match = combat && !combat.landed ? combat.before : committedMatch
   const [selection, setSelection] = useState<Selection | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [modal, setModal] = useState<Modal>(null)
@@ -234,6 +248,50 @@ export function App() {
   const handRef = useRef<HTMLDivElement>(null)
   const focusTarget = useRef(false)
   const [handOverflow, setHandOverflow] = useState(false)
+
+  const stopCombat = useCallback(() => {
+    timers.current.forEach((timer) => window.clearTimeout(timer))
+    timers.current = []
+  }, [])
+
+  useEffect(() => stopCombat, [stopCombat])
+
+  const resolveAction = useCallback((before: Match, action: Action) => {
+    if (timers.current.length || currentMatch.current !== before) return
+    const after = applyAction(before, action)
+    if (after === before) return
+    const feedback = combatFeedback(before, after, action)
+    if (feedback) {
+      const rectFor = (target: Target) => document.querySelector(`[data-combat-anchor="${anchor(target)}"]`)?.getBoundingClientRect()
+      const impacts = feedback.impacts.flatMap((impact) => {
+        const rect = rectFor(impact.target)
+        return rect ? [{ impact, rect }] : []
+      })
+      if (impacts.length) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const delay = reduced ? 0 : IMPACT_AT
+        const sourceCard = 'hand' in action && before.active === 'player'
+          ? (document.querySelector('.card-preview') ?? handRef.current?.children[action.hand])?.getBoundingClientRect()
+          : null
+        const source = feedback.source ? rectFor(feedback.source) : sourceCard ?? rectFor({ side: before.active, slot: null })
+        const visual = { kind: feedback.kind, source: source ?? null, impacts, delay }
+        const announcement = impacts.map(({ impact }) => {
+          const unit = impact.target.slot === null ? null : before.sides[impact.target.side].board[impact.target.slot]
+          const name = impact.target.slot === null ? `Núcleo ${impact.target.side === 'player' ? 'do jogador' : 'da IA'}` : unit ? getCard(unit.card).name : 'Unidade'
+          if (impact.kind === 'deploy') return 'Unidade entrou em campo.'
+          return `${name}: ${impact.amount} de ${impact.kind === 'heal' ? 'cura' : 'dano'}.${impact.defeated ? ' Destruído.' : ''}`
+        }).join(' ')
+        setCombat({ before, visual, landed: reduced, announcement })
+        if (!reduced) timers.current.push(window.setTimeout(() => setCombat((effect) => effect && { ...effect, landed: true }), delay))
+        timers.current.push(window.setTimeout(() => {
+          stopCombat()
+          setCombat(null)
+        }, reduced ? REDUCED_DURATION : COMBAT_DURATION))
+      }
+    }
+    currentMatch.current = after
+    setMatch(after)
+  }, [stopCombat])
 
   useEffect(() => {
     if (!focusTarget.current) return
@@ -261,24 +319,22 @@ export function App() {
   }, [match?.sides.player.hand.length])
 
   useEffect(() => {
-    if (!match) return
-    try { localStorage.setItem(SAVE, JSON.stringify(match)) } catch { /* A partida segue na memória. */ }
-  }, [match])
+    if (!committedMatch) return
+    try { localStorage.setItem(SAVE, JSON.stringify(committedMatch)) } catch { /* A partida segue na memória. */ }
+  }, [committedMatch])
 
   useEffect(() => {
-    if (!match || match.active !== 'opponent' || match.winner) return
-    const action = chooseAction(match)
-    const timer = window.setTimeout(() => {
-      setMatch((current) => current === match ? applyAction(match, action) : current)
-    }, action.kind === 'end' ? 520 : 330)
+    if (!committedMatch || committedMatch.active !== 'opponent' || committedMatch.winner || combat || modal === 'restart') return
+    const action = chooseAction(committedMatch)
+    const timer = window.setTimeout(() => resolveAction(committedMatch, action), action.kind === 'end' ? 300 : 175)
     return () => window.clearTimeout(timer)
-  }, [match])
+  }, [committedMatch, combat, modal, resolveAction])
 
   useEffect(() => {
     if (match?.winner) turnHeading.current?.focus()
   }, [match?.winner])
 
-  const canPlay = Boolean(match && !match.winner && match.active === 'player')
+  const canPlay = Boolean(match && !match.winner && match.active === 'player' && !combat)
   const actions = match && canPlay ? legalActions(match) : []
   const chosen = actions.filter((action) => {
     if (!selection) return false
@@ -289,17 +345,22 @@ export function App() {
   const selectedId = selection && 'hand' in selection ? match?.sides.player.hand[selection.hand] : undefined
   const selectedCard = selectedId ? getCard(selectedId) : null
   const needsTarget = chosen.length > 1 && chosen.every((action) => action.kind === 'cast')
-  const status = match?.winner ? (match.winner === 'player' ? 'Vitória!' : 'Derrota') : canPlay ? 'Seu turno' : 'Turno da IA'
+  const status = match?.winner ? (match.winner === 'player' ? 'Vitória!' : 'Derrota') : match?.active === 'player' ? 'Seu turno' : 'Turno da IA'
 
   function start() {
+    stopCombat()
+    setCombat(null)
     setModal(null)
     setSelection(null)
     setPreviewOpen(false)
-    setMatch(createMatch())
+    const next = createMatch()
+    currentMatch.current = next
+    setMatch(next)
   }
 
   function perform(action: Action) {
-    setMatch((current) => current?.active === 'player' && current === match ? applyAction(current, action) : current)
+    if (!match || !canPlay) return
+    resolveAction(match, action)
     setSelection(null)
     setPreviewOpen(false)
   }
@@ -316,6 +377,7 @@ export function App() {
   }
 
   function tapHand(hand: number) {
+    if (combat) return
     setSelection({ hand })
     setPreviewOpen(true)
   }
@@ -364,7 +426,7 @@ export function App() {
           <span className="match-mode"><span /> Partida solo</span>
         </div>
         {!match ? <Lobby onStart={start} /> : (
-          <div className="game-layout">
+          <div className="game-layout" aria-busy={Boolean(combat)}>
             <section className="arena-panel" aria-label="Campo de batalha">
               <div className="arena-top">
                 <div className="opponent-hand" aria-label={`${match.sides.opponent.hand.length} cartas na mão da IA`}>
@@ -439,6 +501,8 @@ export function App() {
           </div>
         )}
       </main>
+      {combat && <CombatFx visual={combat.visual} landed={combat.landed} />}
+      <span className="combat-announcement" role="status">{combat?.landed ? combat.announcement : ''}</span>
       {previewOpen && selectedCard && <CardPreview card={selectedCard} reason={blockedReason(selectedCard, chosen.length > 0)}
         needsTarget={needsTarget} onConfirm={confirmPreview} onClose={closePreview} />}
       {modal && <Dialog onClose={() => setModal(null)}>
