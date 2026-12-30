@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aethra — cartas piloto para impressão</title>
+<style>
+@page { size: A4; margin: 8mm; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #ddd; color: #151515; font: 9pt/1.24 system-ui, sans-serif; }
+.folha { display: grid; grid-template-columns: repeat(3, 63mm);
+  grid-auto-rows: 88mm; gap: 2mm; width: 193mm; margin: 8mm auto; }
+.carta { background: white; border: 0.35mm solid #37444c; border-radius: 2mm;
+  padding: 3mm; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+header { border-bottom: 0.25mm solid #aab1b5; padding-bottom: 1.5mm; }
+small { font-size: 8pt; }
+h2 { font: bold 12pt/1.1 Georgia, serif; margin: 1mm 0 0; }
+.atributos { display: flex; flex-wrap: wrap; gap: 1mm 2mm; margin: 2mm 0 0; font-weight: 650; }
+p { margin: 2mm 0 0; }
+.bonus { border-left: 0.5mm solid #58646b; padding-left: 1.5mm; }
+footer { margin-top: auto; padding-top: 1.5mm; font-size: 7.5pt; color: #444; }
+@media print {
+  body { background: white; }
+  .folha { margin: 0; break-after: page; }
+  .folha:last-child { break-after: auto; }
+}
+</style></head><body>
+<section class="folha"><article class="carta">
+      <header><small>H01 · Herói · Térmico</small>
+      <h2>Condutor da Brasa</h2></header>
+      <div class="atributos"><span>Vida 18</span></div>
+      <p>Fica fora do deck; define o Timbre principal. Sem habilidade ativa.</p>
+      <footer>Início da partida</footer>
+    </article>
+<article class="carta">
+      <header><small>H02 · Herói · Cinético</small>
+      <h2>Vetor de Marcha</h2></header>
+      <div class="atributos"><span>Vida 18</span></div>
+      <p>Fica fora do deck; define o Timbre principal. Sem habilidade ativa.</p>
+      <footer>Início da partida</footer>
+    </article>
+<article class="carta">
+      <header><small>H03 · Herói · Elétrico</small>
+      <h2>Vigia do Pulso</h2></header>
+      <div class="atributos"><span>Vida 18</span></div>
+      <p>Fica fora do deck; define o Timbre principal. Sem habilidade ativa.</p>
+      <footer>Início da partida</footer>
+    </article>
+<article class="carta">
+      <header><small>H04 · Herói · Vibracional</small>
+      <h2>Escuta do Eco</h2></header>
+      <div class="atributos"><span>Vida 18</span></div>
+      <p>Fica fora do deck; define o Timbre principal. Sem habilidade ativa.</p>
+      <footer>Início da partida</footer>
+    </article>
+<article class="carta">
+      <header><small>H05 · Herói · Luminoso</small>
+      <h2>Farol da Vigília</h2></header>
+      <div class="atributos"><span>Vida 18</span></div>
+      <p>Fica fora do deck; define o Timbre principal. Sem habilidade ativa.</p>
+      <footer>Início da partida</footer>
+    </article>
+<article class="carta">
+      <header><small>L01 · Lacaio · Térmico</small>
+      <h2>Guardião da Brasa</h2></header>
+      <div class="atributos"><span>Ekhon 3</span><span>Ataque 3</span><span>Vida 2</span></div>
+      <p>Ao entrar, cause 1 de dano a um lacaio inimigo escolhido.</p>
+      <footer>Ao entrar em campo</footer>
+    </article>
+<article class="carta">
+      <header><small>L02 · Lacaio · Cinético</small>
+      <h2>Batedor de Passo</h2></header>
+      <div class="atributos"><span>Ekhon 2</span><span>Ataque 2</span><span>Vida 2</span></div>
+      <p>Ao entrar, dê +1 de ataque a outro lacaio aliado até o fim do turno.</p>
+      <footer>Ao entrar em campo</footer>
+    </article>
+<article class="carta">
+      <header><small>L03 · Lacaio · Elétrico</small>
+      <h2>Leitor de Faíscas</h2></header>
+      <div class="atributos"><span>Ekhon 3</span><span>Ataque 2</span><span>Vida 2</span></div>
+      <p>Ao entrar, compre 1 carta.</p>
+      <footer>Ao entrar em campo</footer>
+    </article>
+<article class="carta">
+      <header><small>L04 · Lacaio · Vibracional</small>
+      <h2>Distorcedor de Ecos</h2></header>
+      <div class="atributos"><span>Ekhon 3</span><span>Ataque 2</span><span>Vida 3</span></div>
+      <p>Ao entrar, um lacaio inimigo escolhido perde 1 de ataque até o início do próximo turno do controlador deste efeito, mínimo 0.</p>
+      <footer>Ao entrar em campo</footer>
+    </article></section>
+<section class="folha"><article class="carta">
+      <header><small>L05 · Lacaio · Luminoso</small>
+      <h2>Sentinela do Clarão</h2></header>
+      <div class="atributos"><span>Ekhon 3</span><span>Ataque 2</span><span>Vida 3</span></div>
+      <p>Ao entrar, restaure 2 de vida ao herói ou a um lacaio aliado escolhido, sem exceder a vida máxima.</p>
+      <footer>Ao entrar em campo</footer>
+    </article>
+<article class="carta">
+      <header><small>L06 · Lacaio · Neutro</small>
+      <h2>Batedor de Trilha</h2></header>
+      <div class="atributos"><span>Ekhon 1</span><span>Ataque 1</span><span>Vida 2</span></div>
+      <p>Não desperto. Sem efeito adicional.</p>
+      <footer>Em campo</footer>
+    </article>
+<article class="carta">
+      <header><small>L07 · Lacaio · Neutro</small>
+      <h2>Explorador de Margem</h2></header>
+      <div class="atributos"><span>Ekhon 2</span><span>Ataque 2</span><span>Vida 2</span></div>
+      <p>Não desperto. Sem efeito adicional.</p>
+      <footer>Em campo</footer>
+    </article>
+<article class="carta">
+      <header><small>L08 · Lacaio · Neutro</small>
+      <h2>Guia de Caravana</h2></header>
+      <div class="atributos"><span>Ekhon 3</span><span>Ataque 2</span><span>Vida 4</span></div>
+      <p>Não desperto. Sem efeito adicional.</p>
+      <footer>Em campo</footer>
+    </article>
+<article class="carta">
+      <header><small>L09 · Lacaio · Neutro</small>
+      <h2>Patrulheiro de Rocha</h2></header>
+      <div class="atributos"><span>Ekhon 3</span><span>Ataque 3</span><span>Vida 3</span></div>
+      <p>Não desperto. Sem efeito adicional.</p>
+      <footer>Em campo</footer>
+    </article>
+<article class="carta">
+      <header><small>L10 · Lacaio · Neutro</small>
+      <h2>Vigia de Passagem</h2></header>
+      <div class="atributos"><span>Ekhon 4</span><span>Ataque 3</span><span>Vida 5</span></div>
+      <p>Não desperto. Sem efeito adicional.</p>
+      <footer>Em campo</footer>
+    </article>
+<article class="carta">
+      <header><small>F01 · Feitiço · Térmico</small>
+      <h2>Fenda de Calor</h2></header>
+      <div class="atributos"><span>Ekhon 2</span></div>
+      <p>Cause 3 de dano ao lacaio escolhido.</p><p class="bonus"><b>Convergência</b> Cause 1 de dano ao herói inimigo.</p>
+      <footer>Ao jogar, após pagar o custo</footer>
+    </article>
+<article class="carta">
+      <header><small>F02 · Feitiço · Cinético</small>
+      <h2>Impulso Dirigido</h2></header>
+      <div class="atributos"><span>Ekhon 2</span></div>
+      <p>Dê +2 de ataque ao lacaio escolhido até o fim do turno.</p><p class="bonus"><b>Convergência</b> Dê mais +1 de ataque ao mesmo lacaio até o fim do turno.</p>
+      <footer>Ao jogar, após pagar o custo</footer>
+    </article>
+<article class="carta">
+      <header><small>F03 · Feitiço · Elétrico</small>
+      <h2>Leitura de Pulso</h2></header>
+      <div class="atributos"><span>Ekhon 2</span></div>
+      <p>Compre 1 carta.</p><p class="bonus"><b>Convergência</b> Compre mais 1 carta.</p>
+      <footer>Ao jogar, após pagar o custo</footer>
+    </article></section>
+<section class="folha"><article class="carta">
+      <header><small>F04 · Feitiço · Vibracional</small>
+      <h2>Onda de Desvio</h2></header>
+      <div class="atributos"><span>Ekhon 2</span></div>
+      <p>O lacaio escolhido perde 2 de ataque até o início do próximo turno do controlador deste efeito, mínimo 0.</p><p class="bonus"><b>Convergência</b> Ele perde mais 1 de ataque no mesmo período, mínimo 0.</p>
+      <footer>Ao jogar, após pagar o custo</footer>
+    </article>
+<article class="carta">
+      <header><small>F05 · Feitiço · Luminoso</small>
+      <h2>Refração de Luz</h2></header>
+      <div class="atributos"><span>Ekhon 2</span></div>
+      <p>Restaure 3 de vida ao alvo escolhido, sem exceder a vida máxima.</p><p class="bonus"><b>Convergência</b> Restaure mais 1 de vida ao mesmo alvo, sem exceder a vida máxima.</p>
+      <footer>Ao jogar, após pagar o custo</footer>
+    </article>
+<article class="carta">
+      <header><small>A01 · Arma · Neutro</small>
+      <h2>Lâmina de Trilha</h2></header>
+      <div class="atributos"><span>Ekhon 2</span><span>Ataque 1</span><span>Durabilidade 3</span></div>
+      <p>Equipe no herói, substituindo a arma anterior. O herói pode atacar uma vez por turno. Cada ataque gasta 1 de durabilidade. Lacaio defensor retalia simultaneamente.</p>
+      <footer>Ao equipar; ataque no turno do dono</footer>
+    </article>
+<article class="carta">
+      <header><small>A02 · Arma · Neutro</small>
+      <h2>Machado de Margem</h2></header>
+      <div class="atributos"><span>Ekhon 3</span><span>Ataque 2</span><span>Durabilidade 2</span></div>
+      <p>Equipe no herói, substituindo a arma anterior. O herói pode atacar uma vez por turno. Cada ataque gasta 1 de durabilidade. Lacaio defensor retalia simultaneamente.</p>
+      <footer>Ao equipar; ataque no turno do dono</footer>
+    </article>
+<article class="carta">
+      <header><small>A03 · Arma · Neutro</small>
+      <h2>Martelo de Passagem</h2></header>
+      <div class="atributos"><span>Ekhon 4</span><span>Ataque 3</span><span>Durabilidade 1</span></div>
+      <p>Equipe no herói, substituindo a arma anterior. O herói pode atacar uma vez por turno. Cada ataque gasta 1 de durabilidade. Lacaio defensor retalia simultaneamente.</p>
+      <footer>Ao equipar; ataque no turno do dono</footer>
+    </article>
+<article class="carta">
+      <header><small>A04 · Arma · Neutro</small>
+      <h2>Lança de Vigília</h2></header>
+      <div class="atributos"><span>Ekhon 4</span><span>Ataque 2</span><span>Durabilidade 3</span></div>
+      <p>Equipe no herói, substituindo a arma anterior. O herói pode atacar uma vez por turno. Cada ataque gasta 1 de durabilidade. Lacaio defensor retalia simultaneamente.</p>
+      <footer>Ao equipar; ataque no turno do dono</footer>
+    </article>
+<article class="carta">
+      <header><small>A05 · Arma · Neutro</small>
+      <h2>Sabre de Caravana</h2></header>
+      <div class="atributos"><span>Ekhon 3</span><span>Ataque 1</span><span>Durabilidade 4</span></div>
+      <p>Equipe no herói, substituindo a arma anterior. O herói pode atacar uma vez por turno. Cada ataque gasta 1 de durabilidade. Lacaio defensor retalia simultaneamente.</p>
+      <footer>Ao equipar; ataque no turno do dono</footer>
+    </article>
+<article class="carta">
+      <header><small>C01 · Cenário · Neutro</small>
+      <h2>Vale de Cinzas</h2></header>
+      <div class="atributos"><span>Ekhon 2</span><span>Favorece Térmico</span></div>
+      <p>Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Térmico com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.</p>
+      <footer>Ao jogar, substitui o cenário global</footer>
+    </article>
+<article class="carta">
+      <header><small>C02 · Cenário · Neutro</small>
+      <h2>Passagem de Correntes</h2></header>
+      <div class="atributos"><span>Ekhon 2</span><span>Favorece Cinético</span></div>
+      <p>Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Cinético com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.</p>
+      <footer>Ao jogar, substitui o cenário global</footer>
+    </article></section>
+<section class="folha"><article class="carta">
+      <header><small>C03 · Cenário · Neutro</small>
+      <h2>Campo de Descargas</h2></header>
+      <div class="atributos"><span>Ekhon 2</span><span>Favorece Elétrico</span></div>
+      <p>Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Elétrico com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.</p>
+      <footer>Ao jogar, substitui o cenário global</footer>
+    </article>
+<article class="carta">
+      <header><small>C04 · Cenário · Neutro</small>
+      <h2>Câmara de Ecos</h2></header>
+      <div class="atributos"><span>Ekhon 2</span><span>Favorece Vibracional</span></div>
+      <p>Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Vibracional com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.</p>
+      <footer>Ao jogar, substitui o cenário global</footer>
+    </article>
+<article class="carta">
+      <header><small>C05 · Cenário · Neutro</small>
+      <h2>Terraço de Claridade</h2></header>
+      <div class="atributos"><span>Ekhon 2</span><span>Favorece Luminoso</span></div>
+      <p>Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Luminoso com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.</p>
+      <footer>Ao jogar, substitui o cenário global</footer>
+    </article></section>
+</body></html>
