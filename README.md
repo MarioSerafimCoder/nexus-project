@@ -1,4 +1,12 @@
-# Nexus Project
+# Aethra Card Game · Nexus Project
+
+O lobby abre em **Duelo de Timbres**, o modo Aethra. Escolha o nível da IA, monte um deck no acervo e retome a partida salva neste navegador. O botão **Nexus clássico** mantém o jogo anterior disponível com seu próprio armazenamento.
+
+O modo Aethra usa 16 cartas por deck, até duas cópias de cada carta e até dois Timbres. A abertura garante um Lacaio de custo 1. A Reserva acumula até 2 Ekhon e pode pagar Feitiços. A cada 5 pontos de Ekhon pagos, o jogador sofre 1 de Desgaste, desde que o pagamento não seja letal. As regras e a IA estão em `src/game/aethra/`.
+
+Use `npm test` para os testes do motor e `npm run test:aethra` para os ensaios das regras. O build e a publicação seguem os comandos descritos abaixo.
+
+## Nexus clássico
 
 Jogo de cartas por turnos em português. A Vanguarda Prisma e a Forja Rubra disputam um duelo solo contra uma IA local. A instalação como PWA e o modo offline ficam disponíveis após o primeiro carregamento do build de produção. A partida atual é salva no navegador.
 

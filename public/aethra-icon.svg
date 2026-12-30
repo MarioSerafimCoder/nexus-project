@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg"><stop stop-color="#305461"/><stop offset=".65" stop-color="#132c37"/><stop offset="1" stop-color="#0a1621"/></radialGradient>
+    <linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#f4db9d"/><stop offset=".34" stop-color="#a47d46"/><stop offset=".67" stop-color="#e6c180"/><stop offset="1" stop-color="#735735"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#efffe4"/><stop offset=".4" stop-color="#83e3cc"/><stop offset="1" stop-color="#32766f"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="92" fill="url(#bg)"/>
+  <g transform="translate(256 256)" fill="none" stroke="url(#gold)">
+    <circle r="188" stroke-width="7"/><circle r="177" stroke-width="2"/><circle r="151" stroke-width="3"/>
+    <path d="M0-190 111-154 181-59 181 59 111 154 0 190-111 154-181 59-181-59-111-154Z" stroke-width="3"/>
+    <g stroke-width="3" opacity=".8"><ellipse rx="69" ry="159" transform="rotate(36)"/><ellipse rx="69" ry="159" transform="rotate(-36)"/><ellipse rx="69" ry="159" transform="rotate(72)"/><ellipse rx="69" ry="159" transform="rotate(-72)"/></g>
+    <path d="m0-113 25 72 72 41-72 25L0 113-25 25-97 0l72-41Z" stroke-width="5" fill="#203842"/>
+    <path d="m0-78 17 54 52 24-52 17L0 78-17 17-69 0l52-24Z" fill="url(#light)" stroke="#e4ddb1" stroke-width="3"/>
+    <g stroke-width="5" fill="#132831">
+      <circle cy="-185" r="23" stroke="#6dd7c7"/><circle cx="176" cy="-57" r="23" stroke="#b6a4ff"/>
+      <circle cx="109" cy="150" r="23" stroke="#e4b972"/><circle cx="-109" cy="150" r="23" stroke="#f0e5b0"/>
+      <circle cx="-176" cy="-57" r="23" stroke="#ed9761"/>
+    </g>
+    <g stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="#6dd7c7" d="M-13-185c0-15 24-17 27-3 3 12-12 20-20 12-5-5-1-13 6-12 5 1 6 6 2 8"/>
+      <path stroke="#b6a4ff" d="m181-74-15 20h11l-4 15 17-23h-11Z"/>
+      <g stroke="#e4b972"><circle cx="109" cy="150" r="5"/><circle cx="109" cy="150" r="11"/><circle cx="109" cy="150" r="17"/></g>
+      <path stroke="#f0e5b0" d="m-109 133 4 13 13 4-13 4-4 13-4-13-13-4 13-4Z"/>
+      <path stroke="#ed9761" d="M-176-73c4 10-8 15-4 22 2-6 7-9 10-14 11 14 6 23-5 25-12 0-17-12-9-20-1 6 2 9 4 11-1-11 5-17 4-24Z"/>
+    </g>
+  </g>
+</svg>

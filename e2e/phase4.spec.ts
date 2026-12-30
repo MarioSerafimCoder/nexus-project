@@ -16,7 +16,7 @@ async function seedLedger(page: Page, runs: PlaytestRun[] = []) {
 test('teste de equilíbrio registra conclusão, nota, exportação e restaura o ensaio', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await seedLedger(page)
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await page.getByRole('button', { name: 'Testes', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Teste de equilíbrio' })
   await expect(dialog).toBeVisible()
@@ -74,7 +74,7 @@ test('teste de equilíbrio registra conclusão, nota, exportação e restaura o 
 test('substituir um ensaio registra abandono e jogar normalmente preserva a regra padrão', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await seedLedger(page)
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   const open = () => page.getByRole('button', { name: 'Testes', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Teste de equilíbrio' })
   await open()
@@ -100,7 +100,7 @@ test('substituir um ensaio registra abandono e jogar normalmente preserva a regr
 test('quando a IA começa, o humano recebe a compra extra ao chegar seu turno', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await seedLedger(page, [{ id: 'previous', condition: 'current', first: 'player', status: 'abandoned', started: 1, ended: 2 }])
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await page.getByRole('button', { name: 'Testes', exact: true }).click()
   await page.getByRole('dialog', { name: 'Teste de equilíbrio' }).getByRole('button', { name: 'Iniciar partida de teste' }).click()
   await expect.poll(() => page.evaluate((key) => {
@@ -112,7 +112,7 @@ test('quando a IA começa, o humano recebe a compra extra ao chegar seu turno', 
 
 test('o acesso aos testes cabe em uma tela móvel estreita', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   const button = page.getByRole('button', { name: 'Testes', exact: true })
   const bounds = await button.boundingBox()
   expect(bounds).not.toBeNull()

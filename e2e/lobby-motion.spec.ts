@@ -19,7 +19,7 @@ async function lobbyMotion(page: Page) {
 
 test('o lobby tem movimento ambiente e mantém os controles navegáveis', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await expect(page.getByRole('heading', { name: 'Central de comando' })).toBeVisible()
   await expect(page.locator('.pl-hero-art')).toHaveCSS('animation-name', /pl-hero-drift/)
   await expect.poll(async () => (await lobbyMotion(page)).length).toBeGreaterThan(0)
@@ -38,7 +38,7 @@ test('o lobby tem movimento ambiente e mantém os controles navegáveis', async 
 
 test('preferência do sistema reduz a animação do lobby', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await expect(page.getByRole('button', { name: /Jogar partida/ })).toBeVisible()
   expect(await lobbyMotion(page)).toEqual([])
   await page.getByRole('button', { name: /Opções Preferências/ }).click()
@@ -48,7 +48,7 @@ test('preferência do sistema reduz a animação do lobby', async ({ page }) => 
 
 test('opção de reduzir animações também desativa o movimento ambiente', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await page.getByRole('button', { name: /Opções Preferências/ }).click()
   await page.getByRole('checkbox', { name: /Reduzir animações/ }).check()
   await page.getByRole('button', { name: 'Voltar ao lobby' }).click()
@@ -61,7 +61,7 @@ test('opção de reduzir animações também desativa o movimento ambiente', asy
 
 test('controles do lobby não geram rolagem horizontal em tela estreita', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   for (const name of [/Jogar partida/, /Deck Montar/, /Opções Preferências/]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
     await page.getByRole('button', { name }).click()
@@ -72,7 +72,7 @@ test('controles do lobby não geram rolagem horizontal em tela estreita', async 
 
 test('hover oferece feedback visual quando há ponteiro preciso', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   const finePointer = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
   test.skip(!finePointer, 'Hover disponível apenas com ponteiro preciso')
   const play = page.getByRole('button', { name: /Jogar partida/ })
@@ -83,7 +83,7 @@ test('hover oferece feedback visual quando há ponteiro preciso', async ({ page 
 
 test('hover não desloca controles com movimento reduzido', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   const finePointer = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
   test.skip(!finePointer, 'Hover disponível apenas com ponteiro preciso')
   const play = page.getByRole('button', { name: /Jogar partida/ })
@@ -95,7 +95,7 @@ test('hover não desloca controles com movimento reduzido', async ({ page }) => 
 })
 
 test('a arte acompanha o mouse e retorna ao sair quando há ponteiro preciso', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   const finePointer = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
   test.skip(!finePointer, 'Paralaxe disponível apenas com ponteiro preciso')
   const hero = page.locator('.pl-hero')

@@ -1,0 +1,220 @@
+.aethra-game {
+  --ag-gold: #d1ad70;
+  --ag-line: #87704d;
+  --ag-ink: #e9e4d8;
+  --ag-muted: #a4b5bd;
+  --ag-ready: #a3ee8e;
+  color: var(--ag-ink);
+  background: #0a1723;
+  min-height: 100dvh;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-family: system-ui, sans-serif;
+}
+.aethra-game button { color: inherit; font: inherit; }
+.aethra-game button:focus-visible, .aethra-game select:focus-visible {
+  outline: 2px solid var(--ag-ready);
+  outline-offset: 2px;
+}
+.aethra-game .ag-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; min-height: 38px; padding: 0 4px;
+}
+.aethra-game .ag-header strong {
+  font: 700 clamp(19px, 4vw, 28px) Georgia, serif;
+  letter-spacing: .13em; color: var(--ag-gold); text-transform: uppercase;
+}
+.aethra-game .ag-header span { font-size: 12px; color: var(--ag-muted); }
+.aethra-game .ag-header button, .aethra-game .ag-close, .aethra-game .ag-choice button {
+  border: 1px solid #53616b; background: #132331; border-radius: 6px; padding: 8px 11px; min-height: 36px;
+}
+.aethra-game .ag-arena {
+  flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly;
+  gap: clamp(5px, 1.2dvh, 14px); min-height: 0;
+  padding: clamp(8px, 2dvh, 20px) clamp(5px, 2vw, 22px);
+  border: 1px solid #86704f; border-radius: 12px;
+  background: linear-gradient(180deg, #0a1526a0, #12233638 45%, #091725a8), url('/aethra-arena.svg') center / cover, #142638;
+  box-shadow: inset 0 0 0 3px #0c1824b0, 0 8px 24px #0005;
+}
+.aethra-game .ag-hero {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px;
+}
+.aethra-game .ag-hero-face {
+  display: flex; align-items: center; gap: 9px; min-height: 46px;
+  padding: 4px 9px; border: 1px solid var(--ag-line); border-radius: 8px;
+  background: linear-gradient(140deg, #203448, #0b1927);
+  box-shadow: 0 3px 9px #0006; max-width: 100%;
+}
+.aethra-game .ag-hero-face > .ag-sigil { width: 35px; height: 35px; flex: none; }
+.aethra-game .ag-hero-face > span { display: grid; text-align: left; }
+.aethra-game .ag-hero-face strong { font: 700 clamp(13px, 3.4vw, 18px) Georgia, serif; }
+.aethra-game .ag-hero-face small { color: var(--ag-muted); font-size: 11px; }
+.aethra-game .ag-hero-face b { color: #ffb6a9; font-size: 17px; white-space: nowrap; }
+.aethra-game .ag-hero-attack, .aethra-game .ag-weapon {
+  border: 1px solid var(--ag-line); border-radius: 6px; padding: 5px 8px;
+  background: #142738; color: var(--ag-gold); font-size: 12px;
+}
+.aethra-game .ag-deck {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 32px; height: 42px; border: 1px solid var(--ag-line); border-radius: 5px;
+  background: linear-gradient(135deg, #25425a, #0a1928);
+  box-shadow: 2px 2px 0 #1c3042, 3px 3px 0 #917753;
+}
+.aethra-game .ag-deck .ag-sigil { width: 21px; height: 21px; }
+.aethra-game .ag-deck small { font-size: 9px; color: var(--ag-muted); }
+.aethra-game .ag-board {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 1.2vw, 14px); width: min(100%, 680px); margin-inline: auto;
+}
+.aethra-game .ag-slot {
+  position: relative; min-width: 0; border: 1px solid #70809270; border-radius: 10px;
+  background: #0b1a28a8; box-shadow: inset 0 0 12px #0004;
+}
+.aethra-game .ag-slot-main {
+  width: 100%; aspect-ratio: 1.12; max-height: clamp(60px, 19dvh, 155px);
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 2px; border: 0; border-radius: inherit; background: transparent;
+}
+.aethra-game .ag-slot-main > .aethra-card-art {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.aethra-game .ag-slot-main:has(.aethra-card-art) > span {
+  position: absolute; bottom: 3px; z-index: 1; padding: 2px 5px;
+  background: #0c182bd9; border: 1px solid #9b825b; border-radius: 5px;
+}
+.aethra-game .ag-slot-main > .ag-sigil { width: min(48%, 52px); height: auto; }
+.aethra-game .ag-slot-main > span {
+  font-size: clamp(11px, 2.6vw, 16px); font-weight: 750; white-space: nowrap;
+  color: #f5d89f; text-shadow: 0 1px 3px #000;
+}
+.aethra-game .ag-slot-main > span b { color: #ffb5aa; margin-left: 3px; }
+.aethra-game .ag-info {
+  position: absolute; right: 2px; top: 2px; padding: 0;
+  width: 20px; height: 20px; border-radius: 50%; border: 1px solid #748798;
+  background: #101f2e; font: 700 11px Georgia, serif;
+}
+.aethra-game .ag-slot.ag-ready, .aethra-game .ag-hand-card.ag-ready {
+  border-color: var(--ag-ready); box-shadow: 0 0 10px #a3ee8e65, inset 0 0 8px #a3ee8e30;
+}
+.aethra-game .ag-target, .aethra-game .ag-selected {
+  border-color: #ffd38b !important; box-shadow: 0 0 0 2px #e8ac57aa, 0 0 15px #e8ac5755 !important;
+}
+.aethra-game .ag-divider {
+  display: flex; align-items: center; gap: 8px; color: var(--ag-gold); line-height: 1;
+}
+.aethra-game .ag-divider::before, .aethra-game .ag-divider::after {
+  content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #ae8f5b, transparent);
+}
+.aethra-game .ag-scenario {
+  display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap;
+  font-size: 12px; color: var(--ag-gold); text-align: center;
+}
+.aethra-game .ag-scenario small { color: var(--ag-muted); }
+.aethra-game .ag-scenario details { position: relative; }
+.aethra-game .ag-scenario summary { cursor: pointer; font-size: 11px; }
+.aethra-game .ag-scenario details p {
+  position: absolute; z-index: 2; right: 0; width: min(245px, 70vw); padding: 10px;
+  border: 1px solid var(--ag-line); background: #112333; color: var(--ag-ink); border-radius: 6px;
+}
+.aethra-game .ag-resources {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  border: 1px solid #536273; border-radius: 9px; padding: 7px;
+  background: linear-gradient(130deg, #1a3040, #0e1d2a);
+}
+.aethra-game .ag-resources > span { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 0 3px; }
+.aethra-game .ag-resources > span > .ag-sigil { width: 20px; height: 20px; }
+.aethra-game .ag-resources b { font-size: clamp(14px, 3.7vw, 22px); color: #d9c38d; white-space: nowrap; }
+.aethra-game .ag-resources small { grid-column: 1 / -1; font-size: 10px; color: var(--ag-muted); }
+.aethra-game .ag-resources button, .aethra-game .ag-confirm, .aethra-game .ag-result button {
+  border: 1px solid #e0bd7c; border-radius: 7px; background: linear-gradient(#e2c28b, #a67e46);
+  color: #21180e; font-weight: 800; padding: 8px 10px; min-height: 40px; font-size: clamp(12px, 3vw, 16px);
+}
+.aethra-game .ag-resources button:disabled { opacity: .5; }
+.aethra-game .ag-choice {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  color: #f5d39d; font-size: 13px; padding: 3px 5px;
+}
+.aethra-game .ag-hand {
+  display: flex; align-items: end; justify-content: safe center; gap: 4px;
+  overflow-x: auto; padding: 7px 4px 5px; min-height: clamp(100px, 18dvh, 170px);
+  scrollbar-width: thin; scrollbar-color: #607586 transparent;
+}
+.aethra-game .ag-hand-card {
+  position: relative; flex: 0 0 clamp(66px, 21vw, 125px);
+  height: clamp(91px, 16dvh, 148px); padding: 8px 4px 5px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: 1px solid var(--ag-line); border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 25%, #2c4961, #101d2c 70%);
+  box-shadow: 0 4px 7px #0008;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.aethra-game .ag-hand-card > .ag-sigil { width: min(65%, 46px); height: auto; }
+.aethra-game .ag-hand-art {
+  display: block; width: 100%; min-height: 0; flex: 1; overflow: hidden;
+  border-radius: 4px; border: 1px solid #766443;
+}
+.aethra-game .ag-hand-art .aethra-card-art { width: 100%; height: 100%; display: block; }
+.aethra-game .ag-hand-card strong { font: 700 clamp(10px, 2.8vw, 15px)/1.12 Georgia, serif; text-align: center; }
+.aethra-game .ag-mini-cost, .aethra-game .ag-cost {
+  background: #172e48; color: #e9d6a6; border: 1px solid var(--ag-gold);
+  border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+}
+.aethra-game .ag-mini-cost { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; font-size: 12px; }
+.aethra-game .ag-sigil { color: #a8bac5; }
+.aethra-game .ag-sigil[data-timbre='Térmico'] { color: #ff9863; }
+.aethra-game .ag-sigil[data-timbre='Cinético'] { color: #65d8de; }
+.aethra-game .ag-sigil[data-timbre='Elétrico'] { color: #ae9aff; }
+.aethra-game .ag-sigil[data-timbre='Vibracional'] { color: #e6bc69; }
+.aethra-game .ag-sigil[data-timbre='Luminoso'] { color: #fff0b6; }
+.aethra-game .ag-dialog {
+  position: fixed; inset: 0; margin: auto; padding: 0;
+  max-width: min(92vw, 385px); max-height: 94dvh; width: 100%;
+  border: 0; background: transparent; color: var(--ag-ink); overflow: auto;
+}
+.aethra-game .ag-dialog::backdrop { background: #050c15b8; backdrop-filter: blur(3px); }
+.aethra-game .ag-preview-wrap { display: flex; flex-direction: column; gap: 7px; padding: 4px; }
+.aethra-game .ag-preview-card {
+  display: flex; flex-direction: column; width: 100%; text-align: left; padding: 0;
+  border: 2px solid var(--ag-gold); border-radius: 14px; overflow: hidden;
+  background: linear-gradient(150deg, #243e54, #101d2d 70%);
+  box-shadow: 0 14px 38px #000a; touch-action: pan-x;
+}
+.aethra-game .ag-card-top {
+  display: flex; align-items: center; gap: 6px; padding: 7px 10px;
+  font-size: 12px; color: var(--ag-muted);
+}
+.aethra-game .ag-card-top .ag-sigil { width: 23px; height: 23px; }
+.aethra-game .ag-cost { margin-left: auto; width: 27px; height: 27px; font-size: 15px; }
+.aethra-game .ag-art {
+  display: grid; place-items: center; min-height: 0;
+  height: clamp(65px, 22dvh, 180px);
+  background: radial-gradient(ellipse at center, #51758d70, #10233490 55%, #0d1c2b);
+  border-block: 1px solid #8c754e;
+}
+.aethra-game .ag-art .aethra-card-art { width: 100%; height: 100%; display: block; }
+.aethra-game .ag-card-body { display: flex; flex-direction: column; gap: 5px; padding: 10px 13px 13px; }
+.aethra-game .ag-card-body small { color: var(--ag-gold); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.aethra-game .ag-card-body .ag-convergence { color: #b6e7a6; text-transform: none; letter-spacing: normal; }
+.aethra-game .ag-card-body strong { font: 700 clamp(19px, 5vw, 27px) Georgia, serif; }
+.aethra-game .ag-card-text { font-size: clamp(13px, 3.4vw, 16px); line-height: 1.35; }
+.aethra-game .ag-stats { display: flex; gap: 12px; color: #efce91; font-weight: 700; }
+.aethra-game .ag-pay {
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 5px 10px;
+  background: #132535; border: 1px solid #536273; border-radius: 7px; padding: 7px; font-size: 12px;
+}
+.aethra-game .ag-pay select { font: inherit; color: var(--ag-ink); background: #1d3447; border: 1px solid #718393; border-radius: 4px; padding: 4px; }
+.aethra-game .ag-unavailable { text-align: center; color: #ffc0a8; font-size: 13px; }
+.aethra-game .ag-result { position: fixed; z-index: 5; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; background: #071320e8; }
+@media (hover: hover) {
+  .aethra-game .ag-hand-card:hover { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aethra-game *, .aethra-game *::before, .aethra-game *::after {
+    animation-duration: .01ms !important; transition-duration: .01ms !important;
+  }
+}
+html[data-reduced-motion='true'] .aethra-game * { animation-duration: .01ms !important; transition-duration: .01ms !important; }

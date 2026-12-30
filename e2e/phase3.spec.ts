@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(({ key, state }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(state))
   }, { key: saveKey, state: match })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await page.getByRole('button', { name: 'Continuar partida' }).tap()
   await expect(page.locator('.hand-card')).toHaveCount(3)
 })

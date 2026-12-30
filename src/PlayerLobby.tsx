@@ -7,6 +7,7 @@ import type { Difficulty, LobbySettings } from './lobby-types.ts'
 import './lobby.css'
 
 type Props = {
+  onAethra?: () => void
   deck: string[]
   settings: LobbySettings
   onSaveDeck: (deck: string[]) => void
@@ -70,7 +71,7 @@ function clearDraft() {
   try { sessionStorage.removeItem(DRAFT_SAVE) } catch { /* O editor continua disponível nesta tela. */ }
 }
 
-export function PlayerLobby({ deck, settings, onSaveDeck, onSettings, onPlay, onResume }: Props) {
+export function PlayerLobby({ deck, settings, onSaveDeck, onSettings, onPlay, onResume, onAethra }: Props) {
   const [screen, setScreen] = useState<Screen>('home')
   const [level, setLevel] = useState<Difficulty>('normal')
   const recoveredDraft = useRef<string[] | null>(null)
@@ -221,6 +222,7 @@ export function PlayerLobby({ deck, settings, onSaveDeck, onSettings, onPlay, on
         </button>
       </div>
       {onResume && <button type="button" className="pl-resume" onClick={onResume}><Icon name="resume" /> Continuar partida</button>}
+      {onAethra && <button type="button" className="pl-resume" onClick={onAethra}>Abrir Aethra Card Game <span aria-hidden="true">→</span></button>}
     </> : <>
       <div className="pl-subhead">
         <button type="button" className="pl-back" onClick={back} aria-label="Voltar ao lobby"><Icon name="back" /></button>

@@ -6,7 +6,7 @@ const matchKey = 'nexus-match-v1'
 
 test('seleção de nível inicia, retoma e substitui uma partida com confirmação', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await page.getByRole('button', { name: /Jogar partida/ }).click()
   await page.getByRole('radio', { name: /Difícil/ }).click()
   await page.getByRole('button', { name: /Iniciar partida/ }).click()
@@ -33,7 +33,7 @@ test('seleção de nível inicia, retoma e substitui uma partida com confirmaç�
 
 test('deck salvo usa todo o acervo e entra na partida', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await page.getByRole('button', { name: /Deck Montar/ }).click()
   await expect(page.getByRole('heading', { name: 'Acervo e deck' })).toBeVisible()
   await page.getByRole('searchbox', { name: 'Buscar carta' }).fill('Drone Batedor')
@@ -56,7 +56,7 @@ test('deck salvo usa todo o acervo e entra na partida', async ({ page }) => {
 })
 
 test('opções persistem e controlam animações e confirmação', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await page.getByRole('button', { name: /Opções Preferências/ }).click()
   await page.getByRole('checkbox', { name: /Reduzir animações/ }).check()
   await page.getByRole('checkbox', { name: /Confirmar reinício/ }).uncheck()
@@ -75,7 +75,7 @@ test('opções persistem e controlam animações e confirmação', async ({ page
 
 test('lobby e editor cabem em 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await page.getByRole('button', { name: /Deck Montar/ }).click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
@@ -87,7 +87,7 @@ test('lobby e editor cabem em 320px', async ({ page }) => {
 })
 
 test('editor valida deck, filtra acervo e permite descartar alterações', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?edition=nexus')
   await page.getByRole('button', { name: /Deck Montar/ }).click()
   await page.getByRole('button', { name: 'Limpar' }).click()
   await expect(page.getByRole('button', { name: 'Salvar deck' })).toBeDisabled()

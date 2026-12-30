@@ -10,7 +10,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/engine.test.ts tests/combat-feedback.test.ts tests/draw-feedback.test.ts tests/ai.test.ts tests/hand-identity.test.ts tests/simulation.test.mjs tests/phase4-game.test.ts tests/playtest.test.ts tests/decks.test.ts tests/ai-levels.test.ts",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/engine.test.ts tests/combat-feedback.test.ts tests/draw-feedback.test.ts tests/ai.test.ts tests/hand-identity.test.ts tests/simulation.test.mjs tests/phase4-game.test.ts tests/playtest.test.ts tests/decks.test.ts tests/ai-levels.test.ts tests/aethra-engine.test.ts tests/aethra-ai.test.ts",
+    "test:aethra": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/aethra-wear.test.mjs tests/aethra-reserve.test.mjs tests/aethra-reserve-demand.test.mjs tests/aethra-opening.test.mjs tests/aethra-combined.test.mjs",
+    "experiment:aethra": "node scripts/aethra-experiments/report.mjs",
+    "experiment:aethra:combined": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/aethra-experiments/combined.mjs",
     "test:e2e": "playwright test --workers=2",
     "simulate": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/simulate.mjs"
   },

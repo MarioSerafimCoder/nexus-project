@@ -1,0 +1,105 @@
+.aethra-sigil { display: block; width: 32px; height: 32px; color: #b4c2ca; flex: none }
+.aethra-sigil[data-timbre='Térmico'] { color: #f6a06b }
+.aethra-sigil[data-timbre='Cinético'] { color: #70dfcf }
+.aethra-sigil[data-timbre='Elétrico'] { color: #b7a2ff }
+.aethra-sigil[data-timbre='Vibracional'] { color: #eac078 }
+.aethra-sigil[data-timbre='Luminoso'] { color: #f4e9b9 }
+.aethra-shell {
+  --as-gold: #ddbd83; --as-light: #a4eddd; --as-muted: #a4b8bc; --as-line: #334b54;
+  min-height: 100dvh; color: #edf3ed;
+  background: radial-gradient(ellipse at 60% 0, #1a3540 0, transparent 55%), #0b151e;
+}
+.as-header {
+  min-height: 62px; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border-bottom: 1px solid #34444c; background: #0b141be8;
+}
+.as-brand, .as-quiet, .as-action, .as-primary, .as-heroes button, .as-levels button, .as-stepper button {
+  border: 1px solid transparent; font: inherit; color: inherit;
+}
+.as-brand { display: inline-flex; align-items: center; gap: 9px; background: none; padding: 0; font-weight: 800; letter-spacing: .14em; white-space: nowrap }
+.as-brand .aethra-sigil { width: 34px; height: 34px; filter: drop-shadow(0 0 7px #f4e9b944) }
+.as-brand small { color: var(--as-gold); font-size: 9px; letter-spacing: .16em }
+.as-quiet { min-height: 40px; border-radius: 7px; padding: 8px 11px; color: var(--as-muted); background: transparent; font-size: 13px }
+.as-quiet:hover { color: #fff; background: #22343d }
+.as-main { width: min(100%, 1000px); margin: auto; padding: 16px max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) }
+.as-hero {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 240px; display: flex; align-items: end;
+  border: 1px solid #766b52; border-radius: 14px; background: #10252e url('/aethra-arena.svg') center / cover;
+  box-shadow: inset 0 0 0 3px #101c24a0, 0 12px 36px #0004;
+}
+.as-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #0a1822 0%, #0a1822c9 19%, transparent 65%) }
+.as-hero-copy { padding: 18px 20px; max-width: 530px }
+.as-kicker { color: var(--as-gold); font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase }
+.as-hero h1 { margin: 4px 0; font: 700 clamp(30px, 6vw, 55px)/1.04 Georgia, serif; letter-spacing: -.04em; color: #f5e8c9; text-shadow: 0 2px 14px #071017 }
+.as-hero p { color: #d0dfdc; font-size: 14px }
+.as-home-actions { display: grid; gap: 9px; margin-top: 14px }
+.as-action {
+  display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 15px;
+  background: linear-gradient(120deg, #1b303a, #13222c); border-color: var(--as-line); border-radius: 10px; text-align: left;
+  transition: transform .2s, border-color .2s, background .2s;
+}
+.as-action:hover { transform: translateY(-2px); border-color: #8fa99f }
+.as-action > span { width: 30px; color: var(--as-gold); text-align: center; font-size: 24px }
+.as-action strong { font-size: 16px }
+.as-action b { margin-left: auto; color: var(--as-light) }
+.as-action.primary-action, .as-primary {
+  background: linear-gradient(120deg, #bbdcca, #8dd7c5); border-color: #c7ead8; color: #10251f; font-weight: 800;
+}
+.as-action.primary-action > span, .as-action.primary-action b { color: #244b3d }
+.as-panel, .as-editor { border: 1px solid var(--as-line); border-radius: 12px; padding: 16px; background: #12222cdb }
+.as-section-head, .as-catalog-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap }
+.as-section-head h2 { font: 700 clamp(23px, 5vw, 34px)/1.1 Georgia, serif; color: #f0e2c5 }
+.as-levels { display: grid; gap: 8px; margin: 8px 0 16px }
+.as-levels button {
+  display: grid; gap: 3px; text-align: left; min-height: 62px; padding: 10px 14px; border-radius: 8px;
+  border-color: var(--as-line); background: #192b35;
+}
+.as-levels button span, .as-hint, .as-rules, .as-option, .as-catalog-card p { color: var(--as-muted); font-size: 13px; line-height: 1.45 }
+.as-levels button.selected, .as-heroes button.selected { border-color: var(--as-light); background: #203d3d; box-shadow: inset 0 0 0 1px #a4eddd55 }
+.as-primary { border-radius: 8px; min-height: 44px; padding: 10px 18px }
+.as-primary:disabled { opacity: .5 }
+.as-confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.as-confirm p { width: 100%; color: var(--as-gold) }
+.as-option { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid var(--as-line); margin-bottom: 16px }
+.as-option input { width: 20px; height: 20px; accent-color: #94d9c5 }
+.as-rules { padding-left: 20px; display: grid; gap: 8px }
+.as-editor-top { display: grid; gap: 12px; margin-bottom: 20px }
+.as-heroes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 6px }
+.as-heroes button {
+  display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; min-height: 62px;
+  background: #182a34; border-color: var(--as-line); border-radius: 8px; font-size: clamp(9px, 2.3vw, 13px); padding: 5px 2px;
+}
+.as-heroes .aethra-sigil { width: clamp(23px, 6vw, 36px); height: auto }
+.as-select { display: grid; gap: 5px; font-size: 13px; color: var(--as-muted) }
+.as-select select, .as-catalog-head input { min-height: 42px; border: 1px solid var(--as-line); background: #10212a; color: #edf3ed; border-radius: 7px; padding: 8px; font: inherit }
+.as-catalog-head { justify-content: space-between }
+.as-catalog-head input { min-width: 0; width: min(100%, 220px) }
+.as-catalog { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) }
+.as-catalog-card {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 9px; align-content: start;
+  background: linear-gradient(145deg, #20333d, #14242e); border: 1px solid var(--as-line); border-radius: 9px; padding: 10px;
+}
+.as-card-emblem { position: relative; display: grid; align-content: start; justify-items: center; gap: 3px }
+.as-card-emblem span { font-weight: 800; color: var(--as-gold) }
+.as-catalog-card small { font-size: 11px; color: var(--as-gold) }
+.as-catalog-card h4 { margin: 3px 0; font: 700 17px Georgia, serif; color: #f1e8d2 }
+.as-catalog-card p { margin-top: 4px }
+.as-stepper { grid-column: 1 / -1; display: flex; align-items: center; justify-content: end; gap: 8px }
+.as-stepper button { background: #263d46; border-color: #46616a; border-radius: 6px; width: 36px; height: 36px; font-size: 19px }
+.as-stepper button:disabled { opacity: .35 }
+.as-editor-actions { position: sticky; bottom: 0; z-index: 2; background: #10212af5; border: 1px solid var(--as-line); border-radius: 9px; margin-top: 12px; padding: 9px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px }
+.as-editor-actions span { color: #ffbdad; font-size: 12px; width: 100% }
+.as-editor-actions .as-primary { margin-left: auto }
+@media (min-width: 700px) {
+  .as-header { padding-inline: max(32px, calc((100vw - 1000px) / 2)) }
+  .as-main { padding-top: 28px }
+  .as-hero { min-height: 340px; align-items: center; background-position: center }
+  .as-hero::before { background: linear-gradient(90deg, #0a1822ed, #0a1822ae 27%, transparent 60%) }
+  .as-home-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .as-editor-top { grid-template-columns: 2fr 1fr; align-items: end }
+  .as-editor-top .as-hint { grid-column: 1 / -1 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .as-action { transition: none }
+}

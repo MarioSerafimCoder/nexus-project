@@ -6,6 +6,7 @@ import { DrawMotion } from './DrawMotion.tsx'
 import { PreviewMotion, useHandCardDrag } from './PreviewMotion.tsx'
 import { TargetGuide } from './TargetGuide.tsx'
 import { PlayerLobby } from './PlayerLobby.tsx'
+import { AethraShell } from './AethraShell.tsx'
 import type { Difficulty } from './lobby-types.ts'
 import { defaultPlayerDeck, validateDeck } from './game/decks.ts'
 import { MATCH_CONFIG_SAVE, PROFILE_SAVE, readMatchConfig, readProfile } from './player-profile.ts'
@@ -202,6 +203,21 @@ function Dialog({ children, onClose }: { children: ReactNode; onClose: () => voi
 }
 
 export function App() {
+  const [edition, setEdition] = useState<'aethra' | 'nexus'>(() =>
+    new URLSearchParams(window.location.search).get('edition') === 'nexus' ? 'nexus' : 'aethra')
+  function changeEdition(next: 'aethra' | 'nexus') {
+    const url = new URL(window.location.href)
+    if (next === 'nexus') url.searchParams.set('edition', 'nexus')
+    else url.searchParams.delete('edition')
+    window.history.replaceState(null, '', url)
+    setEdition(next)
+  }
+  return edition === 'aethra'
+    ? <AethraShell onNexus={() => changeEdition('nexus')} />
+    : <NexusApp onAethra={() => changeEdition('aethra')} />
+}
+
+function NexusApp({ onAethra }: { onAethra: () => void }) {
   const [committedMatch, setMatch] = useState(loadMatch)
   const [view, setView] = useState<'lobby' | 'game'>('lobby')
   const [profile, setProfile] = useState(readProfile)
@@ -553,6 +569,7 @@ export function App() {
           <span className="match-mode"><span /> Partida solo</span>
         </div>}
         {view === 'lobby' || !match ? <PlayerLobby deck={profile.deck} settings={profile.settings}
+          onAethra={onAethra}
           onSaveDeck={(deck) => { if (!validateDeck(deck)) setProfile((previous) => ({ ...previous, deck: [...deck] })) }}
           onSettings={(settings) => setProfile((previous) => ({ ...previous, settings }))}
           onPlay={play} onResume={committedMatch && !committedMatch.winner ? () => setView('game') : undefined} /> : (
