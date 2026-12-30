@@ -2,6 +2,8 @@
 
 Jogo de cartas por turnos em português. A Vanguarda Prisma e a Forja Rubra disputam um duelo solo contra uma IA local. A instalação como PWA e o modo offline ficam disponíveis após o primeiro carregamento do build de produção. A partida atual é salva no navegador.
 
+A experiência de partida é mobile-first, com arena vertical, mão de cartas na base e ações por toque. O desktop usa a mesma composição adaptada. Toque numa carta para inspecioná-la e novamente para jogá-la quando possível. Táticas com vários alvos exigem escolher o destino. Cartas bloqueadas retornam à mão no segundo toque. A seleção também pode ser cancelada pelo botão de fechar ou pela tecla Esc.
+
 ## Desenvolvimento
 
 Com Node.js 22.12 ou mais recente, rode `npm ci` e `npm run dev`. Use `npm test` para verificar as regras e `npm run build` para gerar `dist/`. `npm run preview` serve esse build localmente.

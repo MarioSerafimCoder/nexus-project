@@ -48,7 +48,7 @@ function Core({ side, match, target, onClick }: {
   const pilot = match.sides[side]
   return (
     <button type="button" className={`core ${side}${target ? ' target' : ''}`} onClick={onClick}
-      aria-disabled={!target} aria-label={`${side === 'player' ? 'Seu núcleo' : 'Núcleo da IA'}, ${pilot.health} de vida`}>
+      aria-disabled={!target} tabIndex={target ? 0 : -1} aria-label={`${side === 'player' ? 'Seu núcleo' : 'Núcleo da IA'}, ${pilot.health} de vida${target ? ', alvo válido' : ''}`}>
       <Art index={pilots[side].art} className="core-art" />
       <span className="core-info">
         <span className="pilot-label">{pilots[side].pilot}</span>
@@ -64,35 +64,47 @@ function Stats({ attack, health }: { attack: number; health: number }) {
   return <span className="stats"><span title="Ataque">✦ {attack}</span><span title="Vida">♥ {health}</span></span>
 }
 
-function FieldSlot({ unit, side, slot, selected, available, onClick }: {
-  unit: Unit | null; side: Side; slot: number; selected: boolean; available: boolean; onClick: () => void
+function FieldSlot({ unit, side, slot, selected, target, deployable, ready, onClick }: {
+  unit: Unit | null; side: Side; slot: number; selected: boolean; target: boolean; deployable: boolean; ready: boolean; onClick: () => void
 }) {
   const card = unit ? unitCard(unit) : null
-  const ready = side === 'player' && unit?.ready
+  const available = target || deployable || ready || selected
   const name = card && unit
-    ? `${card.name}, ${card.attack} de ataque, ${unit.health} de vida${card.guard ? ', guarda' : ''}${ready ? ', pronto para atacar' : ''}`
-    : `Posição ${slot + 1} vazia ${side === 'player' ? 'no seu campo' : 'no campo da IA'}`
+    ? `${card.name}, ${card.attack} de ataque, ${unit.health} de vida${card.guard ? ', guarda' : ''}${ready ? ', pronto para atacar' : ''}${target ? ', alvo válido' : ''}`
+    : `Posição ${slot + 1} vazia ${side === 'player' ? 'no seu campo' : 'no campo da IA'}${deployable ? ', disponível para invocação' : ''}`
   return (
-    <button type="button" className={`slot ${side}${card ? ' occupied' : ''}${selected ? ' selected' : ''}${available ? ' target' : ''}`}
-      aria-label={name} aria-disabled={!available && !selected} onClick={onClick}>
+    <button type="button" className={`slot ${side}${card ? ' occupied' : ''}${selected ? ' selected' : ''}${target ? ' target' : ''}${deployable ? ' deployable' : ''}${ready ? ' ready' : ''}${unit && !unit.ready ? ' spent' : ''}`}
+      aria-label={name} aria-pressed={ready ? selected : undefined} aria-disabled={!available} tabIndex={available ? 0 : -1} onClick={onClick}>
       {card && unit ? <>
         <Art index={card.art} className="unit-art" />
         {card.guard && <span title="Guarda" className="guard-mark" aria-hidden="true">⬟</span>}
-        {ready && available && <span title="Pronta para atacar" className="ready-mark" aria-hidden="true" />}
+        {ready && <span title="Pronta para atacar" className="ready-mark" aria-hidden="true" />}
+        {target && <span className="target-mark" aria-hidden="true">◎</span>}
         <span className="unit-caption"><strong>{card.name}</strong><Stats attack={card.attack} health={unit.health} /></span>
-      </> : <span aria-hidden="true" className="slot-cross">+</span>}
+      </> : <span aria-hidden="true" className="slot-cross">{deployable ? '↓' : '+'}</span>}
     </button>
   )
 }
 
-function HandCard({ card, playable, selected, onClick }: {
-  card: Card; playable: boolean; selected: boolean; onClick: () => void
+function HandCard({ card, playable, selected, reason, offset, onClick }: {
+  card: Card; playable: boolean; selected: boolean; reason: string | null; offset: number; onClick: (keyboard: boolean) => void
 }) {
+  const pointer = useRef<{ x: number; y: number } | null>(null)
+  const moved = useRef(false)
+  const [pressed, setPressed] = useState(false)
+  const fan = { '--card-offset': offset, '--card-tilt': `${offset * 2.2}deg`, '--card-drop': `${Math.abs(offset) * 3}px` } as CSSProperties
   return (
-    <button type="button" className={`hand-card${playable ? ' playable' : ''}${selected ? ' selected' : ''}`}
-      aria-pressed={selected} onClick={onClick}
-      aria-label={`${card.name}, custo ${card.cost}. ${cardText(card)}`}>
+    <button type="button" className={`hand-card ${playable ? 'playable' : 'blocked'}${selected ? ' selected' : ''}${pressed ? ' pressed' : ''}`}
+      aria-pressed={selected} style={fan}
+      onPointerDown={(event) => { if (event.isPrimary && event.button === 0) { pointer.current = { x: event.clientX, y: event.clientY }; moved.current = false; setPressed(true) } }}
+      onPointerMove={(event) => { const start = pointer.current; if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) { moved.current = true; setPressed(false) } }}
+      onPointerUp={() => { pointer.current = null; setPressed(false) }}
+      onPointerCancel={() => { pointer.current = null; moved.current = true; setPressed(false) }}
+      onPointerLeave={() => { if (pointer.current) moved.current = true; pointer.current = null; setPressed(false) }}
+      onClick={(event) => { if (event.detail === 0 || !moved.current) onClick(event.detail === 0); moved.current = false }}
+      aria-label={`${card.name}, custo ${card.cost}. ${cardText(card)} ${reason ?? 'Jogável.'}`}>
       <span className="cost" title="Custo de energia">{card.cost}</span>
+      {playable && <span className="playable-card-mark" aria-hidden="true">✓</span>}
       <Art index={card.art} className="hand-art" />
       <span className="hand-copy">
         <span className="card-type">{card.kind === 'unit' ? 'Unidade' : 'Tática'}</span>
@@ -147,6 +159,34 @@ export function App() {
   const [selection, setSelection] = useState<Selection | null>(null)
   const [modal, setModal] = useState<Modal>(null)
   const turnHeading = useRef<HTMLHeadingElement>(null)
+  const handRef = useRef<HTMLDivElement>(null)
+  const focusTarget = useRef(false)
+  const [handOverflow, setHandOverflow] = useState(false)
+
+  useEffect(() => {
+    if (!focusTarget.current) return
+    focusTarget.current = false
+    document.querySelector<HTMLButtonElement>('.slot.deployable, .slot.target, .core.target, .selection-inspector .primary')?.focus()
+  }, [selection])
+
+  useEffect(() => {
+    if (!selection || modal) return
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSelection(null)
+    }
+    window.addEventListener('keydown', escape)
+    return () => window.removeEventListener('keydown', escape)
+  }, [selection, modal])
+
+  useEffect(() => {
+    const hand = handRef.current
+    if (!hand) return
+    const measure = () => setHandOverflow(hand.scrollWidth > hand.clientWidth + 1)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(hand)
+    return () => observer.disconnect()
+  }, [match?.sides.player.hand.length])
 
   useEffect(() => {
     if (!match) return
@@ -186,7 +226,7 @@ export function App() {
   }
 
   function perform(action: Action) {
-    setMatch((current) => current?.active === 'player' ? applyAction(current, action) : current)
+    setMatch((current) => current?.active === 'player' && current === match ? applyAction(current, action) : current)
     setSelection(null)
   }
 
@@ -201,14 +241,41 @@ export function App() {
     if (action) perform(action)
   }
 
-  function hint() {
-    if (match?.winner || !canPlay) return null
-    if (immediate) return 'Confirme para comprar cartas.'
-    if (selectedCard && !chosen.length) {
-      if (selectedCard.cost > (match?.sides.player.energy ?? 0)) return 'Energia insuficiente para esta carta.'
-      return selectedCard.kind === 'unit' ? 'Todas as suas posições estão ocupadas.' : 'Sem alvos válidos para esta tática.'
+  function tapHand(hand: number, keyboard: boolean, playable: boolean) {
+    if (selection && 'hand' in selection && selection.hand === hand) {
+      const deploy = chosen.find((action) => action.kind === 'deploy')
+      const cast = chosen.length === 1 && chosen[0]?.kind === 'cast' ? chosen[0] : null
+      if (deploy || cast) {
+        perform((deploy ?? cast)!)
+      } else if (!chosen.length) {
+        setSelection(null)
+      } else {
+        document.querySelector<HTMLButtonElement>('.slot.target, .core.target')?.focus({ preventScroll: true })
+      }
+      return
     }
-    if (selectedCard?.kind === 'unit') return 'Escolha uma posição livre no seu campo.'
+    focusTarget.current = keyboard && playable
+    setSelection({ hand })
+  }
+
+  function blockedReason(card: Card, playable: boolean): string | null {
+    if (match?.winner) return 'Partida encerrada.'
+    if (!canPlay) return 'Aguarde o seu turno.'
+    if (playable) return null
+    if (card.cost > (match?.sides.player.energy ?? 0)) return 'Energia insuficiente.'
+    if (card.kind === 'unit') return 'Seu campo está cheio.'
+    if (card.effect.kind === 'draw') return 'Baralho vazio.'
+    return 'Sem alvos válidos.'
+  }
+
+  function hint() {
+    if (selectedCard) {
+      const reason = blockedReason(selectedCard, chosen.length > 0)
+      if (reason) return reason
+    }
+    if (match?.winner || !canPlay) return null
+    if (immediate) return 'Toque novamente na carta para comprar ou confirme.'
+    if (selectedCard?.kind === 'unit') return 'Toque na carta novamente para invocar, ou escolha uma posição.'
     if (selectedCard || selection) return 'Escolha um dos alvos destacados.'
     return 'Selecione uma carta ou uma unidade pronta para atacar.'
   }
@@ -224,7 +291,7 @@ export function App() {
           </nav>
         </div>
       </header>
-      <main className="layout">
+      <main className={`layout${match ? ' in-match' : ''}`}>
         <div className="page-title">
           <h1>Arena tática</h1>
           <span className="match-mode"><span /> Partida solo</span>
@@ -233,7 +300,10 @@ export function App() {
           <div className="game-layout">
             <section className="arena-panel" aria-label="Campo de batalha">
               <div className="arena-top">
-                <Core side="opponent" match={match} target={Boolean(targetAction({ side: 'opponent', slot: null }))} onClick={() => tapTarget({ side: 'opponent', slot: null })} />
+                <div className="opponent-hand" aria-label={`${match.sides.opponent.hand.length} cartas na mão da IA`}>
+                  {match.sides.opponent.hand.map((_, index) => <span key={index} className="card-back" aria-hidden="true"><Mark /></span>)}
+                </div>
+                <div className="core-center"><Core side="opponent" match={match} target={Boolean(targetAction({ side: 'opponent', slot: null }))} onClick={() => tapTarget({ side: 'opponent', slot: null })} /></div>
                 <div className="opponent-cards">
                   <span title="Cartas na mão da IA">▤ {match.sides.opponent.hand.length} na mão</span>
                   <span title="Cartas no baralho da IA">▥ {match.sides.opponent.deck.length} no baralho</span>
@@ -249,9 +319,9 @@ export function App() {
                         const legalTarget = targetAction(target)
                         const deploy = side === 'player' ? chosen.find((action) => action.kind === 'deploy' && action.slot === slot) : undefined
                         const current = side === 'player' && selection !== null && 'slot' in selection && selection.slot === slot
-                        const attacker = side === 'player' && canPlay && unit?.ready
+                        const attacker = side === 'player' && actions.some((action) => action.kind === 'attack' && action.slot === slot)
                         return <FieldSlot key={slot} unit={unit} side={side} slot={slot} selected={current}
-                          available={Boolean(legalTarget || deploy || attacker)}
+                          target={Boolean(legalTarget)} deployable={Boolean(deploy)} ready={attacker}
                           onClick={() => {
                             const action = legalTarget ?? deploy
                             if (action) perform(action)
@@ -263,42 +333,45 @@ export function App() {
                 ))}
               </div>
               <div className="arena-bottom">
-                <Core side="player" match={match} target={Boolean(targetAction({ side: 'player', slot: null }))} onClick={() => tapTarget({ side: 'player', slot: null })} />
                 <Energy energy={match.sides.player.energy} capacity={match.sides.player.capacity} />
-              </div>
-            </section>
-
-            <section className="turn-panel" aria-label="Controles do turno">
-              <div className="turn-heading">
-                <div>
-                  <span className="eyebrow">Turno {String(match.turn).padStart(2, '0')}</span>
-                  <h2 tabIndex={-1} ref={turnHeading} aria-live="polite">{status}</h2>
-                </div>
-                <span className={`turn-dot${canPlay ? ' active' : ''}`} aria-hidden="true" />
-              </div>
-              <p className="turn-hint" aria-live="polite">{hint() ?? (match.winner
-                ? (match.winner === 'player' ? 'O núcleo da Forja Rubra foi destruído.' : 'Seu núcleo foi destruído.')
-                : 'A Forja Rubra está jogando.')}</p>
-              {selectedCard && <p className="selected-info"><strong>{selectedCard.name}</strong> · {cardText(selectedCard)}</p>}
-              <div className="turn-buttons">
-                {match.winner ? <button type="button" className="primary" onClick={start}>Jogar novamente <span aria-hidden="true">↻</span></button> :
-                  <>
-                    {immediate && <button type="button" className="primary" onClick={() => perform(immediate)}>Jogar tática <span aria-hidden="true">→</span></button>}
-                    <button type="button" className={immediate ? 'secondary' : 'primary'} disabled={!canPlay} onClick={() => perform({ kind: 'end' })}>Encerrar turno <span aria-hidden="true">→</span></button>
-                  </>}
+                <div className="core-center"><Core side="player" match={match} target={Boolean(targetAction({ side: 'player', slot: null }))} onClick={() => tapTarget({ side: 'player', slot: null })} /></div>
+                <section className="turn-panel" aria-label="Controles do turno">
+                  <div className="turn-heading">
+                    <div>
+                      <span className="eyebrow">Turno {String(match.turn).padStart(2, '0')}</span>
+                      <h2 tabIndex={-1} ref={turnHeading} aria-live="polite">{status}</h2>
+                    </div>
+                    <span className={`turn-dot${canPlay ? ' active' : ''}`} aria-hidden="true" />
+                  </div>
+                  <div className="turn-buttons">
+                    {match.winner ? <button type="button" className="primary" onClick={start}>Jogar novamente <span aria-hidden="true">↻</span></button> :
+                    <button type="button" className="primary" disabled={!canPlay} onClick={() => perform({ kind: 'end' })}>Encerrar turno <span aria-hidden="true">→</span></button>
+                    }
+                  </div>
+                </section>
               </div>
             </section>
 
             <section className="hand-panel" aria-label="Sua mão">
               <div className="section-heading"><h2>Sua mão <span>{match.sides.player.hand.length}</span></h2>
-                <span>▥ {match.sides.player.deck.length} no baralho</span></div>
-              <div className="hand-cards">
+                <span>{handOverflow ? 'Deslize ↔ · ' : ''}▥ {match.sides.player.deck.length} no baralho</span></div>
+              <div className="selection-inspector">
+                <div className="selection-copy" aria-live="polite">
+                  {selectedCard && <p className="selected-info"><strong>{selectedCard.name}</strong> · {selectedCard.cost} energia · {selectedCard.kind === 'unit' ? `${selectedCard.attack} ataque · ${selectedCard.health} vida · ` : ''}{cardText(selectedCard)}</p>}
+                  <p className="turn-hint">{hint() ?? (match.winner ? (match.winner === 'player' ? 'O núcleo da Forja Rubra foi destruído.' : 'Seu núcleo foi destruído.') : 'A Forja Rubra está jogando.')}</p>
+                </div>
+                {immediate && <button type="button" className="primary" onClick={() => perform(immediate)}>Jogar tática <span aria-hidden="true">→</span></button>}
+                {selection && <button type="button" className="cancel-selection secondary" onClick={() => setSelection(null)} aria-label="Cancelar seleção">×</button>}
+              </div>
+              <div className="hand-cards" ref={handRef} style={{ '--hand-count': match.sides.player.hand.length } as CSSProperties}>
                 {match.sides.player.hand.length === 0 && <p className="empty-hand">Você está sem cartas na mão.</p>}
                 {match.sides.player.hand.map((id, hand) => {
                   const selected = Boolean(selection && 'hand' in selection && selection.hand === hand)
-                  return <HandCard key={`${hand}-${id}`} card={getCard(id)}
-                    playable={actions.some((action) => 'hand' in action && action.hand === hand)}
-                    selected={selected} onClick={() => setSelection(selected ? null : { hand })} />
+                  const card = getCard(id)
+                  const playable = actions.some((action) => 'hand' in action && action.hand === hand)
+                  return <HandCard key={`${hand}-${id}`} card={card} offset={hand - (match.sides.player.hand.length - 1) / 2}
+                    playable={playable} reason={blockedReason(card, playable)}
+                    selected={selected} onClick={(keyboard) => tapHand(hand, keyboard, playable)} />
                 })}
               </div>
             </section>
@@ -317,7 +390,7 @@ export function App() {
           <ol className="rules-list">
             <li>Reduza o núcleo adversário de {CORE_HEALTH} a zero para vencer.</li>
             <li>A cada novo turno, compre uma carta e reponha a energia. Sua capacidade sobe em 1, até 7.</li>
-            <li>Selecione uma unidade na mão e toque numa posição livre. Para jogar uma tática, escolha o alvo ou confirme a ação.</li>
+            <li>Toque numa carta para inspecioná-la. Toque novamente para jogar ou escolha uma posição ou alvo válido. Cartas bloqueadas retornam à mão.</li>
             <li>Unidades atacam uma vez por turno a partir do turno seguinte. Em combate, ambas causam dano. Atacantes precisam mirar uma Guarda inimiga quando houver uma em campo.</li>
             <li>Se o baralho acabar, cada tentativa de compra causa dano crescente ao seu núcleo.</li>
           </ol>
