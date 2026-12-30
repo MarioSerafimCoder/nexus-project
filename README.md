@@ -6,7 +6,7 @@ Jogo de cartas por turnos em português. A Vanguarda Prisma e a Forja Rubra disp
 
 Com Node.js 22.12 ou mais recente, rode `npm ci` e `npm run dev`. Use `npm test` para verificar as regras e `npm run build` para gerar `dist/`. `npm run preview` serve esse build localmente.
 
-No Cloudflare, o projeto é um Worker de arquivos estáticos chamado `nexus-project`. Para publicar manualmente com uma sessão Cloudflare autorizada, rode `npm run build` e `npx --yes cf@1.4.0 deploy ./dist`. O endereço de produção é [nexusproject.marioserafim.com.br](https://nexusproject.marioserafim.com.br/).
+No Cloudflare, o Worker de arquivos estáticos `nexus-project` está ligado à branch `main` pelo Workers Builds. O build roda `npm test && npm run build` antes de publicar. Para publicação manual com uma sessão Cloudflare autorizada, rode `npm run build` e `npx --yes cf@1.4.0 deploy ./dist`. O endereço de produção é [nexusproject.marioserafim.com.br](https://nexusproject.marioserafim.com.br/).
 
 ## Decisão de motor
 
@@ -17,6 +17,8 @@ O Nexus usa um motor TypeScript original. Para este escopo, modelar ações e ef
 ## Estúdio
 
 Seis perfis locais do Codex e sete skills ficam em `.codex/agents/` e `.agents/skills/`. A configuração permite até três especialistas simultâneos. Game Designer e UI Engineer usam `gpt-6.2-sol` com esforço alto. Gameplay Engineer, Balance Designer e AI Engineer usam `gpt-6.3-astra` com esforço alto. QA Engineer usa `gpt-6.3-astra` com esforço médio. A disponibilidade desses modelos e esforços foi conferida no catálogo da CLI instalada.
+
+Para ativar a configuração e os perfis em uma sessão nova, abra este diretório como projeto confiável no Codex. A CLI usa a confiança do diretório para habilitar `.codex/config.toml`.
 
 Os perfis e skills são textos próprios, orientados por estas referências:
 

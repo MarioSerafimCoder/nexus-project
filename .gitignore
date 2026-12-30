@@ -8,5 +8,6 @@ test-results/
 !.env.example
 .dev.vars*
 .wrangler/
+.cloudflare/
 *.local
 *.log
