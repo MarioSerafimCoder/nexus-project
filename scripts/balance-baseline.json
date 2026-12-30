@@ -1,0 +1,24 @@
+{
+  "commit": "d2821cb",
+  "seedStart": 1,
+  "seedsPerOrientation": 2000,
+  "maxActions": 300,
+  "real": {
+    "completed": 4000,
+    "firstWins": 2593,
+    "firstWinRate": 0.64825,
+    "firstWinsWhenPlayerStarts": 1151,
+    "firstWinsWhenOpponentStarts": 1442,
+    "invalid": 0,
+    "stalled": 0
+  },
+  "mirror": {
+    "completed": 4000,
+    "firstWins": 2507,
+    "firstWinRate": 0.62675,
+    "firstWinsWhenPlayerStarts": 1252,
+    "firstWinsWhenOpponentStarts": 1255,
+    "invalid": 0,
+    "stalled": 0
+  }
+}

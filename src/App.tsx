@@ -5,6 +5,8 @@ import type { CombatVisual } from './CombatFx.tsx'
 import { DrawMotion } from './DrawMotion.tsx'
 import { PreviewMotion, useHandCardDrag } from './PreviewMotion.tsx'
 import { TargetGuide } from './TargetGuide.tsx'
+import { advanceHandIdentity, createHandIdentity, restoreHandIdentity } from './hand-identity.ts'
+import type { HandIdentity } from './hand-identity.ts'
 import { chooseAction } from './game/ai.ts'
 import { combatFeedback } from './game/combat-feedback.ts'
 import { drawnCards, openingDraws } from './game/draw-feedback.ts'
@@ -15,6 +17,7 @@ import { applyAction, CORE_HEALTH, createMatch, legalActions, sameTarget, SLOT_C
 import type { Action, Match, Target, Unit } from './game/engine.ts'
 
 const SAVE = 'nexus-match-v1'
+const HAND_SAVE = 'nexus-hand-identity-v1'
 const pilots = {
   player: { name: 'Vanguarda Prisma', pilot: 'Você', art: 1 },
   opponent: { name: 'Forja Rubra', pilot: 'Adversário · IA', art: 4 },
@@ -22,7 +25,7 @@ const pilots = {
 
 type Selection = { hand: number } | { slot: number }
 type Modal = 'rules' | 'restart' | null
-type Combat = { before: Match; visual: CombatVisual; landed: boolean; announcement: string }
+type Combat = { before: Match; beforeHandIds: number[]; visual: CombatVisual; landed: boolean; announcement: string }
 
 function anchor(target: Target): string {
   return `${target.side}-${target.slot ?? 'core'}`
@@ -43,6 +46,16 @@ function loadMatch(): Match | null {
     return match
   } catch {
     return null
+  }
+}
+
+function loadHandIdentity(match: Match | null): HandIdentity {
+  const cards = match?.sides.player.hand ?? []
+  try {
+    const saved = localStorage.getItem(HAND_SAVE)
+    return restoreHandIdentity(saved ? JSON.parse(saved) as unknown : null, cards)
+  } catch {
+    return createHandIdentity(cards)
   }
 }
 
@@ -107,13 +120,13 @@ function FieldSlot({ unit, side, slot, selected, target, deployable, ready, sele
   )
 }
 
-function HandCard({ card, playable, selected, previewOpen, reason, offset, index, drawing, canDrag, onClick, onDrop }: {
-  card: Card; playable: boolean; selected: boolean; previewOpen: boolean; reason: string | null; offset: number; index: number; drawing: boolean; canDrag: boolean; onClick: () => void; onDrop: (x: number, y: number) => boolean
+function HandCard({ card, playable, selected, previewOpen, reason, offset, index, instance, drawing, canDrag, onClick, onDrop }: {
+  card: Card; playable: boolean; selected: boolean; previewOpen: boolean; reason: string | null; offset: number; index: number; instance: number; drawing: boolean; canDrag: boolean; onClick: () => void; onDrop: (x: number, y: number) => boolean
 }) {
   const drag = useHandCardDrag({ enabled: playable && canDrag && !drawing, onTap: onClick, onDrop })
   const fan = { '--card-offset': offset, '--card-tilt': `${offset * 2.2}deg`, '--card-drop': `${Math.abs(offset) * 3}px` } as CSSProperties
   return (
-    <button type="button" data-draw-hand={`player-${index}`} data-draw-pending={drawing || undefined}
+    <button type="button" data-draw-hand={`player-${index}`} data-hand-instance={instance} data-draw-pending={drawing || undefined}
       className={`hand-card ${playable ? 'playable' : 'blocked'}${selected ? ' selected' : ''}${previewOpen ? ' preview-open' : ''}`}
       aria-pressed={selected} style={fan}
       {...drag}
@@ -192,18 +205,22 @@ function Dialog({ children, onClose }: { children: ReactNode; onClose: () => voi
 export function App() {
   const [committedMatch, setMatch] = useState(loadMatch)
   const currentMatch = useRef(committedMatch)
+  const [handIdentity, setHandIdentity] = useState(() => loadHandIdentity(committedMatch))
+  const currentHandIdentity = useRef(handIdentity)
   const [combat, setCombat] = useState<Combat | null>(null)
   const [draw, setDraw] = useState<Draw[] | null>(null)
   const finishDraw = useCallback(() => setDraw(null), [])
   const timers = useRef<number[]>([])
   const match = combat && !combat.landed ? combat.before : committedMatch
+  const displayedHandIds = combat && !combat.landed ? combat.beforeHandIds : handIdentity.ids
   const [selection, setSelection] = useState<Selection | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [modal, setModal] = useState<Modal>(null)
   const turnHeading = useRef<HTMLHeadingElement>(null)
   const handRef = useRef<HTMLDivElement>(null)
-  const handPositions = useRef<{ index: number; rect: DOMRect }[] | null>(null)
+  const handPositions = useRef<{ instance: number; rect: DOMRect }[] | null>(null)
   const focusTarget = useRef(false)
+  const hadCombat = useRef(false)
 
   const stopCombat = useCallback(() => {
     timers.current.forEach((timer) => window.clearTimeout(timer))
@@ -212,16 +229,38 @@ export function App() {
 
   useEffect(() => stopCombat, [stopCombat])
 
+  useLayoutEffect(() => {
+    if (combat) { hadCombat.current = true; return }
+    if (!hadCombat.current) return
+    hadCombat.current = false
+    if (!window.matchMedia('(min-width: 651px)').matches) return
+    const battlefield = document.querySelector<HTMLElement>('.battlefield')
+    if (!battlefield) return
+    // Refresh Chromium's hit-test layer after animated impacts on desktop.
+    const previous = battlefield.style.transform
+    battlefield.style.transform = 'translateZ(0)'
+    let second = 0
+    const first = window.requestAnimationFrame(() => {
+      second = window.requestAnimationFrame(() => { battlefield.style.transform = previous })
+    })
+    return () => {
+      window.cancelAnimationFrame(first)
+      window.cancelAnimationFrame(second)
+      battlefield.style.transform = previous
+    }
+  }, [combat])
+
   const resolveAction = useCallback((before: Match, action: Action) => {
     if (timers.current.length || currentMatch.current !== before) return
     const after = applyAction(before, action)
     if (after === before) return
+    const beforeHandIds = currentHandIdentity.current.ids
+    const nextHandIdentity = advanceHandIdentity(currentHandIdentity.current, before, after, action)
     const newCards = drawnCards(before, after, action)
     const playedHandCard = before.active === 'player' && 'hand' in action
     if (playedHandCard || newCards.some((card) => card.side === 'player')) {
-      const removed = playedHandCard ? action.hand : -1
       handPositions.current = Array.from(handRef.current?.querySelectorAll<HTMLElement>('.hand-card') ?? [])
-        .flatMap((card, index) => index === removed ? [] : [{ index: index > removed && removed >= 0 ? index - 1 : index, rect: card.getBoundingClientRect() }])
+        .flatMap((card) => card.dataset.handInstance === undefined ? [] : [{ instance: Number(card.dataset.handInstance), rect: card.getBoundingClientRect() }])
     }
     if (newCards.length) setDraw(newCards)
     const feedback = combatFeedback(before, after, action)
@@ -253,7 +292,7 @@ export function App() {
           if (impact.kind === 'deploy') return 'Unidade entrou em campo.'
           return `${name}: ${impact.amount} de ${impact.kind === 'heal' ? 'cura' : 'dano'}.${impact.defeated ? ' Destruído.' : ''}`
         }).join(' ')
-        setCombat({ before, visual, landed: reduced, announcement: `${playedCard && before.active === 'opponent' ? `IA jogou ${getCard(playedCard).name}. ` : ''}${announcement}` })
+        setCombat({ before, beforeHandIds, visual, landed: reduced, announcement: `${playedCard && before.active === 'opponent' ? `IA jogou ${getCard(playedCard).name}. ` : ''}${announcement}` })
         if (!reduced) timers.current.push(window.setTimeout(() => setCombat((effect) => effect && { ...effect, landed: true }), delay))
         timers.current.push(window.setTimeout(() => {
           stopCombat()
@@ -262,6 +301,8 @@ export function App() {
       }
     }
     currentMatch.current = after
+    currentHandIdentity.current = nextHandIdentity
+    setHandIdentity(nextHandIdentity)
     setMatch(after)
   }, [stopCombat])
 
@@ -271,8 +312,8 @@ export function App() {
     handPositions.current = null
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const animations: Animation[] = []
-    for (const { index, rect } of positions) {
-      const card = handRef.current?.querySelector<HTMLElement>(`[data-draw-hand="player-${index}"]`)
+    for (const { instance, rect } of positions) {
+      const card = handRef.current?.querySelector<HTMLElement>(`[data-hand-instance="${instance}"]`)
       if (!card) continue
       const next = card.getBoundingClientRect()
       const dx = rect.left + rect.width / 2 - next.left - next.width / 2
@@ -286,7 +327,7 @@ export function App() {
       ], { duration: 480, easing: 'cubic-bezier(.22,.7,.22,1)' }))
     }
     return () => animations.forEach((animation) => animation.cancel())
-  }, [match, committedMatch])
+  }, [match, committedMatch, handIdentity])
 
   useEffect(() => {
     if (!focusTarget.current) return
@@ -305,8 +346,11 @@ export function App() {
 
   useEffect(() => {
     if (!committedMatch) return
-    try { localStorage.setItem(SAVE, JSON.stringify(committedMatch)) } catch { /* A partida segue na memória. */ }
-  }, [committedMatch])
+    try {
+      localStorage.setItem(SAVE, JSON.stringify(committedMatch))
+      localStorage.setItem(HAND_SAVE, JSON.stringify(handIdentity))
+    } catch { /* A partida segue na memória. */ }
+  }, [committedMatch, handIdentity])
 
   useEffect(() => {
     if (!committedMatch || committedMatch.active !== 'opponent' || committedMatch.winner || combat || draw || modal === 'restart') return
@@ -342,6 +386,9 @@ export function App() {
     setSelection(null)
     setPreviewOpen(false)
     const next = createMatch()
+    const nextHandIdentity = createHandIdentity(next.sides.player.hand, currentHandIdentity.current.next)
+    currentHandIdentity.current = nextHandIdentity
+    setHandIdentity(nextHandIdentity)
     currentMatch.current = next
     setMatch(next)
     setDraw(openingDraws(next))
@@ -503,8 +550,8 @@ export function App() {
                   const selected = Boolean(selection && 'hand' in selection && selection.hand === hand)
                   const card = getCard(id)
                   const playable = actions.some((action) => 'hand' in action && action.hand === hand)
-                  return <HandCard key={`${hand}-${id}`} card={card} offset={hand - (match.sides.player.hand.length - 1) / 2}
-                    index={hand} canDrag={canPlay} drawing={Boolean(draw?.some((card) => card.side === 'player' && card.index === hand) && match === committedMatch)}
+                  return <HandCard key={displayedHandIds[hand]} card={card} offset={hand - (match.sides.player.hand.length - 1) / 2}
+                    index={hand} instance={displayedHandIds[hand]!} canDrag={canPlay} drawing={Boolean(draw?.some((card) => card.side === 'player' && card.index === hand) && match === committedMatch)}
                     playable={playable} reason={blockedReason(card, playable)} previewOpen={previewOpen && selected}
                     selected={selected} onClick={() => tapHand(hand)} onDrop={(x, y) => dropCard(hand, x, y)} />
                 })}

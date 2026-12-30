@@ -1,0 +1,18 @@
+{
+  "seedStart": 1,
+  "seedsPerOrientation": 2000,
+  "maxActions": 300,
+  "method": "Mesma IA nos dois lados, cada semente com as duas iniciativas. Espelho usa o baralho da Prisma nos dois lados.",
+  "current": {
+    "real": { "completed": 4000, "firstWins": 2644, "firstWinRate": 0.661, "fatigueEvents": 112 },
+    "mirror": { "completed": 4000, "firstWins": 2617, "firstWinRate": 0.65425, "fatigueEvents": 1393 }
+  },
+  "second-energy": {
+    "real": { "completed": 4000, "firstWins": 2138, "firstWinRate": 0.5345, "fatigueEvents": 102 },
+    "mirror": { "completed": 4000, "firstWins": 1799, "firstWinRate": 0.44975, "fatigueEvents": 1423 }
+  },
+  "second-card": {
+    "real": { "completed": 4000, "firstWins": 2092, "firstWinRate": 0.523, "fatigueEvents": 256 },
+    "mirror": { "completed": 4000, "firstWins": 1892, "firstWinRate": 0.473, "fatigueEvents": 2432 }
+  }
+}

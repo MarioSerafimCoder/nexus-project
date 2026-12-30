@@ -536,7 +536,7 @@ body:has(.card-preview-layer[open]) { overflow: hidden }
   overflow: hidden;
   pointer-events: none;
 }
-.combat-announcement { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.combat-announcement { position: absolute; top: 0; left: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .combat-fx-trail {
   --fx-trail-color: #ffcf83;
   position: fixed;
@@ -896,6 +896,9 @@ body:has(.in-match) .top-inner { min-height: var(--header-height, 50px); padding
 }
 .in-match .battlefield::before {
   content: none;
+}
+@media (min-width: 651px) {
+  .in-match .battlefield { transform: translateZ(0) }
 }
 .match-result {
   position: absolute;

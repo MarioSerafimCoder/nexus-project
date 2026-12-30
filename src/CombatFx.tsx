@@ -56,13 +56,14 @@ export function CombatFx({ visual, landed }: { visual: CombatVisual; landed: boo
 
   useEffect(() => {
     if (!landed || visual.kind !== 'attack' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const arena = document.querySelector<HTMLElement>('.arena-panel')
-    if (!arena?.animate) return
-    const shake = arena.animate([
-      { transform: 'translate(0, 0)' },
-      { transform: 'translate(-1.5px, 1px)' },
-      { transform: 'translate(1.5px, -1px)' },
-      { transform: 'translate(0, 0)' },
+    const battlefield = document.querySelector<HTMLElement>('.battlefield')
+    if (!battlefield?.animate) return
+    // Keep interactive elements stationary during impact to preserve hit testing.
+    const shake = battlefield.animate([
+      { backgroundPosition: '50% 50%' },
+      { backgroundPosition: 'calc(50% - 1.5px) calc(50% + 1px)' },
+      { backgroundPosition: 'calc(50% + 1.5px) calc(50% - 1px)' },
+      { backgroundPosition: '50% 50%' },
     ], { duration: 150, easing: 'cubic-bezier(.2,.7,.3,1)' })
     return () => shake.cancel()
   }, [landed, visual.kind])

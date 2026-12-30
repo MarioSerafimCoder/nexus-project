@@ -8,6 +8,18 @@ A experiência de partida é mobile-first, com arena vertical, mão de cartas na
 
 Com Node.js 22.12 ou mais recente, rode `npm ci` e `npm run dev`. Use `npm test` para verificar as regras e `npm run build` para gerar `dist/`. `npm run preview` serve esse build localmente.
 
+Para os testes móveis automatizados, instale os navegadores com `npx playwright install chromium webkit` e rode `npm run test:e2e`.
+
+## Simulação de equilíbrio
+
+Execute `npm run simulate -- --seeds=2000` para comparar os baralhos reais e o espelho, alternando quem começa para cada semente. Use `--mode=real` ou `--mode=mirror` para limitar o ensaio, `--start=1` para escolher a primeira semente e `--max-actions=300` para o limite de ações.
+
+O resultado JSON informa vitórias por iniciativa, ações inválidas e partidas interrompidas pelo limite. O ensaio usa a mesma IA nos dois lados e não estima a taxa de vitória de jogadores humanos. A referência anterior à busca de vitória está em `scripts/balance-baseline.json`, no commit `d2821cb`.
+
+Para testar bônus de abertura apenas na simulação, use `--variant=second-energy` (1 energia temporária no primeiro turno de quem começa em segundo) ou `--variant=second-card` (uma compra extra nesse turno). A opção padrão é `current` e o jogo publicado mantém suas regras.
+
+Os resultados da fase 03 estão em `scripts/balance-phase3.json`. A compra extra reduz a vantagem de iniciativa nas simulações e aumenta a fadiga. A decisão sobre adotá-la fica para os testes com jogadores.
+
 No Cloudflare, o Worker de arquivos estáticos `nexus-project` está ligado à branch `main` pelo Workers Builds. O build roda `npm test && npm run build` antes de publicar. Para publicação manual com uma sessão Cloudflare autorizada, rode `npm run build` e `npx --yes cf@1.4.0 deploy ./dist`. O endereço de produção é [nexusproject.marioserafim.com.br](https://nexusproject.marioserafim.com.br/).
 
 ## Decisão de motor
