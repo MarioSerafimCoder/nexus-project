@@ -8,7 +8,7 @@ export const HAND_LIMIT = 7
 export const SIDES = ['player', 'opponent'] as const
 export const labels: Record<Side, string> = { player: 'Você', opponent: 'IA' }
 
-export type Unit = { card: string; health: number; ready: boolean }
+export type Unit = { card: string; health: number; ready: boolean; summoning?: boolean }
 export type Target = { side: Side; slot: number | null }
 export type PlayerState = {
   health: number
@@ -200,7 +200,12 @@ function startNextTurn(state: Match) {
   const pilot = state.sides[state.active]
   pilot.capacity = Math.min(MAX_ENERGY, pilot.capacity + 1)
   pilot.energy = pilot.capacity
-  pilot.board.forEach((unit) => { if (unit) unit.ready = true })
+  pilot.board.forEach((unit) => {
+    if (unit) {
+      unit.ready = true
+      unit.summoning = false
+    }
+  })
   log(state, state.active === 'player' ? `Seu turno ${state.turn}.` : `Turno ${state.turn} da IA.`)
   draw(state, state.active)
 }
@@ -227,7 +232,7 @@ export function applyAction(state: Match, action: Action): Match {
     const card = getCard(id)
     pilot.energy -= card.cost
     if (action.kind === 'deploy' && card.kind === 'unit') {
-      pilot.board[action.slot] = { card: id, health: card.health, ready: false }
+      pilot.board[action.slot] = { card: id, health: card.health, ready: false, summoning: true }
       log(next, `${labels[side]}: ${card.name} entrou em campo.`)
     }
     if (action.kind === 'cast' && card.kind === 'tactic') {

@@ -1177,3 +1177,18 @@ body:has(.in-match) .top-inner { min-height: var(--header-height, 50px); padding
   box-shadow: 0 0 12px #9effbd65;
   transform: translate(-50%, -50%) rotate(45deg);
 }
+
+.in-match .draw-showcase .hand-copy { padding: 9px 11px; gap: 5px }
+.in-match .draw-showcase .hand-copy strong { font-size: clamp(17px, 4.4vw, 24px) }
+.in-match .draw-showcase .hand-copy .stats { font-size: 16px }
+.in-match .draw-showcase .hand-art { filter: none }
+.draw-reading {
+  display: block;
+  overflow: hidden;
+  font-size: clamp(12px, 3.5vw, 16px);
+  line-height: 1.3;
+  color: #d8e7df;
+}
+.in-match .hand-card.preview-open {
+  transform: translateY(var(--card-drop, 0px)) rotate(var(--card-tilt, 0deg));
+}

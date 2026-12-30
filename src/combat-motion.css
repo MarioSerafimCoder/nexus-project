@@ -1,0 +1,278 @@
+/* Combat timing follows the 190 ms impact and 620 ms return in CombatFx. */
+.motion-layer { --motion-impact: 190ms }
+.motion-layer .motion-attacker, .motion-layer .motion-deploy {
+  position: fixed;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  transform-origin: center;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  background: #172421;
+  box-shadow: inset 0 0 0 3px #9db8a6;
+  pointer-events: none;
+}
+.motion-art {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+}
+.motion-art::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  background: url('/cards.jpg') var(--motion-art-x) var(--motion-art-y) / 300% 200% no-repeat;
+}
+.motion-attacker { animation: motion-lunge 620ms linear both; filter: drop-shadow(0 6px 5px #000a) }
+.motion-attacker::after, .motion-deploy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid #b8d1c0;
+  clip-path: inherit;
+  pointer-events: none;
+}
+@keyframes motion-lunge {
+  0% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 3px 3px #0009) }
+  12% { transform: translate(calc(var(--motion-dx) * -.10), calc(var(--motion-dy) * -.10)) scale(1.09); filter: drop-shadow(0 12px 6px #000b); animation-timing-function: cubic-bezier(.7, 0, 1, .45) }
+  30.65% { transform: translate(var(--motion-dx), var(--motion-dy)) scale(.9); filter: drop-shadow(0 1px 2px #000a) }
+  38.7% { transform: translate(var(--motion-dx), var(--motion-dy)) scale(.9); filter: drop-shadow(0 1px 2px #000a); animation-timing-function: cubic-bezier(.16, .75, .27, 1) }
+  78% { transform: translate(calc(var(--motion-dx) * -.025), calc(var(--motion-dy) * -.025)) scale(1.01) }
+  100% { transform: translate(0, 0) scale(1) }
+}
+.motion-layer .motion-deploy {
+  animation: motion-deploy 310ms cubic-bezier(.22, .65, .32, 1) both;
+  box-shadow: inset 0 0 0 3px #aeecff;
+}
+.motion-deploy::after { border-color: #9de7ff }
+@keyframes motion-deploy {
+  0% {
+    transform: translate(var(--origin-x), var(--origin-y)) scale(1.18);
+    clip-path: polygon(0 0, 100% 0, 100% 0, 100% 100%, 100% 100%, 0 100%, 0 100%, 0 0);
+    opacity: 1;
+  }
+  32% { transform: translate(0, -23px) scale(1.04); opacity: 1 }
+  61% {
+    transform: translate(0, 0) scale(1);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    opacity: 1;
+  }
+  73% { transform: translate(0, 2px) scale(1.045, .94); opacity: .9 }
+  100% { transform: translate(0, 0) scale(1); opacity: 0 }
+}
+.motion-morph-flash {
+  position: fixed;
+  background: radial-gradient(ellipse, #fff 0%, #b5f1ff99 24%, #56c4ff40 48%, transparent 72%);
+  animation: motion-morph-flash 310ms ease-out both;
+}
+@keyframes motion-morph-flash {
+  0%, 20% { opacity: 0; transform: scale(.65) }
+  47% { opacity: .85; transform: scale(1.12) }
+  75% { opacity: .3; transform: scale(1.22) }
+  100% { opacity: 0; transform: scale(1.3) }
+}
+.motion-projectile {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e2fbff;
+  box-shadow: 0 0 8px 3px #92e5ff, 0 0 18px 6px #58afff8c;
+  animation: motion-projectile var(--motion-impact) cubic-bezier(.65, 0, .9, .45) var(--motion-lead, 0ms) both;
+}
+.motion-projectile::before {
+  content: "";
+  position: absolute;
+  right: 50%;
+  top: 50%;
+  width: 32px;
+  height: 5px;
+  transform-origin: right center;
+  transform: translateY(-50%) rotate(var(--motion-angle));
+  background: linear-gradient(90deg, transparent, #a9ebff);
+  border-radius: 50%;
+}
+.motion-projectile.heal {
+  background: #e2ffe7;
+  box-shadow: 0 0 8px 3px #9dffb0, 0 0 18px 6px #58ff898c;
+}
+.motion-cast-charge {
+  position: fixed;
+  width: 30px;
+  height: 30px;
+  margin: -15px;
+  border: 3px dashed #b6eeff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #73dfff, inset 0 0 8px #73dfff;
+  animation: motion-charge var(--motion-lead) ease-out both;
+}
+@keyframes motion-charge {
+  from { transform: rotate(0deg) scale(.3); opacity: 0 }
+  60% { opacity: 1 }
+  to { transform: rotate(220deg) scale(1.15); opacity: 0 }
+}
+@keyframes motion-projectile {
+  from { transform: translate(-50%, -50%) scale(.4); opacity: 0 }
+  25% { opacity: 1 }
+  to { transform: translate(calc(var(--motion-dx) - 50%), calc(var(--motion-dy) - 50%)) scale(1.1); opacity: .25 }
+}
+.motion-impact { position: fixed; width: 0; height: 0; --motion-color: #ffbd78 }
+.motion-impact.heal, .motion-impact.deploy { --motion-color: #a6efff }
+.motion-impact.ko { --motion-color: #ff999e }
+.motion-ring, .motion-burst, .motion-shard { position: absolute; display: block; animation-delay: var(--motion-delay, 0ms); }
+.motion-ring {
+  width: 68px;
+  height: 25px;
+  border: 2px solid var(--motion-color);
+  border-radius: 50%;
+  box-shadow: 0 0 7px var(--motion-color), inset 0 0 6px var(--motion-color);
+  animation: motion-dust 380ms ease-out both;
+}
+.motion-burst {
+  width: 55px;
+  height: 55px;
+  background: var(--motion-color);
+  clip-path: polygon(50% 0, 56% 36%, 90% 10%, 66% 43%, 100% 50%, 64% 57%, 90% 90%, 56% 65%, 50% 100%, 43% 65%, 10% 90%, 35% 57%, 0 50%, 36% 43%, 10% 10%, 43% 36%);
+  animation: motion-burst 270ms ease-out both;
+}
+.motion-shard {
+  width: 4px;
+  height: 7px;
+  background: var(--motion-color);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: motion-shard 340ms ease-out both;
+}
+.motion-ring, .motion-burst, .motion-shard { animation-delay: var(--motion-delay, 0ms) }
+@keyframes motion-dust {
+  from { transform: translate(-50%, -50%) scale(.2); opacity: 0 }
+  20% { opacity: .85 }
+  to { transform: translate(-50%, -50%) scale(1.55); opacity: 0 }
+}
+@keyframes motion-burst {
+  from { transform: translate(-50%, -50%) scale(.2) rotate(-15deg); opacity: 0 }
+  22% { opacity: .9 }
+  to { transform: translate(-50%, -50%) scale(.85) rotate(10deg); opacity: 0 }
+}
+@keyframes motion-shard {
+  from { transform: translate(-50%, -50%) scale(.6); opacity: 0 }
+  20% { opacity: .9 }
+  to { transform: translate(var(--shard-x), var(--shard-y)) rotate(var(--shard-angle)) scale(.25); opacity: 0 }
+}
+.motion-layer .motion-number {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 5px;
+  border-color: var(--motion-color);
+  color: var(--motion-color);
+  font-size: clamp(16px, 4.5vw, 24px);
+  animation: motion-number 380ms cubic-bezier(.2,.7,.3,1) var(--motion-delay, 0ms) both;
+}
+@keyframes motion-number {
+  from { transform: translateY(0) scale(.5); opacity: 0 }
+  18% { transform: translateY(-7px) scale(1.13); opacity: 1 }
+  70% { opacity: 1 }
+  to { transform: translateY(-20px) scale(1); opacity: 0 }
+}
+.motion-layer .motion-remains {
+  animation: motion-remains 360ms ease-out both;
+  border: 2px solid #f1b5bd;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+.motion-skull {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff0e9;
+  font-size: clamp(23px, 6vw, 38px);
+  text-shadow: 0 0 8px #ff707b, 0 2px 5px #000;
+}
+@keyframes motion-remains {
+  from { opacity: .95; filter: brightness(1.7); transform: scale(1.02) }
+  30% { opacity: .85 }
+  to { opacity: 0; filter: blur(3px) saturate(.3); transform: translateY(-9px) scale(.8) }
+}
+/* Waiting units and guards remain legible while the board is idle. */
+.slot.summoning .unit-caption::after {
+  content: "Zzz";
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 22px);
+  color: #c6ede1;
+  font: 700 11px var(--mono);
+  text-shadow: 0 1px 4px #000, 0 0 7px #81d3bb;
+  animation: motion-sleep 2.3s ease-in-out infinite;
+}
+@keyframes motion-sleep {
+  0%, 100% { transform: translate(0, 0); opacity: .55 }
+  50% { transform: translate(3px, -5px); opacity: .95 }
+}
+.in-match .slot.guard.occupied:not(.ready):not(.target):not(.selected) {
+  filter: drop-shadow(0 0 4px #f1ce7580) drop-shadow(0 5px 5px #0009);
+}
+.slot.guard .unit-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, #f4cb7459, transparent 65%);
+  animation: motion-guard 3s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes motion-guard { 0%, 100% { opacity: .35 } 50% { opacity: .85 } }
+@media (prefers-reduced-motion: reduce) {
+  .motion-layer .motion-attacker, .motion-layer .motion-deploy, .motion-layer .motion-morph-flash,
+  .motion-layer .motion-projectile, .motion-layer .motion-remains { display: none }
+  .motion-layer .motion-cast-charge { display: none }
+  .motion-ring, .motion-burst, .motion-shard, .motion-layer .motion-number,
+  .slot.summoning .unit-caption::after, .slot.guard .unit-art::after { animation: none !important }
+  .motion-ring, .motion-shard { display: none }
+  .motion-burst { opacity: .35; transform: translate(-50%, -50%) }
+  .motion-layer .motion-number { transform: translateY(-10px) }
+}
+
+.motion-reveal {
+  position: fixed;
+  z-index: 2;
+  left: max(9px, env(safe-area-inset-left, 0px));
+  top: 35%;
+  width: min(42vw, 165px);
+  max-height: 60vh;
+  padding: 5px;
+  display: grid;
+  gap: 4px;
+  color: #edf6ee;
+  background: linear-gradient(145deg, #293d36, #121e1b);
+  border: 1px solid #d1b583;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #17231e, 0 8px 22px #000b, 0 0 14px #eac78950;
+  transform: translateY(-50%);
+  animation: motion-reveal 620ms ease-out both;
+}
+.motion-reveal .art { width: 100%; border-radius: 4px }
+.motion-reveal.spell-reveal { animation-duration: 850ms }
+.motion-reveal strong { font-size: clamp(12px, 3.5vw, 18px); line-height: 1.1 }
+.motion-reveal > span:last-child { font-size: clamp(10px, 2.9vw, 14px); line-height: 1.2; color: #c9d8cd }
+.motion-reveal-cost {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  border-radius: 50%;
+  padding: 3px 6px;
+  color: #dbffec;
+  background: #122a25;
+  border: 1px solid #a8d6b9;
+  font: 800 15px var(--mono);
+}
+@keyframes motion-reveal {
+  0% { opacity: 0; transform: translate(-12px, -50%) scale(.92) }
+  15%, 73% { opacity: 1; transform: translate(0, -50%) scale(1) }
+  100% { opacity: 0; transform: translate(-6px, -50%) scale(.97) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-reveal { animation: none; transform: translateY(-50%) }
+}

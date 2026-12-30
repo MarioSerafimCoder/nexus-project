@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { COMBAT_DURATION, CombatFx, IMPACT_AT, REDUCED_DURATION } from './CombatFx.tsx'
+import { COMBAT_DURATION, CombatFx, IMPACT_AT, REDUCED_DURATION, SPELL_REVEAL } from './CombatFx.tsx'
 import type { CombatVisual } from './CombatFx.tsx'
 import { DrawMotion } from './DrawMotion.tsx'
+import { PreviewMotion, useHandCardDrag } from './PreviewMotion.tsx'
+import { TargetGuide } from './TargetGuide.tsx'
 import { chooseAction } from './game/ai.ts'
 import { combatFeedback } from './game/combat-feedback.ts'
 import { drawnCards, openingDraws } from './game/draw-feedback.ts'
@@ -88,10 +90,10 @@ function FieldSlot({ unit, side, slot, selected, target, deployable, ready, sele
   const card = unit ? unitCard(unit) : null
   const available = target || deployable || selectable || selected
   const name = card && unit
-    ? `${card.name}, ${card.attack} de ataque, ${unit.health} de vida${card.guard ? ', guarda' : ''}${ready ? ', pronto para atacar' : ''}${target ? ', alvo válido' : ''}`
+    ? `${card.name}, ${card.attack} de ataque, ${unit.health} de vida${card.guard ? ', guarda' : ''}${unit.summoning ? ', aguarda o próximo turno' : ''}${ready ? ', pronto para atacar' : ''}${target ? ', alvo válido' : ''}`
     : `Posição ${slot + 1} vazia ${side === 'player' ? 'no seu campo' : 'no campo da IA'}${deployable ? ', disponível para invocação' : ''}`
   return (
-    <button type="button" className={`slot ${side}${card ? ' occupied' : ''}${card?.guard ? ' guard' : ''}${selected ? ' selected' : ''}${target ? ' target' : ''}${deployable ? ' deployable' : ''}${ready ? ' ready' : ''}${unit && !unit.ready ? ' spent' : ''}`}
+    <button type="button" className={`slot ${side}${card ? ' occupied' : ''}${card?.guard ? ' guard' : ''}${selected ? ' selected' : ''}${target ? ' target' : ''}${deployable ? ' deployable' : ''}${ready ? ' ready' : ''}${unit?.summoning ? ' summoning' : ''}${unit && !unit.ready ? ' spent' : ''}`}
       data-combat-anchor={anchor({ side, slot })}
       aria-label={name} aria-pressed={selectable ? selected : undefined} aria-disabled={!available} tabIndex={available ? 0 : -1} onClick={onClick}>
       {card && unit ? <>
@@ -105,28 +107,16 @@ function FieldSlot({ unit, side, slot, selected, target, deployable, ready, sele
   )
 }
 
-function HandCard({ card, playable, selected, previewOpen, reason, offset, index, drawing, onClick }: {
-  card: Card; playable: boolean; selected: boolean; previewOpen: boolean; reason: string | null; offset: number; index: number; drawing: boolean; onClick: () => void
+function HandCard({ card, playable, selected, previewOpen, reason, offset, index, drawing, canDrag, onClick, onDrop }: {
+  card: Card; playable: boolean; selected: boolean; previewOpen: boolean; reason: string | null; offset: number; index: number; drawing: boolean; canDrag: boolean; onClick: () => void; onDrop: (x: number, y: number) => boolean
 }) {
-  const pointer = useRef<{ x: number; y: number } | null>(null)
-  const moved = useRef(false)
-  const [pressed, setPressed] = useState(false)
+  const drag = useHandCardDrag({ enabled: playable && canDrag && !drawing, onTap: onClick, onDrop })
   const fan = { '--card-offset': offset, '--card-tilt': `${offset * 2.2}deg`, '--card-drop': `${Math.abs(offset) * 3}px` } as CSSProperties
   return (
     <button type="button" data-draw-hand={`player-${index}`} data-draw-pending={drawing || undefined}
-      className={`hand-card ${playable ? 'playable' : 'blocked'}${selected ? ' selected' : ''}${previewOpen ? ' preview-open' : ''}${pressed ? ' pressed' : ''}`}
+      className={`hand-card ${playable ? 'playable' : 'blocked'}${selected ? ' selected' : ''}${previewOpen ? ' preview-open' : ''}`}
       aria-pressed={selected} style={fan}
-      onPointerDown={(event) => { if (event.isPrimary && event.button === 0) { pointer.current = { x: event.clientX, y: event.clientY }; moved.current = false; setPressed(true) } }}
-      onPointerMove={(event) => { const start = pointer.current; if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) { moved.current = true; setPressed(false) } }}
-      onPointerUp={() => { pointer.current = null; setPressed(false) }}
-      onPointerCancel={() => { pointer.current = null; moved.current = true; setPressed(false) }}
-      onPointerLeave={(event) => {
-        if (event.pointerType !== 'mouse') return
-        const start = pointer.current
-        if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) moved.current = true
-        setPressed(false)
-      }}
-      onClick={(event) => { if (event.detail === 0 || !moved.current) onClick(); moved.current = false }}
+      {...drag}
       aria-label={`${card.name}, custo ${card.cost}. ${cardText(card)} ${reason ?? 'Jogável.'}`}>
       <span className="cost" title="Custo de energia">{card.cost}</span>
       {playable && <span className="playable-card-mark" aria-hidden="true">✓</span>}
@@ -139,69 +129,25 @@ function HandCard({ card, playable, selected, previewOpen, reason, offset, index
   )
 }
 
-function CardPreview({ card, reason, needsTarget, onConfirm, onClose }: {
-  card: Card; reason: string | null; needsTarget: boolean; onConfirm: (keyboard: boolean) => void; onClose: () => void
+function CardPreview({ card, hand, reason, needsTarget, targetSelectors, onConfirm, onClose, onDrop }: {
+  card: Card; hand: number; reason: string | null; needsTarget: boolean; targetSelectors: string[]
+  onConfirm: (keyboard: boolean) => void; onClose: () => void; onDrop: (x: number, y: number) => boolean
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const gesture = useRef<{ x: number; y: number; id: number } | null>(null)
-  const suppressClick = useRef(false)
-  const [drag, setDrag] = useState(0)
-  const [dragging, setDragging] = useState(false)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
-  }, [])
-
+  const label = `${card.name}, custo ${card.cost}.${card.kind === 'unit' ? ` ${card.attack} ataque e ${card.health} vida.` : ''} ${cardText(card)} ${reason ?? (needsTarget ? 'Confirme para escolher um alvo.' : 'Toque para jogar.')} Deslize para baixo ou pressione Esc para retornar à mão.`
   return (
-    <dialog ref={dialogRef} className="card-preview-layer" aria-label={`Carta ampliada: ${card.name}`}
-      onCancel={(event) => { event.preventDefault(); onClose() }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
-      <button type="button" className={`card-preview ${reason ? 'blocked' : 'playable'}${dragging ? ' dragging' : ''}`}
-        style={{ '--preview-drag': `${drag}px` } as CSSProperties}
-        aria-label={`${card.name}, custo ${card.cost}.${card.kind === 'unit' ? ` ${card.attack} ataque e ${card.health} vida.` : ''} ${cardText(card)} ${reason ?? (needsTarget ? 'Confirme para escolher um alvo.' : 'Toque para jogar.')} Deslize para baixo ou pressione Esc para retornar à mão.`}
-        onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0) return
-          gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId }
-          suppressClick.current = false
-          event.currentTarget.setPointerCapture(event.pointerId)
-        }}
-        onPointerMove={(event) => {
-          const start = gesture.current
-          if (!start || start.id !== event.pointerId) return
-          const dx = event.clientX - start.x
-          const dy = event.clientY - start.y
-          if (Math.hypot(dx, dy) > 12) { suppressClick.current = true; setDragging(true) }
-          setDrag(Math.max(0, dy))
-        }}
-        onPointerUp={(event) => {
-          const start = gesture.current
-          gesture.current = null
-          setDragging(false)
-          setDrag(0)
-          if (!start || start.id !== event.pointerId) return
-          const dx = event.clientX - start.x
-          const dy = event.clientY - start.y
-          if (Math.hypot(dx, dy) > 12) suppressClick.current = true
-          if (dy > 68 && dy > Math.abs(dx)) onClose()
-        }}
-        onPointerCancel={() => { gesture.current = null; suppressClick.current = true; setDragging(false); setDrag(0) }}
-        onClick={(event) => {
-          if (event.detail === 0 || !suppressClick.current) onConfirm(event.detail === 0)
-          suppressClick.current = false
-        }}>
-        <span className="cost" title="Custo de energia">{card.cost}</span>
-        <Art index={card.art} className="preview-art" />
-        <span className="preview-copy">
-          <span className="card-type">{card.kind === 'unit' ? 'Unidade' : 'Tática'}</span>
-          <strong>{card.name}</strong>
-          <span className="card-desc">{cardText(card)}</span>
-          {card.kind === 'unit' && <Stats attack={card.attack} health={card.health} />}
-          {reason && <span className="preview-status">{reason}</span>}
-          <span className="preview-handle" aria-hidden="true">⌄</span>
-        </span>
-      </button>
-    </dialog>
+    <PreviewMotion sourceSelector={`[data-draw-hand="player-${hand}"]`} label={label} playable={!reason}
+      onConfirm={onConfirm} onClose={onClose} onDrop={onDrop} targetSelectors={targetSelectors}>
+      <span className="cost" title="Custo de energia">{card.cost}</span>
+      <Art index={card.art} className="preview-art" />
+      <span className="preview-copy">
+        <span className="card-type">{card.kind === 'unit' ? 'Unidade' : 'Tática'}</span>
+        <strong>{card.name}</strong>
+        <span className="card-desc">{cardText(card)}</span>
+        {card.kind === 'unit' && <Stats attack={card.attack} health={card.health} />}
+        {reason && <span className="preview-status">{reason}</span>}
+        <span className="preview-handle" aria-hidden="true">⌄</span>
+      </span>
+    </PreviewMotion>
   )
 }
 
@@ -278,32 +224,40 @@ export function App() {
     }
     if (newCards.length) setDraw(newCards)
     const feedback = combatFeedback(before, after, action)
-    if (feedback) {
+    const playedCard = 'hand' in action && (before.active === 'opponent' || (action.kind === 'cast' && action.target))
+      ? before.sides[before.active].hand[action.hand] : undefined
+    if (feedback || playedCard) {
       const rectFor = (target: Target) => document.querySelector(`[data-combat-anchor="${anchor(target)}"]`)?.getBoundingClientRect()
-      const impacts = feedback.impacts.flatMap((impact) => {
+      const impacts = (feedback?.impacts ?? []).flatMap((impact) => {
         const rect = rectFor(impact.target)
         return rect ? [{ impact, rect }] : []
       })
-      if (impacts.length) {
+      if (impacts.length || playedCard) {
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        const delay = reduced ? 0 : IMPACT_AT
+        const lead = !reduced && action.kind === 'cast' && action.target ? SPELL_REVEAL : 0
+        const delay = reduced ? 0 : IMPACT_AT + lead
         const sourceCard = 'hand' in action && before.active === 'player'
-          ? (document.querySelector('.card-preview') ?? handRef.current?.children[action.hand])?.getBoundingClientRect()
+          ? (document.querySelector('.card-preview, .hand-drag-ghost') ?? handRef.current?.children[action.hand])?.getBoundingClientRect()
           : null
-        const source = feedback.source ? rectFor(feedback.source) : sourceCard ?? rectFor({ side: before.active, slot: null })
-        const visual = { kind: feedback.kind, source: source ?? null, impacts, delay }
+        const spellOrigin = action.kind === 'cast' && action.target
+          ? new DOMRect(9 + Math.min(window.innerWidth * .42, 165) * .78, window.innerHeight * .35 - 24, 0, 0)
+          : null
+        const source = spellOrigin ?? (feedback?.source ? rectFor(feedback.source) : sourceCard ?? rectFor({ side: before.active, slot: null }))
+        const sourceUnit = feedback?.source?.slot != null ? before.sides[feedback.source.side].board[feedback.source.slot] : null
+        const visual = { kind: feedback?.kind ?? action.kind, source: source ?? null, impacts, delay, lead,
+          sourceArt: sourceUnit ? unitCard(sourceUnit).art : undefined, playedCard }
         const announcement = impacts.map(({ impact }) => {
           const unit = impact.target.slot === null ? null : before.sides[impact.target.side].board[impact.target.slot]
           const name = impact.target.slot === null ? `Núcleo ${impact.target.side === 'player' ? 'do jogador' : 'da IA'}` : unit ? getCard(unit.card).name : 'Unidade'
           if (impact.kind === 'deploy') return 'Unidade entrou em campo.'
           return `${name}: ${impact.amount} de ${impact.kind === 'heal' ? 'cura' : 'dano'}.${impact.defeated ? ' Destruído.' : ''}`
         }).join(' ')
-        setCombat({ before, visual, landed: reduced, announcement })
+        setCombat({ before, visual, landed: reduced, announcement: `${playedCard && before.active === 'opponent' ? `IA jogou ${getCard(playedCard).name}. ` : ''}${announcement}` })
         if (!reduced) timers.current.push(window.setTimeout(() => setCombat((effect) => effect && { ...effect, landed: true }), delay))
         timers.current.push(window.setTimeout(() => {
           stopCombat()
           setCombat(null)
-        }, reduced ? REDUCED_DURATION : COMBAT_DURATION))
+        }, reduced ? REDUCED_DURATION : COMBAT_DURATION + lead))
       }
     }
     currentMatch.current = after
@@ -375,6 +329,8 @@ export function App() {
   const selectedId = selection && 'hand' in selection ? match?.sides.player.hand[selection.hand] : undefined
   const selectedCard = selectedId ? getCard(selectedId) : null
   const needsTarget = chosen.length > 1 && chosen.every((action) => action.kind === 'cast')
+  const spellTargets = chosen.flatMap((action) => action.kind === 'cast' && action.target
+    ? [`[data-combat-anchor="${anchor(action.target)}"]`] : [])
   const status = match?.winner ? (match.winner === 'player' ? 'Vitória!' : 'Derrota') : match?.active === 'player' ? 'Seu turno' : 'Turno da IA'
 
   function start() {
@@ -395,6 +351,24 @@ export function App() {
     resolveAction(match, action)
     setSelection(null)
     setPreviewOpen(false)
+  }
+
+  function dropCard(hand: number, x: number, y: number): boolean {
+    if (!canPlay) return false
+    const contains = (element: Element | null) => {
+      const rect = element?.getBoundingClientRect()
+      return Boolean(rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)
+    }
+    const at = (target: Target) => contains(document.querySelector(`[data-combat-anchor="${anchor(target)}"]`))
+    const action = actions.find((candidate) => {
+      if (!('hand' in candidate) || candidate.hand !== hand) return false
+      if (candidate.kind === 'deploy') return at({ side: 'player', slot: candidate.slot })
+      if (candidate.kind === 'cast') return candidate.target ? at(candidate.target) : contains(document.querySelector('.battlefield'))
+      return false
+    })
+    if (!action) return false
+    perform(action)
+    return true
   }
 
   function targetAction(target: Target) {
@@ -529,21 +503,24 @@ export function App() {
                   const card = getCard(id)
                   const playable = actions.some((action) => 'hand' in action && action.hand === hand)
                   return <HandCard key={`${hand}-${id}`} card={card} offset={hand - (match.sides.player.hand.length - 1) / 2}
-                    index={hand} drawing={Boolean(draw?.some((card) => card.side === 'player' && card.index === hand) && match === committedMatch)}
+                    index={hand} canDrag={canPlay} drawing={Boolean(draw?.some((card) => card.side === 'player' && card.index === hand) && match === committedMatch)}
                     playable={playable} reason={blockedReason(card, playable)} previewOpen={previewOpen && selected}
-                    selected={selected} onClick={() => tapHand(hand)} />
+                    selected={selected} onClick={() => tapHand(hand)} onDrop={(x, y) => dropCard(hand, x, y)} />
                 })}
               </div>
             </section>
 
           </div>
         )}
-        {draw && !combat && <DrawMotion cards={draw} onComplete={finishDraw} />}
+        {draw && !combat && match && <DrawMotion cards={draw} hand={match.sides.player.hand} onComplete={finishDraw} />}
       </main>
       {combat && <CombatFx visual={combat.visual} landed={combat.landed} />}
       <span className="combat-announcement" role="status">{combat?.landed ? combat.announcement : ''}</span>
-      {previewOpen && selectedCard && <CardPreview card={selectedCard} reason={blockedReason(selectedCard, chosen.length > 0)}
-        needsTarget={needsTarget} onConfirm={confirmPreview} onClose={closePreview} />}
+      {previewOpen && selectedCard && selection && 'hand' in selection && <CardPreview card={selectedCard} hand={selection.hand}
+        reason={blockedReason(selectedCard, chosen.length > 0)} needsTarget={needsTarget} targetSelectors={spellTargets} onConfirm={confirmPreview}
+        onClose={closePreview} onDrop={(x, y) => dropCard(selection.hand, x, y)} />}
+      {!previewOpen && needsTarget && selection && 'hand' in selection && <TargetGuide
+        sourceSelector={`[data-draw-hand="player-${selection.hand}"]`} targetSelectors={spellTargets} />}
       {modal && <Dialog onClose={() => setModal(null)}>
         <div className="dialog-heading"><h2 id="dialog-title">{modal === 'rules' ? 'Como jogar' : 'Reiniciar a partida?'}</h2>
           <button className="quiet" aria-label="Fechar" onClick={() => setModal(null)}>×</button></div>

@@ -16,10 +16,12 @@ test('turnos, compra, custos, posições e ataques respeitam as regras', () => {
   assert.equal(deployed.sides.player.energy, 0)
   assert.equal(deployed.sides.player.hand.length, 3)
   assert.equal(deployed.sides.player.board[2]?.card, 'scout')
+  assert.equal(deployed.sides.player.board[2]?.summoning, true)
   assert.strictEqual(applyAction(deployed, attack), deployed)
   assert.strictEqual(applyAction(deployed, deploy), deployed)
 
   const ready = endRound(deployed)
+  assert.equal(ready.sides.player.board[2]?.summoning, false)
   assert.equal(ready.turn, 2)
   assert.equal(ready.sides.player.energy, 2)
   assert.equal(ready.sides.player.hand.length, 4)
