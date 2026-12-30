@@ -180,30 +180,92 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
   isolation: isolate;
   display: grid;
   place-items: center;
-  border: 1px dashed #546269;
-  background: #121b20a0;
+  border: 1px dashed #38464c;
+  background: #151e2275;
   min-width: 0;
   border-radius: 7px;
   overflow: hidden;
   padding: 0;
   text-align: left;
-  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease, transform .12s ease;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease, transform .12s ease, filter .15s ease;
 }
-.slot-cross { color: #77878e; font: 20px var(--mono) }
-.slot.occupied { border-style: solid }
-.slot.occupied.opponent { border-color: #8b535e }
-.slot.occupied.player { border-color: #618c6f }
-.slot .unit-art { position: absolute; inset: 50% 0 auto; width: 100%; translate: 0 -48%; z-index: -1 }
-.slot.occupied::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #060b0ff7, transparent 83%) }
-.slot.ready { border-color: #7eb48b }
-.slot.spent .unit-art { filter: brightness(.72) saturate(.72) }
-.slot.selected { border-style: solid; border-color: var(--mint); box-shadow: inset 0 0 0 1px #aaff91, 0 0 14px #aaff9152 }
-.slot.target, .core.target {
+.slot-cross { color: #637178; opacity: .62; font: 18px var(--mono) }
+.slot.occupied {
+  --unit-frame: #82969e;
+  --unit-frame-dark: #3d555f;
+  --frame-inset: 3px;
+  --unit-outline: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  --unit-inner: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  filter: drop-shadow(0 2px 3px #000b);
+}
+.slot.opponent { --unit-frame: #ae7581; --unit-frame-dark: #653a4a }
+.slot.occupied::before {
+  content: "";
+  position: absolute;
+  z-index: -3;
+  inset: 0;
+  clip-path: var(--unit-outline);
+  background: linear-gradient(135deg, var(--unit-frame), var(--unit-frame-dark) 43%, var(--unit-frame) 78%, var(--unit-frame-dark));
+}
+.slot .unit-art {
+  position: absolute;
+  inset: var(--frame-inset);
+  width: auto;
+  aspect-ratio: auto;
+  z-index: -2;
+  overflow: hidden;
+  background: #10191c;
+  clip-path: var(--unit-inner);
+}
+.slot .unit-art::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  background: url('/cards.jpg') var(--art-x) var(--art-y) / 300% 200% no-repeat;
+}
+.slot.occupied::after {
+  content: "";
+  position: absolute;
+  inset: var(--frame-inset);
+  z-index: -1;
+  clip-path: var(--unit-inner);
+  background: linear-gradient(0deg, #060b0f9e, transparent 40%);
+  pointer-events: none;
+}
+.slot.guard {
+  --unit-frame: #f5d98c;
+  --unit-frame-dark: #86633b;
+  --frame-inset: 5px;
+}
+.slot.ready {
+  filter: drop-shadow(0 0 3px #bdff99) drop-shadow(0 0 7px #a4ff806b);
+}
+.slot.ready:where(:not(.guard)) { --unit-frame: #c3ffa2; --unit-frame-dark: #55bc58 }
+.slot.spent .unit-art { filter: brightness(.8) saturate(.76) }
+.slot.selected {
+  --unit-frame: #b4f2ff;
+  --unit-frame-dark: #4c9fb5;
+  filter: drop-shadow(0 0 3px #a3e4f8) drop-shadow(0 0 8px #5fc9e889);
+}
+.slot.target {
+  --unit-frame: var(--amber);
+  --unit-frame-dark: #a07134;
+  filter: drop-shadow(0 0 3px #f2cc86) drop-shadow(0 0 7px #f2cc8669);
+}
+.core.target {
   border-style: solid;
   border-color: var(--amber);
   box-shadow: inset 0 0 0 1px #f2cc86, inset 0 0 19px #ffd58b24, 0 0 11px #f2cc8640;
 }
-.slot.target::before, .core.target::before {
+.core.target::before {
   content: "";
   position: absolute;
   z-index: 2;
@@ -212,18 +274,34 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
   border: 1px dashed #f2cc8680;
   border-radius: 4px;
 }
-.slot.deployable { border-color: var(--mint); background: #29453a; box-shadow: inset 0 0 12px #aaff9126 }
-.slot.deployable .slot-cross { color: var(--mint); font-size: 27px; font-weight: 700 }
+.slot.deployable { border-color: #82d8ef; background: #23404a; box-shadow: inset 0 0 12px #82d8ef22 }
+.slot.deployable .slot-cross { color: #b4f2ff; opacity: 1; font-size: 25px; font-weight: 700 }
+.slot:focus-visible, .hand-card:focus-visible { outline-color: #b4f2ff }
 .slot[aria-disabled=false]:active, .core.target:active { transform: scale(.96) }
-.unit-caption { display: grid; gap: 4px; align-self: end; width: 100%; padding: 4px 6px 5px }
-.unit-caption strong { font-size: 12px; line-height: 1.1; overflow-wrap: anywhere }
-.guard-mark { position: absolute; left: 6px; top: 5px; color: #f9da88; text-shadow: 0 1px 6px #000 }
-.ready-mark { position: absolute; right: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px #aaff9166 }
+.unit-caption { position: absolute; bottom: 4px; left: 4px; right: 4px; pointer-events: none }
+.guard-mark {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 20px;
+  clip-path: polygon(12% 0, 88% 0, 100% 25%, 100% 72%, 50% 100%, 0 72%, 0 25%);
+  background: #634a27;
+  color: #ffe2a0;
+  box-shadow: inset 0 0 0 1px #efd18c;
+  font: 800 13px var(--mono);
+  text-shadow: 0 1px 5px #000;
+}
+.ready-mark { position: absolute; right: 6px; top: 6px; width: 9px; height: 9px; border: 1px solid #e8ffd8; border-radius: 50%; background: var(--mint); box-shadow: 0 0 9px #adff91 }
 .target-mark { position: absolute; top: 3px; left: 50%; translate: -50% 0; font: 800 20px var(--mono); color: var(--amber); text-shadow: 0 0 5px #0b1014, 0 0 8px #000 }
 .stats { display: flex; align-items: center; gap: 5px; flex: none; font: 800 15px var(--mono) }
 .stats span { color: var(--amber); background: #101719eb; border: 1px solid #665940; padding: 2px 4px; border-radius: 4px; white-space: nowrap }
 .stats span + span { color: #ff9eaa; border-color: #754754 }
-.unit-caption .stats { justify-content: space-between }
+.unit-caption .stats { justify-content: space-between; gap: 2px; font-size: 16px }
+.unit-caption .stats span { padding: 2px 4px; border-color: #ddba70; background: #211c12ef; box-shadow: 0 1px 4px #000a }
+.unit-caption .stats span + span { border-color: #f294a4; background: #281820ef }
 .midline { display: flex; align-items: center; gap: 11px; margin: 8px 0; opacity: .6 }
 .midline::before, .midline::after { content: ""; height: 1px; flex: 1; background: #55666e }
 .midline .mark { height: 11px; width: 11px; border-color: #9bacae; border-radius: 1px }
@@ -284,18 +362,19 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
 .hand-card:first-child { margin-inline-start: auto }
 .hand-card:last-child { margin-inline-end: auto }
 .hand-cards:has(> .hand-card:nth-child(6)) .hand-card + .hand-card { margin-left: -12px }
-.hand-card.playable { border-color: #86ad81; box-shadow: 0 0 0 1px #86ad8125, 0 4px 12px #0006 }
+.hand-card.playable { border-color: #b6ff90; box-shadow: inset 0 0 0 1px #b6ff9099, 0 0 0 1px #b6ff9073, 0 0 11px #98ff6d87, 0 4px 12px #0008 }
+.hand-card.playable .cost { border-color: #bdff9b; background: #193729; color: #e3ffda; box-shadow: 0 0 6px #98ff6d91, 0 1px 5px #000a }
 .hand-card.blocked { border-color: #445159; background: #182126 }
 .hand-card.blocked .hand-art { filter: saturate(.55) brightness(.8) }
 .hand-card.blocked .cost { color: #e5d2ca; background: #30262b; border-color: #92726e }
 .hand-card .hand-art { pointer-events: none }
 .hand-card.selected, .hand-card:focus-visible {
   z-index: 3;
-  transform: translateY(-5px) rotate(0deg);
-  border-color: var(--mint);
+  border-color: #b4f2ff;
   outline-offset: -2px;
-  box-shadow: 0 0 0 1px #aaff91, 0 0 18px #aaff914d, 0 8px 15px #0009;
+  box-shadow: 0 0 0 1px #b4f2ff, 0 0 14px #5fc9e850, 0 8px 15px #0009;
 }
+.hand-card.selected { transform: translateY(-5px) rotate(0deg) }
 .hand-card.blocked.selected { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 0 10px #f2cc8640, 0 8px 15px #0009 }
 .hand-card.preview-open {
   opacity: 0;
@@ -454,8 +533,9 @@ body:has(.card-preview-layer[open]) { overflow: hidden }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .hand-card:hover:not(.selected, .pressed, :active) { filter: brightness(1.1); border-color: #b0c8be }
-  .slot.ready:hover, .slot.deployable:hover, .slot.target:hover, .core.target:hover { filter: brightness(1.12) }
+  .hand-card:hover:not(.selected, .pressed, :active) { filter: brightness(1.1) }
+  .slot.ready:hover .unit-art::before, .slot.target:hover .unit-art::before { filter: brightness(1.12) }
+  .slot.deployable:hover, .core.target:hover { filter: brightness(1.12) }
 }
 
 @media (max-width: 650px) {
@@ -477,9 +557,8 @@ body:has(.card-preview-layer[open]) { overflow: hidden }
   .battlefield { padding: 7px 6px }
   .slots { gap: 5px }
   .slot { height: clamp(66px, 18.5vw, 104px); border-radius: 5px }
-  .unit-caption { padding: 3px; gap: 2px }
-  .unit-caption strong { font-size: 10px }
-  .unit-caption .stats { font-size: 13px; gap: 2px }
+  .unit-caption { bottom: 4px; left: 4px; right: 4px }
+  .unit-caption .stats { font-size: 14px; gap: 2px }
   .unit-caption .stats span { padding: 1px 2px }
   .midline { margin: 5px 0 }
   .core { gap: 2px; min-height: 68px; padding: 3px 3px 4px }
@@ -534,6 +613,7 @@ body:has(.card-preview-layer[open]) { overflow: hidden }
   .brand { letter-spacing: .08em; font-size: 13px }
   .top-inner .quiet { gap: 4px; padding-inline: 4px }
   .unit-caption .stats { font-size: 12px }
+  .unit-caption { left: 3px; right: 3px; bottom: 3px }
   .turn-heading h2 { font-size: 14px }
   .turn-buttons button > span { display: none }
   .turn-dot { margin-right: 0 }
@@ -589,7 +669,7 @@ body:has(.card-preview-layer[open]) { overflow: hidden }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition: none !important }
-  .hand-card.selected, .hand-card:focus-visible { transform: rotate(0deg) }
+  .hand-card.selected { transform: rotate(0deg) }
   .hand-card.preview-open { transform: translateY(var(--card-drop, 0px)) rotate(var(--card-tilt, 0deg)) }
   .hand-card:active .hand-art, .hand-card.pressed .hand-art { transform: none }
   .slot[aria-disabled=false]:active, .core.target:active { transform: none }

@@ -64,23 +64,23 @@ function Stats({ attack, health }: { attack: number; health: number }) {
   return <span className="stats"><span title="Ataque">✦ {attack}</span><span title="Vida">♥ {health}</span></span>
 }
 
-function FieldSlot({ unit, side, slot, selected, target, deployable, ready, onClick }: {
-  unit: Unit | null; side: Side; slot: number; selected: boolean; target: boolean; deployable: boolean; ready: boolean; onClick: () => void
+function FieldSlot({ unit, side, slot, selected, target, deployable, ready, selectable, onClick }: {
+  unit: Unit | null; side: Side; slot: number; selected: boolean; target: boolean; deployable: boolean; ready: boolean; selectable: boolean; onClick: () => void
 }) {
   const card = unit ? unitCard(unit) : null
-  const available = target || deployable || ready || selected
+  const available = target || deployable || selectable || selected
   const name = card && unit
     ? `${card.name}, ${card.attack} de ataque, ${unit.health} de vida${card.guard ? ', guarda' : ''}${ready ? ', pronto para atacar' : ''}${target ? ', alvo válido' : ''}`
     : `Posição ${slot + 1} vazia ${side === 'player' ? 'no seu campo' : 'no campo da IA'}${deployable ? ', disponível para invocação' : ''}`
   return (
-    <button type="button" className={`slot ${side}${card ? ' occupied' : ''}${selected ? ' selected' : ''}${target ? ' target' : ''}${deployable ? ' deployable' : ''}${ready ? ' ready' : ''}${unit && !unit.ready ? ' spent' : ''}`}
-      aria-label={name} aria-pressed={ready ? selected : undefined} aria-disabled={!available} tabIndex={available ? 0 : -1} onClick={onClick}>
+    <button type="button" className={`slot ${side}${card ? ' occupied' : ''}${card?.guard ? ' guard' : ''}${selected ? ' selected' : ''}${target ? ' target' : ''}${deployable ? ' deployable' : ''}${ready ? ' ready' : ''}${unit && !unit.ready ? ' spent' : ''}`}
+      aria-label={name} aria-pressed={selectable ? selected : undefined} aria-disabled={!available} tabIndex={available ? 0 : -1} onClick={onClick}>
       {card && unit ? <>
         <Art index={card.art} className="unit-art" />
         {card.guard && <span title="Guarda" className="guard-mark" aria-hidden="true">⬟</span>}
         {ready && <span title="Pronta para atacar" className="ready-mark" aria-hidden="true" />}
         {target && <span className="target-mark" aria-hidden="true">◎</span>}
-        <span className="unit-caption"><strong>{card.name}</strong><Stats attack={card.attack} health={unit.health} /></span>
+        <span className="unit-caption"><Stats attack={card.attack} health={unit.health} /></span>
       </> : <span aria-hidden="true" className="slot-cross">{deployable ? '↓' : '+'}</span>}
     </button>
   )
@@ -100,7 +100,12 @@ function HandCard({ card, playable, selected, previewOpen, reason, offset, onCli
       onPointerMove={(event) => { const start = pointer.current; if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) { moved.current = true; setPressed(false) } }}
       onPointerUp={() => { pointer.current = null; setPressed(false) }}
       onPointerCancel={() => { pointer.current = null; moved.current = true; setPressed(false) }}
-      onPointerLeave={() => { if (pointer.current) moved.current = true; pointer.current = null; setPressed(false) }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== 'mouse') return
+        const start = pointer.current
+        if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) moved.current = true
+        setPressed(false)
+      }}
       onClick={(event) => { if (event.detail === 0 || !moved.current) onClick(); moved.current = false }}
       aria-label={`${card.name}, custo ${card.cost}. ${cardText(card)} ${reason ?? 'Jogável.'}`}>
       <span className="cost" title="Custo de energia">{card.cost}</span>
@@ -382,8 +387,9 @@ export function App() {
                         const deploy = side === 'player' ? chosen.find((action) => action.kind === 'deploy' && action.slot === slot) : undefined
                         const current = side === 'player' && selection !== null && 'slot' in selection && selection.slot === slot
                         const attacker = side === 'player' && actions.some((action) => action.kind === 'attack' && action.slot === slot)
+                        const ready = side === 'player' ? attacker : Boolean(!match.winner && match.active === side && unit?.ready)
                         return <FieldSlot key={slot} unit={unit} side={side} slot={slot} selected={current}
-                          target={Boolean(legalTarget)} deployable={Boolean(deploy)} ready={attacker}
+                          target={Boolean(legalTarget)} deployable={Boolean(deploy)} ready={ready} selectable={attacker}
                           onClick={() => {
                             const action = legalTarget ?? deploy
                             if (action) perform(action)

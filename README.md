@@ -2,7 +2,7 @@
 
 Jogo de cartas por turnos em português. A Vanguarda Prisma e a Forja Rubra disputam um duelo solo contra uma IA local. A instalação como PWA e o modo offline ficam disponíveis após o primeiro carregamento do build de produção. A partida atual é salva no navegador.
 
-A experiência de partida é mobile-first, com arena vertical, mão de cartas na base e ações por toque. O desktop usa a mesma composição adaptada. Toque numa carta para ampliá-la e novamente na carta ampliada para jogá-la quando possível. Táticas com vários alvos exigem escolher o destino. Deslize a carta ampliada para baixo, toque fora dela ou pressione Esc para devolvê-la à mão.
+A experiência de partida é mobile-first, com arena vertical, mão de cartas na base e ações por toque. O desktop usa a mesma composição adaptada. Toque numa carta para ampliá-la e novamente na carta ampliada para jogá-la quando possível. Táticas com vários alvos exigem escolher o destino. Deslize a carta ampliada para baixo, toque fora dela ou pressione Esc para devolvê-la à mão. Em campo, unidades aparecem como miniaturas com ataque, vida e moldura de Guarda; um brilho verde indica cartas jogáveis e unidades prontas para agir no turno atual.
 
 ## Desenvolvimento
 
