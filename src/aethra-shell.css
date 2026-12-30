@@ -25,8 +25,27 @@
 .as-main { width: min(100%, 1000px); margin: auto; padding: 16px max(14px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) }
 .as-hero {
   position: relative; isolation: isolate; overflow: hidden; min-height: 240px; display: flex; align-items: end;
-  border: 1px solid #766b52; border-radius: 14px; background: #10252e url('/aethra-arena.svg') center / cover;
+  border: 1px solid #766b52; border-radius: 14px; background: #10252e;
   box-shadow: inset 0 0 0 3px #101c24a0, 0 12px 36px #0004;
+}
+.as-hero-art {
+  position: absolute; z-index: -2; inset: -2%;
+  background: url('/aethra-arena.svg') center / cover;
+  transition: translate 480ms cubic-bezier(.2,.7,.2,1);
+  animation: pl-hero-drift 13s ease-in-out infinite alternate;
+}
+.as-hero::after {
+  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 74% 47%, #75ffab24, transparent 53%);
+  animation: pl-hero-glow 8s ease-in-out infinite alternate;
+}
+.as-home-actions .as-action, .as-panel, .as-editor {
+  animation: pl-panel-enter 420ms cubic-bezier(.2,.7,.2,1) backwards;
+}
+.as-home-actions .as-action:nth-child(2) { animation-delay: 65ms }
+.as-home-actions .as-action:nth-child(3) { animation-delay: 130ms }
+@media (hover: hover) and (pointer: fine) {
+  .as-hero:hover .as-hero-art { translate: 3px -2px }
 }
 .as-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #0a1822 0%, #0a1822c9 19%, transparent 65%) }
 .as-hero-copy { padding: 18px 20px; max-width: 530px }
@@ -101,5 +120,9 @@
   .as-editor-top .as-hint { grid-column: 1 / -1 }
 }
 @media (prefers-reduced-motion: reduce) {
-  .as-action { transition: none }
+  .as-action, .as-hero-art { transition: none }
+  .as-hero-art, .as-hero::after, .as-home-actions .as-action, .as-panel, .as-editor { animation: none }
+  .as-hero:hover .as-hero-art, .as-action:hover { translate: none; transform: none }
 }
+html[data-reduced-motion='true'] .as-hero:hover .as-hero-art,
+html[data-reduced-motion='true'] .as-action:hover { translate: none; transform: none }

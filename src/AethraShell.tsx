@@ -173,7 +173,7 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
     {session ? <AethraGame key={session.id} initialMatch={session.match} difficulty={session.difficulty} onExit={lobby} onSave={onSave} />
       : <main className="as-main">
         {screen === 'home' && <>
-          <section className="as-hero"><div className="as-hero-copy"><span className="as-kicker">Aethra Card Game</span>
+          <section className="as-hero"><span className="as-hero-art" aria-hidden="true" /><div className="as-hero-copy"><span className="as-kicker">Aethra Card Game</span>
             <h1>Duelo de Timbres</h1><p>Reúna seus aliados, conduza o Ekhon e vença o duelo.</p></div></section>
           <div className="as-home-actions">
             <button className="as-action primary-action" onClick={() => setScreen('difficulty')}><span>◇</span><strong>Jogar partida</strong><b>→</b></button>

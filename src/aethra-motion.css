@@ -1,0 +1,31 @@
+.motion-layer .aethra-card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.motion-layer .motion-attacker .aethra-card-art,
+.motion-layer .motion-deploy .aethra-card-art,
+.motion-layer .motion-remains .aethra-card-art {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+
+.motion-layer .motion-reveal .aethra-card-art {
+  height: auto;
+  aspect-ratio: 220 / 140;
+  border-radius: 4px;
+}
+
+.motion-layer .motion-remains .motion-skull { z-index: 1 }
+
+html[data-reduced-motion='true'] .motion-layer .motion-reveal {
+  animation: none;
+  transform: translateY(-50%);
+}
+
+html[data-reduced-motion='true'] .motion-layer .motion-number {
+  animation: none;
+  transform: translateY(-10px);
+}
