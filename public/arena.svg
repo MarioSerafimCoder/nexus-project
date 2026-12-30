@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="floor">
+      <stop stop-color="#31584d" stop-opacity=".48"/>
+      <stop offset=".65" stop-color="#1d3832" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#101a1c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#85c4ae" stop-opacity=".28"/>
+      <stop offset=".48" stop-color="#476c61" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#85c4ae" stop-opacity=".26"/>
+    </linearGradient>
+    <pattern id="mesh" width="34" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 10h12l5-8 5 8h12M17 18l5-8" fill="none" stroke="#8bb4a3" stroke-opacity=".065" stroke-width="1"/>
+    </pattern>
+    <clipPath id="edge"><ellipse cx="500" cy="300" rx="473" ry="273"/></clipPath>
+    <g id="node">
+      <path d="M0-9 7-2 0 10-7-2Z" fill="#59cba7" fill-opacity=".65" stroke="#a1f2d2" stroke-opacity=".5"/>
+      <path d="M0-9 0 10-7-2Z" fill="#a4efd1" fill-opacity=".45"/>
+    </g>
+    <g id="trace" fill="none" stroke="#79aa98" stroke-opacity=".26" stroke-width="1.5">
+      <path d="M35 146h45l30 31h44M23 178h39l27 29h42M25 420h44l31-33h44M39 452h46l30-31h45"/>
+      <path d="M47 128h44l28 29h37M45 470h51l28-29h35"/>
+    </g>
+  </defs>
+  <ellipse cx="500" cy="300" rx="490" ry="289" fill="url(#floor)"/>
+  <g clip-path="url(#edge)">
+    <path d="M0 0h1000v600H0z" fill="url(#mesh)"/>
+    <g fill="none" stroke="url(#metal)">
+      <ellipse cx="500" cy="300" rx="464" ry="262" stroke-width="3"/>
+      <ellipse cx="500" cy="300" rx="448" ry="250"/>
+      <ellipse cx="500" cy="300" rx="421" ry="232" stroke-width="2"/>
+      <ellipse cx="500" cy="300" rx="365" ry="198"/>
+      <ellipse cx="500" cy="300" rx="252" ry="135"/>
+      <ellipse cx="500" cy="300" rx="235" ry="125" stroke-width="2"/>
+      <ellipse cx="500" cy="300" rx="105" ry="57"/>
+    </g>
+    <ellipse cx="500" cy="300" rx="436" ry="241" fill="none" stroke="#a3d6bc" stroke-opacity=".23" stroke-width="5" stroke-dasharray="2 13"/>
+    <path d="M29 300h942M500 39v106m0 310v105" fill="none" stroke="#85bca5" stroke-opacity=".2" stroke-width="2"/>
+    <use href="#trace"/>
+    <use href="#trace" transform="translate(1000 0) scale(-1 1)"/>
+    <use href="#node" transform="translate(46 300)"/>
+    <use href="#node" transform="translate(954 300)"/>
+  </g>
+</svg>

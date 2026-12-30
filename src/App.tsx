@@ -57,9 +57,9 @@ function Core({ side, match, target, onClick }: {
   return (
     <button type="button" className={`core ${side}${target ? ' target' : ''}`} onClick={onClick}
       data-combat-anchor={anchor({ side, slot: null })}
-      aria-disabled={!target} tabIndex={target ? 0 : -1} aria-label={`${side === 'player' ? 'Seu núcleo' : 'Núcleo da IA'}, ${pilot.health} de vida${target ? ', alvo válido' : ''}`}>
+      aria-disabled={!target} tabIndex={target ? 0 : -1} aria-label={`${pilots[side].name}, ${side === 'player' ? 'seu núcleo' : 'núcleo da IA'}, ${pilot.health} de vida${target ? ', alvo válido' : ''}`}>
       <Art index={pilots[side].art} className="core-art" />
-      <span className="core-info">
+      <span className="core-info visually-hidden">
         <span className="pilot-label">{pilots[side].pilot}</span>
         <strong>{pilots[side].name}</strong>
         <span className="health-track"><span style={{ width: `${pilot.health / CORE_HEALTH * 100}%` }} /></span>
@@ -122,9 +122,7 @@ function HandCard({ card, playable, selected, previewOpen, reason, offset, onCli
       {playable && <span className="playable-card-mark" aria-hidden="true">✓</span>}
       <Art index={card.art} className="hand-art" />
       <span className="hand-copy">
-        <span className="card-type">{card.kind === 'unit' ? 'Unidade' : 'Tática'}</span>
         <strong>{card.name}</strong>
-        <span className="card-desc">{card.kind === 'unit' && !card.guard ? 'Ataca no próximo turno.' : cardText(card)}</span>
         {card.kind === 'unit' && <Stats attack={card.attack} health={card.health} />}
       </span>
     </button>
@@ -189,7 +187,7 @@ function CardPreview({ card, reason, needsTarget, onConfirm, onClose }: {
           <strong>{card.name}</strong>
           <span className="card-desc">{cardText(card)}</span>
           {card.kind === 'unit' && <Stats attack={card.attack} health={card.health} />}
-          <span className="preview-status">{reason ?? (needsTarget ? 'Toque para escolher um alvo' : 'Toque para jogar')}</span>
+          {reason && <span className="preview-status">{reason}</span>}
           <span className="preview-handle" aria-hidden="true">⌄</span>
         </span>
       </button>
@@ -198,10 +196,10 @@ function CardPreview({ card, reason, needsTarget, onConfirm, onClose }: {
 }
 
 function Energy({ energy, capacity }: { energy: number; capacity: number }) {
-  return <div className="energy" aria-label={`Energia ${energy} de ${capacity}`}>
-    <span className="energy-label">Energia <strong>{energy}<small>/{capacity}</small></strong></span>
-    <span className="pips" aria-hidden="true">{Array.from({ length: 7 }, (_, index) => (
-      <span key={index} className={index < energy ? 'charged' : index < capacity ? 'spent' : ''} />
+  return <div className="energy" role="img" aria-label={`Energia ${energy} de ${capacity}`}>
+    <span className="energy-label" aria-hidden="true">{energy}<small>/{capacity}</small></span>
+    <span className="pips" aria-hidden="true">{Array.from({ length: capacity }, (_, index) => (
+      <span key={index} className={index < energy ? 'charged' : 'spent'} />
     ))}</span>
   </div>
 }
@@ -247,7 +245,6 @@ export function App() {
   const turnHeading = useRef<HTMLHeadingElement>(null)
   const handRef = useRef<HTMLDivElement>(null)
   const focusTarget = useRef(false)
-  const [handOverflow, setHandOverflow] = useState(false)
 
   const stopCombat = useCallback(() => {
     timers.current.forEach((timer) => window.clearTimeout(timer))
@@ -307,16 +304,6 @@ export function App() {
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
   }, [selection, modal, previewOpen])
-
-  useEffect(() => {
-    const hand = handRef.current
-    if (!hand) return
-    const measure = () => setHandOverflow(hand.scrollWidth > hand.clientWidth + 1)
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(hand)
-    return () => observer.disconnect()
-  }, [match?.sides.player.hand.length])
 
   useEffect(() => {
     if (!committedMatch) return
@@ -433,12 +420,10 @@ export function App() {
                   {match.sides.opponent.hand.map((_, index) => <span key={index} className="card-back" aria-hidden="true"><Mark /></span>)}
                 </div>
                 <div className="core-center"><Core side="opponent" match={match} target={Boolean(targetAction({ side: 'opponent', slot: null }))} onClick={() => tapTarget({ side: 'opponent', slot: null })} /></div>
-                <div className="opponent-cards">
-                  <span title="Cartas na mão da IA">▤ {match.sides.opponent.hand.length} na mão</span>
-                  <span title="Cartas no baralho da IA">▥ {match.sides.opponent.deck.length} no baralho</span>
-                </div>
+                <div aria-hidden="true" />
               </div>
               <div className="battlefield">
+                {match.winner && <div className="match-result" role="status"><h2 tabIndex={-1} ref={turnHeading}>{status}</h2></div>}
                 {(['opponent', 'player'] as const).map((side) => (
                   <div key={side} className={`field-row ${side}`}>
                     {side === 'player' && <div className="midline"><Mark /></div>}
@@ -466,16 +451,18 @@ export function App() {
                 <Energy energy={match.sides.player.energy} capacity={match.sides.player.capacity} />
                 <div className="core-center"><Core side="player" match={match} target={Boolean(targetAction({ side: 'player', slot: null }))} onClick={() => tapTarget({ side: 'player', slot: null })} /></div>
                 <section className="turn-panel" aria-label="Controles do turno">
-                  <div className="turn-heading">
+                  {!match.winner && <div className="turn-heading visually-hidden">
                     <div>
                       <span className="eyebrow">Turno {String(match.turn).padStart(2, '0')}</span>
                       <h2 tabIndex={-1} ref={turnHeading} aria-live="polite">{status}</h2>
                     </div>
                     <span className={`turn-dot${canPlay ? ' active' : ''}`} aria-hidden="true" />
-                  </div>
+                  </div>}
                   <div className="turn-buttons">
                     {match.winner ? <button type="button" className="primary" onClick={start}>Jogar novamente <span aria-hidden="true">↻</span></button> :
-                    <button type="button" className="primary" disabled={!canPlay} onClick={() => perform({ kind: 'end' })}>Encerrar turno <span aria-hidden="true">→</span></button>
+                    <button type="button" className="primary" aria-label={match.active === 'player' ? 'Encerrar turno' : 'Turno da IA'} disabled={!canPlay} onClick={() => perform({ kind: 'end' })}>
+                      {match.active === 'player' ? <>Encerrar <span aria-hidden="true">→</span></> : <>IA <span aria-hidden="true">···</span></>}
+                    </button>
                     }
                   </div>
                 </section>
@@ -483,8 +470,7 @@ export function App() {
             </section>
 
             <section className="hand-panel" aria-label="Sua mão">
-              <div className="section-heading"><h2>Sua mão <span>{match.sides.player.hand.length}</span></h2>
-                <span>{handOverflow ? 'Deslize ↔ · ' : ''}▥ {match.sides.player.deck.length} no baralho</span></div>
+              <h2 className="visually-hidden">Sua mão</h2>
               <div className="hand-cards" ref={handRef} style={{ '--hand-count': match.sides.player.hand.length } as CSSProperties}>
                 {match.sides.player.hand.length === 0 && <p className="empty-hand">Você está sem cartas na mão.</p>}
                 {match.sides.player.hand.map((id, hand) => {

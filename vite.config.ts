@@ -8,7 +8,7 @@ function offlineAssets(): Plugin {
     name: 'nexus-offline',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const publicFiles = ['cards.jpg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
+      const publicFiles = ['cards.jpg', 'arena.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
       const files = [...[...Object.keys(bundle), ...publicFiles].map((file) => `/${file}`), '/']
       const version = createHash('sha256')
       version.update(Object.keys(bundle).join('|'))
