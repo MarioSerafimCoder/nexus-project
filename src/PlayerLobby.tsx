@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { CARDS, cardText, DECKS } from './game/cards.ts'
 import { DECK_SIZE, MAX_COPIES, validateDeck } from './game/decks.ts'
 import { DEFAULT_LOBBY_SETTINGS } from './lobby-types.ts'
@@ -85,6 +85,56 @@ export function PlayerLobby({ deck, settings, onSaveDeck, onSettings, onPlay, on
   const [discard, setDiscard] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const previousScreen = useRef<Screen>('home')
+  const hero = useRef<HTMLDivElement>(null)
+  const heroFrame = useRef<number | null>(null)
+  const heroPoint = useRef<{ x: number; y: number } | null>(null)
+  const heroCanTrack = useRef(false)
+
+  const resetHeroPointer = useCallback(() => {
+    if (heroFrame.current !== null) window.cancelAnimationFrame(heroFrame.current)
+    heroFrame.current = null
+    heroPoint.current = null
+    hero.current?.style.removeProperty('--pl-pointer-x')
+    hero.current?.style.removeProperty('--pl-pointer-y')
+  }, [])
+
+  useEffect(() => {
+    if (screen !== 'home') return
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => {
+      heroCanTrack.current = finePointer.matches && !reduced.matches &&
+        document.documentElement.dataset.reducedMotion !== 'true'
+      if (!heroCanTrack.current) resetHeroPointer()
+    }
+    update()
+    finePointer.addEventListener('change', update)
+    reduced.addEventListener('change', update)
+    return () => {
+      finePointer.removeEventListener('change', update)
+      reduced.removeEventListener('change', update)
+      heroCanTrack.current = false
+      resetHeroPointer()
+    }
+  }, [screen, resetHeroPointer])
+
+  function moveHeroPointer(event: PointerEvent<HTMLDivElement>) {
+    if (!heroCanTrack.current || event.pointerType !== 'mouse') return
+    heroPoint.current = { x: event.clientX, y: event.clientY }
+    if (heroFrame.current !== null) return
+    heroFrame.current = window.requestAnimationFrame(() => {
+      heroFrame.current = null
+      const element = hero.current
+      const point = heroPoint.current
+      if (!element || !point || !heroCanTrack.current || document.documentElement.dataset.reducedMotion === 'true') return
+      const rect = element.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      const x = Math.max(-1, Math.min(1, (point.x - rect.left) / rect.width * 2 - 1))
+      const y = Math.max(-1, Math.min(1, (point.y - rect.top) / rect.height * 2 - 1))
+      element.style.setProperty('--pl-pointer-x', `${(-x * 5).toFixed(2)}px`)
+      element.style.setProperty('--pl-pointer-y', `${(-y * 4).toFixed(2)}px`)
+    })
+  }
 
   useEffect(() => {
     if (previousScreen.current !== screen) {
@@ -144,7 +194,7 @@ export function PlayerLobby({ deck, settings, onSaveDeck, onSettings, onPlay, on
 
   return <section className={'player-lobby pl-screen-' + screen} aria-label="Lobby do jogador">
     {screen === 'home' ? <>
-      <div className="pl-hero">
+      <div className="pl-hero" ref={hero} onPointerMove={moveHeroPointer} onPointerLeave={resetHeroPointer}>
         <Art index={0} className="pl-hero-art" />
         <div className="pl-hero-grid" aria-hidden="true" />
         <div className="pl-hero-copy">

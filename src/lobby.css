@@ -43,8 +43,19 @@
   max-width: 690px;
   right: 0;
   top: 50%;
-  transform: translateY(-50%);
+  transform: translateY(-50%) translate(var(--pl-pointer-x, 0px), var(--pl-pointer-y, 0px));
+  transition: transform 480ms cubic-bezier(.2,.7,.2,1);
+  animation: pl-hero-drift 13s ease-in-out infinite alternate;
   mask-image: linear-gradient(90deg, transparent, #000 25%);
+}
+.pl-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 74% 47%, #75ffab38, transparent 53%);
+  animation: pl-hero-glow 8s ease-in-out infinite alternate;
 }
 .pl-hero::after {
   content: '';
@@ -64,6 +75,34 @@
   background-image: linear-gradient(#aaff9144 1px, transparent 1px), linear-gradient(90deg, #aaff9144 1px, transparent 1px);
   background-size: 36px 36px;
   mask-image: linear-gradient(90deg, #000, transparent 55%);
+}
+.pl-hero-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #aaff9155 92%, #aaff91aa 99%, transparent);
+  animation: pl-hero-scan 18s linear infinite;
+}
+
+@keyframes pl-hero-drift {
+  from { scale: 1.025 }
+  to { scale: 1.055 }
+}
+@keyframes pl-hero-glow {
+  from { opacity: .28 }
+  to { opacity: .62 }
+}
+@keyframes pl-hero-scan {
+  0% { transform: translateX(-110%); opacity: 0 }
+  12% { opacity: .65 }
+  38% { transform: translateX(380%); opacity: 0 }
+  100% { transform: translateX(380%); opacity: 0 }
+}
+@keyframes pl-panel-enter {
+  from { opacity: .7; transform: translateY(5px) }
+  to { opacity: 1; transform: translateY(0) }
 }
 .pl-hero-copy { padding: clamp(24px, 5vw, 58px); max-width: 60% }
 .pl-kicker, .pl-hero-corner {
@@ -330,16 +369,46 @@
 .pl-discard { display: grid; gap: 9px; padding: 12px; border: 1px solid #8b7047; border-radius: 9px; background: #30291d }
 .pl-discard > div { display: flex; flex-wrap: wrap; gap: 6px }
 
+.pl-home-actions .pl-action,
+.pl-subhead, .pl-level-panel, .pl-options-panel, .pl-deck-layout {
+  animation: pl-panel-enter 420ms cubic-bezier(.2,.7,.2,1) backwards;
+}
+.pl-home-actions .pl-action:nth-child(2) { animation-delay: 65ms }
+.pl-home-actions .pl-action:nth-child(3) { animation-delay: 130ms }
+.pl-level-panel, .pl-options-panel, .pl-deck-layout { animation-delay: 55ms }
+
+.player-lobby button:not(:disabled), .pl-option input, .pl-card {
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(.2,.7,.2,1);
+}
+.pl-action-icon, .pl-arrow, .pl-card-image .pl-art, .pl-option input::after {
+  transition: transform 260ms cubic-bezier(.2,.7,.2,1), background-color 180ms ease;
+}
+.pl-option input:checked::after { margin-left: 3px; transform: translateX(18px) }
+.pl-progress span { transition: width 200ms ease }
+.pl-card:focus-within { border-color: var(--pl-accent) }
+.player-lobby button:not(:disabled):active { transform: scale(.98) }
+
 @media (hover: hover) and (pointer: fine) {
   .player-lobby .pl-action:hover, .player-lobby .pl-level:hover, .player-lobby .pl-outline:hover,
   .player-lobby .pl-back:hover, .player-lobby .pl-resume:hover { border-color: var(--pl-accent) }
   .player-lobby .pl-main-button:not(:disabled):hover { background: #c9ffb8 }
+  .player-lobby .pl-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px #0005, inset 0 1px 0 #aaff9133;
+  }
+  .pl-action:hover .pl-action-icon, .pl-action:hover .pl-arrow { transform: translateX(3px) }
+  .player-lobby .pl-level:hover, .player-lobby .pl-resume:hover { box-shadow: 0 4px 16px #0004 }
+  .pl-card:hover { border-color: #769580; box-shadow: 0 7px 18px #0005 }
+  .pl-card:hover .pl-card-image .pl-art { transform: scale(1.035) }
+  .player-lobby .pl-filters button:not(:disabled):hover,
+  .player-lobby .pl-stepper button:not(:disabled):hover { border-color: var(--pl-accent) }
+  .player-lobby .pl-action:active { transform: scale(.98) }
 }
 
 @media (max-width: 700px) {
   .player-lobby { gap: 11px }
   .pl-hero { min-height: 210px; align-items: end; border-radius: 11px }
-  .pl-hero-art { width: 82%; top: 45%; right: -2%; mask-image: linear-gradient(90deg, transparent, #000 22%) }
+  .pl-hero-art { width: 82%; top: 45%; right: 0; transform-origin: right center; mask-image: linear-gradient(90deg, transparent, #000 22%) }
   .pl-hero::after {
     background: linear-gradient(90deg, #142620ce 0%, #14262038 42%, transparent 72%),
       linear-gradient(0deg, #13221e 0%, #13221ed9 17%, transparent 68%);
@@ -370,4 +439,14 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .player-lobby *, .player-lobby *::before, .player-lobby *::after { animation: none !important; transition: none !important }
+  .player-lobby button:not(:disabled):active, .pl-action:hover, .pl-action:hover .pl-action-icon,
+  .pl-action:hover .pl-arrow, .pl-card:hover .pl-card-image .pl-art { transform: none !important }
 }
+html[data-reduced-motion='true'] .player-lobby *,
+html[data-reduced-motion='true'] .player-lobby *::before,
+html[data-reduced-motion='true'] .player-lobby *::after { animation: none !important; transition: none !important }
+html[data-reduced-motion='true'] .player-lobby button:not(:disabled):active,
+html[data-reduced-motion='true'] .pl-action:hover,
+html[data-reduced-motion='true'] .pl-action:hover .pl-action-icon,
+html[data-reduced-motion='true'] .pl-action:hover .pl-arrow,
+html[data-reduced-motion='true'] .pl-card:hover .pl-card-image .pl-art { transform: none !important }
