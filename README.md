@@ -1,0 +1,30 @@
+# Nexus Project
+
+Jogo de cartas por turnos em português. A Vanguarda Prisma e a Forja Rubra disputam um duelo solo contra uma IA local. A instalação como PWA e o modo offline ficam disponíveis após o primeiro carregamento do build de produção. A partida atual é salva no navegador.
+
+## Desenvolvimento
+
+Com Node.js 22.12 ou mais recente, rode `npm ci` e `npm run dev`. Use `npm test` para verificar as regras e `npm run build` para gerar `dist/`. `npm run preview` serve esse build localmente.
+
+No Cloudflare, o projeto é um Worker de arquivos estáticos chamado `nexus-project`. Para publicar manualmente com uma sessão Cloudflare autorizada, rode `npm run build` e `npx --yes cf@1.4.0 deploy ./dist`. O endereço de produção é [nexusproject.marioserafim.com.br](https://nexusproject.marioserafim.com.br/).
+
+## Decisão de motor
+
+O [Hearthstone.js](https://github.com/LunarTides/Hearthstone.js) separa alguns módulos de combate, eventos e cartas. `Game`, `Player`, `Card`, `attack.ts` e `ai.ts` oferecem referências conceituais para estado, turnos, recursos, baralho, mão, efeitos, seleção de alvos, decisão da IA e fim de jogo. O fluxo principal depende de prompts de terminal, do estado global `game`, de módulos de arquivos e áudio e de ferramentas Bun ou Node.js. Seu `package.json` declara GPL-3.0-or-later. Distribuir uma adaptação exige compatibilizar a licença e disponibilizar o código-fonte correspondente conforme a GPL.
+
+O Nexus usa um motor TypeScript original. Para este escopo, modelar ações e efeitos diretamente em `src/game/` tem custo menor que isolar o runtime de terminal e adaptar o sistema de cartas existente a uma interface de navegador. Os dois baralhos de 16 cartas, as regras e a IA compartilham o mesmo catálogo e as mesmas transições.
+
+## Estúdio
+
+Seis perfis locais do Codex e sete skills ficam em `.codex/agents/` e `.agents/skills/`. A configuração permite até três especialistas simultâneos. Game Designer e UI Engineer usam `gpt-6.2-sol` com esforço alto. Gameplay Engineer, Balance Designer e AI Engineer usam `gpt-6.3-astra` com esforço alto. QA Engineer usa `gpt-6.3-astra` com esforço médio. A disponibilidade desses modelos e esforços foi conferida no catálogo da CLI instalada.
+
+Os perfis e skills são textos próprios, orientados por estas referências:
+
+| Referência | Licença declarada | Aplicação |
+| --- | --- | --- |
+| [GameStudio](https://github.com/bullish0x/GameStudio) | MIT | Responsabilidades de gameplay, sistemas, IA e interface |
+| [Awesome GameDev Agent Skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Apache-2.0 | Regras e orçamento de poder para cartas, playtest web |
+| [wshobson/agents](https://github.com/wshobson/agents) | MIT | Testes de transições em JavaScript e TypeScript |
+| [game-dev-skills](https://github.com/ThiagoFdaSLopes/game-dev-skills) | MIT | Roteiro de QA e registro de evidências |
+
+Arte provisória em `public/cards.jpg`, gerada pelo ImageGen com um atlas de seis ilustrações sci-fi de máquinas e cristais. As cartas referenciam as células do atlas pelos índices em `src/game/cards.ts`.

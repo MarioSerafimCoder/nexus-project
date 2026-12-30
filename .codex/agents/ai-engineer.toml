@@ -1,0 +1,8 @@
+name = "ai-engineer"
+description = "AI Engineer. Implementa a inteligência artificial adversária local."
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+developer_instructions = """
+Use as skills ai-programming e typescript-testing. Selecione somente ações legais, mantenha as decisões rápidas e valide a conclusão das partidas.
+Leia AGENTS.md e o SKILL.md do projeto para cada skill indicada.
+"""

@@ -1,0 +1,221 @@
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #edf2ed;
+  background: #0b1014;
+  color-scheme: dark;
+  font-synthesis: none;
+  --bg: #0b1014;
+  --panel: #121a1f;
+  --edge: #28363d;
+  --muted: #a1aeb2;
+  --mint: #aaff91;
+  --rose: #f7a0ac;
+  --amber: #f2cc86;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+* { box-sizing: border-box }
+body { margin: 0; min-width: 300px; background: radial-gradient(ellipse at 45% -12%, #182528 0, transparent 58%), var(--bg) }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px }
+button:disabled { cursor: default }
+button[aria-disabled=true] { cursor: default }
+h1, h2, p, ol { margin: 0 }
+
+.topbar { border-bottom: 1px solid var(--edge); background: #0b1115 }
+.top-inner { max-width: 1280px; min-height: 68px; margin: auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.brand { display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: 850; letter-spacing: .14em; line-height: 1; white-space: nowrap }
+.brand > span:last-child > span { margin-left: .52em; color: #a1afad; font-size: .72em; font-weight: 600 }
+.mark { display: inline-grid; place-items: center; width: 25px; height: 25px; flex: none; border: 1.5px solid var(--mint); rotate: 45deg; border-radius: 3px }
+.mark > span { width: 9px; height: 9px; background: var(--mint); border-radius: 1px }
+nav { display: flex; gap: 8px }
+.quiet { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; min-height: 44px; background: transparent; border: 1px solid transparent; border-radius: 6px; color: #dce6e2; font-size: 14px }
+.quiet:hover, .secondary:hover { border-color: #60747c; background: #202b30 }
+.help-icon { display: inline-grid; place-items: center; border: 1px solid #9aaba9; border-radius: 50%; width: 16px; height: 16px; font: 700 11px var(--mono) }
+
+.layout { max-width: 1280px; padding: 25px 32px 32px; margin: auto }
+.page-title { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 20px }
+.eyebrow, .match-mode, .pilot-label, .card-type, .duel-name span { font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted) }
+h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.02 }
+.match-mode { padding: 7px 0; white-space: nowrap }
+.match-mode span, .turn-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); margin-right: 3px; box-shadow: 0 0 11px #aaff9159 }
+.primary, .secondary { min-height: 44px; padding: 10px 14px; display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid var(--mint); border-radius: 6px; color: #0f2112; background: var(--mint); font-weight: 800; font-size: 14px }
+.primary:hover { background: #d1ffbf }
+.primary:disabled { color: #a8b4b7; background: #253038; border-color: #36454d }
+.secondary { color: #e4ebe7; background: #1b252a; border-color: #3b4a51 }
+
+.art { display: block; aspect-ratio: 1; background: #202a32 url('/cards.jpg') var(--art-x) var(--art-y) / 300% 200% no-repeat }
+.lobby { border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; background: var(--panel) }
+.duel-art { position: relative; min-height: 320px; height: clamp(320px, 45vw, 535px); overflow: hidden; isolation: isolate; background: #11191f }
+.duel-art .art { position: absolute; width: 53%; height: auto; aspect-ratio: 1; top: 50%; translate: 0 -50% }
+.duel-player { left: 0 }
+.duel-opponent { right: 0 }
+.duel-art::after { content: ""; z-index: 1; position: absolute; inset: 0; background: linear-gradient(0deg, #071013f5, transparent 47%), linear-gradient(100deg, transparent 40%, #10171970 50%, transparent 57%); pointer-events: none }
+.duel-meet { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none }
+.duel-meet .mark { width: 55px; height: 55px; background: #10191be8; box-shadow: 0 0 38px #aaff9130 }
+.duel-meet .mark span { width: 16px; height: 16px }
+.duel-name { position: absolute; z-index: 2; left: 24px; bottom: 18px; display: grid; gap: 3px }
+.duel-name span { color: var(--mint) }
+.duel-name strong { font-size: clamp(17px, 3vw, 30px); letter-spacing: -.03em }
+.duel-name.hostile { left: auto; right: 24px; text-align: right }
+.duel-name.hostile span { color: var(--rose) }
+.lobby-footer { min-height: 106px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px }
+.lobby-footer h2 { font-size: 24px; letter-spacing: -.035em }
+.lobby-footer p { color: var(--muted); margin-top: 5px; font-size: 14px }
+.lobby-footer .primary { min-width: 188px }
+
+.game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 278px; grid-template-areas: "arena turn" "hand history"; gap: 14px; align-items: start }
+.arena-panel, .turn-panel, .history-panel, .hand-panel { border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); min-width: 0 }
+.arena-panel { grid-area: arena; overflow: hidden }
+.arena-top, .arena-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 12px; background: #11191e }
+.arena-top { border-bottom: 1px solid var(--edge) }
+.arena-bottom { border-top: 1px solid var(--edge) }
+.core { --accent: var(--mint); color: #edf2ed; display: flex; align-items: center; text-align: left; gap: 9px; border: 1px solid #34454c; padding: 4px 9px 4px 4px; background: #182328; border-radius: 6px; min-height: 52px }
+.core.opponent { --accent: var(--rose) }
+.core-art { width: 40px; flex: none; border-radius: 3px }
+.core-info { min-width: 0; display: grid; gap: 3px }
+.core-info strong { font-size: 14px; white-space: nowrap; line-height: 1.12 }
+.pilot-label { color: var(--accent); font-size: 9px }
+.core-life { padding-left: 7px; font: bold 17px var(--mono); white-space: nowrap; color: var(--accent) }
+.core-life small { color: var(--muted); font-size: 10px }
+.health-track { display: block; height: 3px; border-radius: 4px; overflow: hidden; background: #3a464b }
+.health-track span { display: block; height: 100%; background: var(--accent); transition: width .25s }
+.opponent-cards { display: flex; gap: 12px; color: var(--muted); font: 12px var(--mono); white-space: nowrap }
+
+.battlefield { padding: 12px 15px; background: radial-gradient(ellipse at 50% 0, #42242b42, transparent 73%), radial-gradient(ellipse at 50% 100%, #2141396b, transparent 73%), repeating-linear-gradient(90deg, #90a9aa08 0 1px, transparent 1px 34px), repeating-linear-gradient(0deg, #90a9aa08 0 1px, transparent 1px 34px), #0f161b }
+.slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: auto; max-width: 660px }
+.slot { position: relative; height: clamp(88px, 8.8vw, 116px); isolation: isolate; display: grid; place-items: center; border: 1px dashed #546269; background: #121b20a0; min-width: 0; border-radius: 7px; overflow: hidden; padding: 0; text-align: left }
+.slot-cross { color: #77878e; font: 20px var(--mono) }
+.slot.occupied { border-style: solid }
+.slot.occupied.opponent { border-color: #8b535e }
+.slot.occupied.player { border-color: #618c6f }
+.slot .unit-art { position: absolute; inset: 50% 0 auto; width: 100%; translate: 0 -48%; z-index: -1 }
+.slot.occupied::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #060b0ff7, transparent 83%) }
+.slot[aria-disabled=false]:hover, .slot.selected, .slot.target, .core.target { border-style: solid; border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint) }
+.slot.target.opponent, .core.opponent.target { border-color: var(--rose); box-shadow: inset 0 0 0 1px var(--rose) }
+.slot.target:not(.occupied) { background: #29453a }
+.unit-caption { display: flex; align-items: end; justify-content: space-between; gap: 3px; align-self: end; width: 100%; padding: 6px; }
+.unit-caption strong { font-size: 12px; line-height: 1.04 }
+.guard-mark { position: absolute; left: 5px; top: 4px; color: #f9da88; text-shadow: 0 1px 6px #000 }
+.ready-mark { position: absolute; right: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 7px #0a0f11 }
+.stats { display: inline-flex; gap: 4px; flex: none; font: 700 11px var(--mono) }
+.stats span { color: var(--amber); background: #101719eb; border: 1px solid #665940; padding: 2px 3px; border-radius: 4px; white-space: nowrap }
+.stats span + span { color: #ff9eaa; border-color: #754754 }
+.midline { display: flex; align-items: center; gap: 11px; margin: 8px 0; opacity: .6 }
+.midline::before, .midline::after { content: ""; height: 1px; flex: 1; background: #55666e }
+.midline .mark { height: 11px; width: 11px; border-color: #9bacae; border-radius: 1px }
+.midline .mark span { width: 4px; height: 4px; background: #9bacae }
+
+.energy { display: grid; justify-items: end; gap: 5px; padding-right: 3px; white-space: nowrap }
+.energy-label { color: #bbceca; font: 700 11px var(--mono); text-transform: uppercase }
+.energy-label strong { color: var(--mint); margin-left: 3px; font-size: 15px }
+.energy-label small { color: var(--muted); font-size: 10px }
+.pips { display: flex; gap: 4px }
+.pips > span { width: 16px; height: 6px; border: 1px solid #46564f; background: #1c2725; border-radius: 2px }
+.pips > span.charged { background: var(--mint); border-color: var(--mint) }
+.pips > span.spent { border-color: #71936a; background: #3d5136 }
+
+.turn-panel { grid-area: turn; padding: 16px }
+.turn-heading { display: flex; justify-content: space-between; align-items: center; gap: 7px }
+.turn-heading h2 { margin-top: 4px; font-size: 25px; letter-spacing: -.04em; line-height: 1.04 }
+.turn-dot { background: var(--rose); box-shadow: none }
+.turn-dot.active { background: var(--mint); box-shadow: 0 0 11px #aaff9166 }
+.turn-hint { min-height: 40px; margin: 10px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.45 }
+.selected-info { color: #d4e4df; margin-bottom: 12px; font-size: 12px }
+.turn-buttons { display: grid; gap: 8px }
+
+.hand-panel { grid-area: hand; padding: 11px 12px 8px }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 8px }
+.section-heading h2 { font-size: 16px; letter-spacing: -.02em }
+.section-heading > span, .section-heading h2 span { font: 11px var(--mono); color: var(--muted) }
+.section-heading h2 span { margin-left: 3px }
+.hand-cards { display: flex; align-items: stretch; gap: 8px; overflow-x: auto; padding: 4px 4px 8px; scrollbar-width: thin; scrollbar-color: #52635f transparent }
+.hand-card { position: relative; display: grid; grid-template-rows: 64px 1fr; flex: 0 0 122px; overflow: hidden; border: 1px solid #3d4d54; border-radius: 6px; padding: 0; background: #172328; text-align: left; color: #edf2ed }
+.hand-card.playable { border-color: #6c906c }
+.hand-card:hover, .hand-card.selected { border-color: var(--mint); box-shadow: 0 0 0 1px var(--mint) }
+.hand-art { grid-row: 1; width: 100%; align-self: center; pointer-events: none }
+.cost { position: absolute; z-index: 1; top: 5px; left: 5px; display: grid; place-items: center; background: #122a2b; border: 1px solid #82d5c0; color: #bef8e8; border-radius: 5px; width: 23px; height: 23px; font: bold 13px var(--mono) }
+.hand-copy { position: relative; grid-row: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; background: #172328; padding: 6px }
+.card-type { font-size: 8px; color: #afc5bd }
+.hand-copy strong { font-size: 12px; line-height: 1.1 }
+.card-desc { font-size: 10px; color: #b4c2c2; line-height: 1.22 }
+.hand-copy .stats { margin-top: auto; padding-top: 3px }
+.empty-hand { margin: 8px 0; color: var(--muted); font-size: 13px }
+
+.history-panel { grid-area: history; padding: 12px 14px; align-self: stretch }
+.history-panel ol { list-style: none; padding: 0; color: var(--muted); max-height: 154px; overflow: auto; scrollbar-width: thin; font-size: 12px; line-height: 1.35 }
+.history-panel li { padding: 5px 0; border-bottom: 1px solid #29363b }
+.history-panel li:first-child { color: #e0ebe5 }
+
+dialog { width: min(92vw, 465px); max-height: 90vh; overflow: auto; margin: auto; padding: 20px; background: #161f24; color: #edf2ed; border: 1px solid #435956; border-radius: 10px }
+dialog::backdrop { background: #050a0cc9 }
+dialog .primary { min-width: 112px }
+.dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px }
+.dialog-heading h2 { font-size: 22px }
+.dialog-heading .quiet { min-width: 44px; font-size: 22px }
+.rules-list { padding-left: 20px; margin: 6px 0 16px; color: #c6d4cf; font-size: 14px; line-height: 1.45 }
+.rules-list li + li { margin-top: 6px }
+.dialog-actions { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px }
+dialog > p { color: var(--muted); font-size: 14px }
+
+@media (max-width: 840px) {
+  .game-layout { grid-template-columns: minmax(0, 1fr) 223px }
+  .unit-caption { align-items: start; flex-direction: column }
+  .opponent-cards { flex-direction: column; gap: 2px; text-align: right }
+}
+
+@media (max-width: 650px) {
+  .top-inner { min-height: 54px; padding: 0 13px }
+  .brand { gap: 10px; font-size: 14px }
+  .brand > .mark { width: 18px; height: 18px }
+  .brand .mark span { width: 6px; height: 6px }
+  nav { gap: 2px }
+  .quiet { padding: 6px; font-size: 12px }
+  .layout { padding: 16px 10px max(19px, env(safe-area-inset-bottom)) }
+  .page-title { margin-bottom: 12px }
+  h1 { font-size: 30px }
+  .game-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "arena" "turn" "hand" "history"; gap: 8px }
+  .arena-top, .arena-bottom { padding: 6px; gap: 4px }
+  .battlefield { padding: 8px 6px }
+  .slots { gap: 5px }
+  .slot { height: clamp(64px, 19vw, 94px); border-radius: 5px }
+  .unit-caption { padding: 3px; gap: 2px }
+  .unit-caption strong { font-size: 10px }
+  .unit-caption .stats { font-size: 9px; gap: 2px }
+  .unit-caption .stats span { padding: 1px 2px }
+  .midline { margin: 5px 0 }
+  .core { gap: 5px; min-height: 44px; padding: 3px 4px }
+  .core-art { width: 32px }
+  .core-info strong { font-size: 12px }
+  .core-life { padding-left: 3px; font-size: 14px }
+  .core-life small { font-size: 8px }
+  .pilot-label { font-size: 8px }
+  .opponent-cards { font-size: 9px; padding-right: 2px }
+  .pips { gap: 3px }
+  .pips > span { width: 9px; height: 5px }
+  .energy, .energy-label { font-size: 9px }
+  .turn-panel { padding: 7px 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px }
+  .turn-heading { grid-area: 1 / 1; justify-content: start }
+  .turn-heading .eyebrow { font-size: 9px }
+  .turn-heading h2 { margin-top: 1px; font-size: 18px }
+  .turn-hint { grid-area: 2 / 1; min-height: 0; font-size: 10px; margin: 0 }
+  .selected-info { grid-area: 3 / 1 / auto / -1; margin: 2px 0 0; font-size: 11px }
+  .turn-buttons { grid-area: 1 / 2 / span 2; align-self: center; gap: 4px }
+  .turn-buttons button { min-height: 44px; padding: 5px 7px; font-size: 11px; gap: 5px }
+  .turn-buttons button + button { min-height: 32px }
+  .hand-panel, .history-panel { padding: 7px }
+  .hand-cards { gap: 5px }
+  .hand-card { flex-basis: 103px; grid-template-rows: 54px 1fr }
+  .history-panel ol { max-height: 96px }
+  .duel-art { min-height: 240px; height: 60vw }
+  .duel-art .art { width: 68% }
+  .duel-meet .mark { width: 35px; height: 35px }
+  .duel-meet .mark span { width: 11px; height: 11px }
+  .duel-name { left: 12px; bottom: 12px }
+  .duel-name.hostile { right: 12px }
+  .duel-name span { font-size: 9px }
+  .duel-name strong { font-size: 15px }
+  .lobby-footer { align-items: stretch; flex-direction: column; padding: 12px }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important } }
