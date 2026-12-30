@@ -1,0 +1,1385 @@
+{
+  "baselineCommit": "38aaa0978147d5daa01980f8477d5ef32433322f",
+  "firstSeed": 1,
+  "counts": {
+    "normal": 100,
+    "hard": 10
+  },
+  "maxActions": 300,
+  "baseline": {
+    "normal": {
+      "attempted": 5000,
+      "completed": 5000,
+      "draws": 0,
+      "invalid": 0,
+      "stalled": 0,
+      "failures": [],
+      "initiative": {
+        "all": {
+          "games": 5000,
+          "firstWins": 3704,
+          "firstRate": 0.7408
+        },
+        "mirror": {
+          "games": 1000,
+          "firstWins": 803,
+          "firstRate": 0.803
+        },
+        "distinct": {
+          "games": 4000,
+          "firstWins": 2901,
+          "firstRate": 0.72525
+        }
+      },
+      "meanRounds": 6.8978,
+      "meanActions": 46.5502,
+      "attacks": 96585,
+      "direct": 80757,
+      "directRate": 0.836124,
+      "scenarios": {
+        "total": 860,
+        "gamesUsed": 820,
+        "rate": 0.164
+      },
+      "discounts": {
+        "total": 674,
+        "gamesUsed": 491,
+        "rate": 0.0982
+      },
+      "reserveSpent": {
+        "total": 2003,
+        "gamesUsed": 1530,
+        "rate": 0.306
+      },
+      "convergences": {
+        "total": 10296,
+        "gamesUsed": 4664,
+        "rate": 0.9328
+      },
+      "decksExcludingMirrors": {
+        "H01": {
+          "games": 1600,
+          "wins": 1058,
+          "rate": 0.66125,
+          "winsAsFirst": 747
+        },
+        "H02": {
+          "games": 1600,
+          "wins": 513,
+          "rate": 0.320625,
+          "winsAsFirst": 450
+        },
+        "H03": {
+          "games": 1600,
+          "wins": 348,
+          "rate": 0.2175,
+          "winsAsFirst": 321
+        },
+        "H04": {
+          "games": 1600,
+          "wins": 822,
+          "rate": 0.51375,
+          "winsAsFirst": 597
+        },
+        "H05": {
+          "games": 1600,
+          "wins": 1259,
+          "rate": 0.786875,
+          "winsAsFirst": 786
+        }
+      },
+      "mirrors": {
+        "H01": {
+          "games": 200,
+          "firstWins": 178,
+          "firstRate": 0.89
+        },
+        "H02": {
+          "games": 200,
+          "firstWins": 164,
+          "firstRate": 0.82
+        },
+        "H03": {
+          "games": 200,
+          "firstWins": 150,
+          "firstRate": 0.75
+        },
+        "H04": {
+          "games": 200,
+          "firstWins": 150,
+          "firstRate": 0.75
+        },
+        "H05": {
+          "games": 200,
+          "firstWins": 161,
+          "firstRate": 0.805
+        }
+      },
+      "matchups": {
+        "H01-H02": {
+          "games": 400,
+          "wins": 301,
+          "rate": 0.7525,
+          "winsAsFirst": 197
+        },
+        "H01-H03": {
+          "games": 400,
+          "wins": 325,
+          "rate": 0.8125,
+          "winsAsFirst": 199
+        },
+        "H01-H04": {
+          "games": 400,
+          "wins": 261,
+          "rate": 0.6525,
+          "winsAsFirst": 190
+        },
+        "H01-H05": {
+          "games": 400,
+          "wins": 171,
+          "rate": 0.4275,
+          "winsAsFirst": 161
+        },
+        "H02-H03": {
+          "games": 400,
+          "wins": 234,
+          "rate": 0.585,
+          "winsAsFirst": 180
+        },
+        "H02-H04": {
+          "games": 400,
+          "wins": 123,
+          "rate": 0.3075,
+          "winsAsFirst": 117
+        },
+        "H02-H05": {
+          "games": 400,
+          "wins": 57,
+          "rate": 0.1425,
+          "winsAsFirst": 57
+        },
+        "H03-H04": {
+          "games": 400,
+          "wins": 78,
+          "rate": 0.195,
+          "winsAsFirst": 72
+        },
+        "H03-H05": {
+          "games": 400,
+          "wins": 29,
+          "rate": 0.0725,
+          "winsAsFirst": 29
+        },
+        "H04-H05": {
+          "games": 400,
+          "wins": 84,
+          "rate": 0.21,
+          "winsAsFirst": 80
+        }
+      }
+    },
+    "hard": {
+      "attempted": 500,
+      "completed": 500,
+      "draws": 0,
+      "invalid": 0,
+      "stalled": 0,
+      "failures": [],
+      "initiative": {
+        "all": {
+          "games": 500,
+          "firstWins": 396,
+          "firstRate": 0.792
+        },
+        "mirror": {
+          "games": 100,
+          "firstWins": 86,
+          "firstRate": 0.86
+        },
+        "distinct": {
+          "games": 400,
+          "firstWins": 310,
+          "firstRate": 0.775
+        }
+      },
+      "meanRounds": 6.586,
+      "meanActions": 44.506,
+      "attacks": 9048,
+      "direct": 7632,
+      "directRate": 0.843501,
+      "scenarios": {
+        "total": 77,
+        "gamesUsed": 76,
+        "rate": 0.152
+      },
+      "discounts": {
+        "total": 54,
+        "gamesUsed": 40,
+        "rate": 0.08
+      },
+      "reserveSpent": {
+        "total": 215,
+        "gamesUsed": 164,
+        "rate": 0.328
+      },
+      "convergences": {
+        "total": 857,
+        "gamesUsed": 445,
+        "rate": 0.89
+      },
+      "decksExcludingMirrors": {
+        "H01": {
+          "games": 160,
+          "wins": 102,
+          "rate": 0.6375,
+          "winsAsFirst": 73
+        },
+        "H02": {
+          "games": 160,
+          "wins": 64,
+          "rate": 0.4,
+          "winsAsFirst": 57
+        },
+        "H03": {
+          "games": 160,
+          "wins": 44,
+          "rate": 0.275,
+          "winsAsFirst": 42
+        },
+        "H04": {
+          "games": 160,
+          "wins": 75,
+          "rate": 0.46875,
+          "winsAsFirst": 62
+        },
+        "H05": {
+          "games": 160,
+          "wins": 115,
+          "rate": 0.71875,
+          "winsAsFirst": 76
+        }
+      },
+      "mirrors": {
+        "H01": {
+          "games": 20,
+          "firstWins": 19,
+          "firstRate": 0.95
+        },
+        "H02": {
+          "games": 20,
+          "firstWins": 16,
+          "firstRate": 0.8
+        },
+        "H03": {
+          "games": 20,
+          "firstWins": 16,
+          "firstRate": 0.8
+        },
+        "H04": {
+          "games": 20,
+          "firstWins": 17,
+          "firstRate": 0.85
+        },
+        "H05": {
+          "games": 20,
+          "firstWins": 18,
+          "firstRate": 0.9
+        }
+      },
+      "matchups": {
+        "H01-H02": {
+          "games": 40,
+          "wins": 26,
+          "rate": 0.65,
+          "winsAsFirst": 18
+        },
+        "H01-H03": {
+          "games": 40,
+          "wins": 31,
+          "rate": 0.775,
+          "winsAsFirst": 20
+        },
+        "H01-H04": {
+          "games": 40,
+          "wins": 25,
+          "rate": 0.625,
+          "winsAsFirst": 19
+        },
+        "H01-H05": {
+          "games": 40,
+          "wins": 20,
+          "rate": 0.5,
+          "winsAsFirst": 16
+        },
+        "H02-H03": {
+          "games": 40,
+          "wins": 24,
+          "rate": 0.6,
+          "winsAsFirst": 19
+        },
+        "H02-H04": {
+          "games": 40,
+          "wins": 16,
+          "rate": 0.4,
+          "winsAsFirst": 16
+        },
+        "H02-H05": {
+          "games": 40,
+          "wins": 10,
+          "rate": 0.25,
+          "winsAsFirst": 10
+        },
+        "H03-H04": {
+          "games": 40,
+          "wins": 13,
+          "rate": 0.325,
+          "winsAsFirst": 12
+        },
+        "H03-H05": {
+          "games": 40,
+          "wins": 6,
+          "rate": 0.15,
+          "winsAsFirst": 6
+        },
+        "H04-H05": {
+          "games": 40,
+          "wins": 9,
+          "rate": 0.225,
+          "winsAsFirst": 9
+        }
+      }
+    }
+  },
+  "rulesOnly": {
+    "normal": {
+      "attempted": 5000,
+      "completed": 5000,
+      "draws": 0,
+      "invalid": 0,
+      "stalled": 0,
+      "failures": [],
+      "initiative": {
+        "all": {
+          "games": 5000,
+          "firstWins": 2369,
+          "firstRate": 0.4738
+        },
+        "mirror": {
+          "games": 1000,
+          "firstWins": 478,
+          "firstRate": 0.478
+        },
+        "distinct": {
+          "games": 4000,
+          "firstWins": 1891,
+          "firstRate": 0.47275
+        }
+      },
+      "meanRounds": 6.6646,
+      "meanActions": 47.4856,
+      "attacks": 99635,
+      "direct": 83281,
+      "directRate": 0.835861,
+      "scenarios": {
+        "total": 1822,
+        "gamesUsed": 1649,
+        "rate": 0.3298
+      },
+      "discounts": {
+        "total": 1548,
+        "gamesUsed": 1078,
+        "rate": 0.2156
+      },
+      "reserveSpent": {
+        "total": 4091,
+        "gamesUsed": 3164,
+        "rate": 0.6328
+      },
+      "convergences": {
+        "total": 10956,
+        "gamesUsed": 4727,
+        "rate": 0.9454
+      },
+      "decksExcludingMirrors": {
+        "H01": {
+          "games": 1600,
+          "wins": 1094,
+          "rate": 0.68375,
+          "winsAsFirst": 525
+        },
+        "H02": {
+          "games": 1600,
+          "wins": 323,
+          "rate": 0.201875,
+          "winsAsFirst": 142
+        },
+        "H03": {
+          "games": 1600,
+          "wins": 280,
+          "rate": 0.175,
+          "winsAsFirst": 105
+        },
+        "H04": {
+          "games": 1600,
+          "wins": 896,
+          "rate": 0.56,
+          "winsAsFirst": 425
+        },
+        "H05": {
+          "games": 1600,
+          "wins": 1407,
+          "rate": 0.879375,
+          "winsAsFirst": 694
+        }
+      },
+      "mirrors": {
+        "H01": {
+          "games": 200,
+          "firstWins": 110,
+          "firstRate": 0.55
+        },
+        "H02": {
+          "games": 200,
+          "firstWins": 93,
+          "firstRate": 0.465
+        },
+        "H03": {
+          "games": 200,
+          "firstWins": 80,
+          "firstRate": 0.4
+        },
+        "H04": {
+          "games": 200,
+          "firstWins": 96,
+          "firstRate": 0.48
+        },
+        "H05": {
+          "games": 200,
+          "firstWins": 99,
+          "firstRate": 0.495
+        }
+      },
+      "matchups": {
+        "H01-H02": {
+          "games": 400,
+          "wins": 340,
+          "rate": 0.85,
+          "winsAsFirst": 171
+        },
+        "H01-H03": {
+          "games": 400,
+          "wins": 357,
+          "rate": 0.8925,
+          "winsAsFirst": 167
+        },
+        "H01-H04": {
+          "games": 400,
+          "wins": 280,
+          "rate": 0.7,
+          "winsAsFirst": 129
+        },
+        "H01-H05": {
+          "games": 400,
+          "wins": 117,
+          "rate": 0.2925,
+          "winsAsFirst": 58
+        },
+        "H02-H03": {
+          "games": 400,
+          "wins": 210,
+          "rate": 0.525,
+          "winsAsFirst": 87
+        },
+        "H02-H04": {
+          "games": 400,
+          "wins": 44,
+          "rate": 0.11,
+          "winsAsFirst": 20
+        },
+        "H02-H05": {
+          "games": 400,
+          "wins": 9,
+          "rate": 0.0225,
+          "winsAsFirst": 4
+        },
+        "H03-H04": {
+          "games": 400,
+          "wins": 39,
+          "rate": 0.0975,
+          "winsAsFirst": 16
+        },
+        "H03-H05": {
+          "games": 400,
+          "wins": 8,
+          "rate": 0.02,
+          "winsAsFirst": 2
+        },
+        "H04-H05": {
+          "games": 400,
+          "wins": 59,
+          "rate": 0.1475,
+          "winsAsFirst": 23
+        }
+      }
+    },
+    "hard": {
+      "attempted": 500,
+      "completed": 500,
+      "draws": 0,
+      "invalid": 0,
+      "stalled": 0,
+      "failures": [],
+      "initiative": {
+        "all": {
+          "games": 500,
+          "firstWins": 244,
+          "firstRate": 0.488
+        },
+        "mirror": {
+          "games": 100,
+          "firstWins": 50,
+          "firstRate": 0.5
+        },
+        "distinct": {
+          "games": 400,
+          "firstWins": 194,
+          "firstRate": 0.485
+        }
+      },
+      "meanRounds": 6.358,
+      "meanActions": 45.644,
+      "attacks": 9303,
+      "direct": 7791,
+      "directRate": 0.837472,
+      "scenarios": {
+        "total": 165,
+        "gamesUsed": 158,
+        "rate": 0.316
+      },
+      "discounts": {
+        "total": 152,
+        "gamesUsed": 110,
+        "rate": 0.22
+      },
+      "reserveSpent": {
+        "total": 421,
+        "gamesUsed": 321,
+        "rate": 0.642
+      },
+      "convergences": {
+        "total": 965,
+        "gamesUsed": 457,
+        "rate": 0.914
+      },
+      "decksExcludingMirrors": {
+        "H01": {
+          "games": 160,
+          "wins": 106,
+          "rate": 0.6625,
+          "winsAsFirst": 55
+        },
+        "H02": {
+          "games": 160,
+          "wins": 35,
+          "rate": 0.21875,
+          "winsAsFirst": 17
+        },
+        "H03": {
+          "games": 160,
+          "wins": 37,
+          "rate": 0.23125,
+          "winsAsFirst": 12
+        },
+        "H04": {
+          "games": 160,
+          "wins": 81,
+          "rate": 0.50625,
+          "winsAsFirst": 38
+        },
+        "H05": {
+          "games": 160,
+          "wins": 141,
+          "rate": 0.88125,
+          "winsAsFirst": 72
+        }
+      },
+      "mirrors": {
+        "H01": {
+          "games": 20,
+          "firstWins": 12,
+          "firstRate": 0.6
+        },
+        "H02": {
+          "games": 20,
+          "firstWins": 11,
+          "firstRate": 0.55
+        },
+        "H03": {
+          "games": 20,
+          "firstWins": 6,
+          "firstRate": 0.3
+        },
+        "H04": {
+          "games": 20,
+          "firstWins": 9,
+          "firstRate": 0.45
+        },
+        "H05": {
+          "games": 20,
+          "firstWins": 12,
+          "firstRate": 0.6
+        }
+      },
+      "matchups": {
+        "H01-H02": {
+          "games": 40,
+          "wins": 30,
+          "rate": 0.75,
+          "winsAsFirst": 16
+        },
+        "H01-H03": {
+          "games": 40,
+          "wins": 35,
+          "rate": 0.875,
+          "winsAsFirst": 16
+        },
+        "H01-H04": {
+          "games": 40,
+          "wins": 29,
+          "rate": 0.725,
+          "winsAsFirst": 15
+        },
+        "H01-H05": {
+          "games": 40,
+          "wins": 12,
+          "rate": 0.3,
+          "winsAsFirst": 8
+        },
+        "H02-H03": {
+          "games": 40,
+          "wins": 19,
+          "rate": 0.475,
+          "winsAsFirst": 7
+        },
+        "H02-H04": {
+          "games": 40,
+          "wins": 5,
+          "rate": 0.125,
+          "winsAsFirst": 3
+        },
+        "H02-H05": {
+          "games": 40,
+          "wins": 1,
+          "rate": 0.025,
+          "winsAsFirst": 1
+        },
+        "H03-H04": {
+          "games": 40,
+          "wins": 11,
+          "rate": 0.275,
+          "winsAsFirst": 3
+        },
+        "H03-H05": {
+          "games": 40,
+          "wins": 0,
+          "rate": 0,
+          "winsAsFirst": 0
+        },
+        "H04-H05": {
+          "games": 40,
+          "wins": 6,
+          "rate": 0.15,
+          "winsAsFirst": 2
+        }
+      }
+    }
+  },
+  "beforeCardTuning": {
+    "normal": {
+      "attempted": 5000,
+      "completed": 5000,
+      "draws": 0,
+      "invalid": 0,
+      "stalled": 0,
+      "failures": [],
+      "initiative": {
+        "all": {
+          "games": 5000,
+          "firstWins": 2401,
+          "firstRate": 0.4802
+        },
+        "mirror": {
+          "games": 1000,
+          "firstWins": 472,
+          "firstRate": 0.472
+        },
+        "distinct": {
+          "games": 4000,
+          "firstWins": 1929,
+          "firstRate": 0.48225
+        }
+      },
+      "meanRounds": 7.3962,
+      "meanActions": 49.7888,
+      "attacks": 91596,
+      "direct": 60474,
+      "directRate": 0.660225,
+      "scenarios": {
+        "total": 2120,
+        "gamesUsed": 1881,
+        "rate": 0.3762
+      },
+      "discounts": {
+        "total": 1639,
+        "gamesUsed": 1202,
+        "rate": 0.2404
+      },
+      "reserveSpent": {
+        "total": 17712,
+        "gamesUsed": 4668,
+        "rate": 0.9336
+      },
+      "convergences": {
+        "total": 10852,
+        "gamesUsed": 4721,
+        "rate": 0.9442
+      },
+      "decksExcludingMirrors": {
+        "H01": {
+          "games": 1600,
+          "wins": 1219,
+          "rate": 0.761875,
+          "winsAsFirst": 607
+        },
+        "H02": {
+          "games": 1600,
+          "wins": 419,
+          "rate": 0.261875,
+          "winsAsFirst": 193
+        },
+        "H03": {
+          "games": 1600,
+          "wins": 320,
+          "rate": 0.2,
+          "winsAsFirst": 132
+        },
+        "H04": {
+          "games": 1600,
+          "wins": 669,
+          "rate": 0.418125,
+          "winsAsFirst": 304
+        },
+        "H05": {
+          "games": 1600,
+          "wins": 1373,
+          "rate": 0.858125,
+          "winsAsFirst": 693
+        }
+      },
+      "mirrors": {
+        "H01": {
+          "games": 200,
+          "firstWins": 104,
+          "firstRate": 0.52
+        },
+        "H02": {
+          "games": 200,
+          "firstWins": 96,
+          "firstRate": 0.48
+        },
+        "H03": {
+          "games": 200,
+          "firstWins": 80,
+          "firstRate": 0.4
+        },
+        "H04": {
+          "games": 200,
+          "firstWins": 96,
+          "firstRate": 0.48
+        },
+        "H05": {
+          "games": 200,
+          "firstWins": 96,
+          "firstRate": 0.48
+        }
+      },
+      "matchups": {
+        "H01-H02": {
+          "games": 400,
+          "wins": 356,
+          "rate": 0.89,
+          "winsAsFirst": 177
+        },
+        "H01-H03": {
+          "games": 400,
+          "wins": 381,
+          "rate": 0.9525,
+          "winsAsFirst": 187
+        },
+        "H01-H04": {
+          "games": 400,
+          "wins": 334,
+          "rate": 0.835,
+          "winsAsFirst": 158
+        },
+        "H01-H05": {
+          "games": 400,
+          "wins": 148,
+          "rate": 0.37,
+          "winsAsFirst": 85
+        },
+        "H02-H03": {
+          "games": 400,
+          "wins": 236,
+          "rate": 0.59,
+          "winsAsFirst": 107
+        },
+        "H02-H04": {
+          "games": 400,
+          "wins": 112,
+          "rate": 0.28,
+          "winsAsFirst": 48
+        },
+        "H02-H05": {
+          "games": 400,
+          "wins": 27,
+          "rate": 0.0675,
+          "winsAsFirst": 17
+        },
+        "H03-H04": {
+          "games": 400,
+          "wins": 117,
+          "rate": 0.2925,
+          "winsAsFirst": 49
+        },
+        "H03-H05": {
+          "games": 400,
+          "wins": 20,
+          "rate": 0.05,
+          "winsAsFirst": 6
+        },
+        "H04-H05": {
+          "games": 400,
+          "wins": 32,
+          "rate": 0.08,
+          "winsAsFirst": 12
+        }
+      }
+    },
+    "hard": {
+      "attempted": 500,
+      "completed": 500,
+      "draws": 0,
+      "invalid": 0,
+      "stalled": 0,
+      "failures": [],
+      "initiative": {
+        "all": {
+          "games": 500,
+          "firstWins": 248,
+          "firstRate": 0.496
+        },
+        "mirror": {
+          "games": 100,
+          "firstWins": 51,
+          "firstRate": 0.51
+        },
+        "distinct": {
+          "games": 400,
+          "firstWins": 197,
+          "firstRate": 0.4925
+        }
+      },
+      "meanRounds": 7.71,
+      "meanActions": 52.182,
+      "attacks": 9362,
+      "direct": 5839,
+      "directRate": 0.623692,
+      "scenarios": {
+        "total": 257,
+        "gamesUsed": 238,
+        "rate": 0.476
+      },
+      "discounts": {
+        "total": 257,
+        "gamesUsed": 181,
+        "rate": 0.362
+      },
+      "reserveSpent": {
+        "total": 1861,
+        "gamesUsed": 474,
+        "rate": 0.948
+      },
+      "convergences": {
+        "total": 1059,
+        "gamesUsed": 470,
+        "rate": 0.94
+      },
+      "decksExcludingMirrors": {
+        "H01": {
+          "games": 160,
+          "wins": 122,
+          "rate": 0.7625,
+          "winsAsFirst": 63
+        },
+        "H02": {
+          "games": 160,
+          "wins": 57,
+          "rate": 0.35625,
+          "winsAsFirst": 26
+        },
+        "H03": {
+          "games": 160,
+          "wins": 25,
+          "rate": 0.15625,
+          "winsAsFirst": 11
+        },
+        "H04": {
+          "games": 160,
+          "wins": 61,
+          "rate": 0.38125,
+          "winsAsFirst": 27
+        },
+        "H05": {
+          "games": 160,
+          "wins": 135,
+          "rate": 0.84375,
+          "winsAsFirst": 70
+        }
+      },
+      "mirrors": {
+        "H01": {
+          "games": 20,
+          "firstWins": 12,
+          "firstRate": 0.6
+        },
+        "H02": {
+          "games": 20,
+          "firstWins": 9,
+          "firstRate": 0.45
+        },
+        "H03": {
+          "games": 20,
+          "firstWins": 7,
+          "firstRate": 0.35
+        },
+        "H04": {
+          "games": 20,
+          "firstWins": 14,
+          "firstRate": 0.7
+        },
+        "H05": {
+          "games": 20,
+          "firstWins": 9,
+          "firstRate": 0.45
+        }
+      },
+      "matchups": {
+        "H01-H02": {
+          "games": 40,
+          "wins": 36,
+          "rate": 0.9,
+          "winsAsFirst": 19
+        },
+        "H01-H03": {
+          "games": 40,
+          "wins": 38,
+          "rate": 0.95,
+          "winsAsFirst": 19
+        },
+        "H01-H04": {
+          "games": 40,
+          "wins": 35,
+          "rate": 0.875,
+          "winsAsFirst": 17
+        },
+        "H01-H05": {
+          "games": 40,
+          "wins": 13,
+          "rate": 0.325,
+          "winsAsFirst": 8
+        },
+        "H02-H03": {
+          "games": 40,
+          "wins": 30,
+          "rate": 0.75,
+          "winsAsFirst": 13
+        },
+        "H02-H04": {
+          "games": 40,
+          "wins": 16,
+          "rate": 0.4,
+          "winsAsFirst": 6
+        },
+        "H02-H05": {
+          "games": 40,
+          "wins": 7,
+          "rate": 0.175,
+          "winsAsFirst": 4
+        },
+        "H03-H04": {
+          "games": 40,
+          "wins": 11,
+          "rate": 0.275,
+          "winsAsFirst": 5
+        },
+        "H03-H05": {
+          "games": 40,
+          "wins": 2,
+          "rate": 0.05,
+          "winsAsFirst": 2
+        },
+        "H04-H05": {
+          "games": 40,
+          "wins": 3,
+          "rate": 0.075,
+          "winsAsFirst": 1
+        }
+      }
+    }
+  },
+  "current": {
+    "normal": {
+      "attempted": 5000,
+      "completed": 5000,
+      "draws": 0,
+      "invalid": 0,
+      "stalled": 0,
+      "failures": [],
+      "initiative": {
+        "all": {
+          "games": 5000,
+          "firstWins": 2274,
+          "firstRate": 0.4548
+        },
+        "mirror": {
+          "games": 1000,
+          "firstWins": 456,
+          "firstRate": 0.456
+        },
+        "distinct": {
+          "games": 4000,
+          "firstWins": 1818,
+          "firstRate": 0.4545
+        }
+      },
+      "meanRounds": 7.7808,
+      "meanActions": 53.9708,
+      "attacks": 100473,
+      "direct": 65877,
+      "directRate": 0.655669,
+      "scenarios": {
+        "total": 1502,
+        "gamesUsed": 1375,
+        "rate": 0.275
+      },
+      "discounts": {
+        "total": 1537,
+        "gamesUsed": 1055,
+        "rate": 0.211
+      },
+      "reserveSpent": {
+        "total": 19421,
+        "gamesUsed": 4594,
+        "rate": 0.9188
+      },
+      "convergences": {
+        "total": 13949,
+        "gamesUsed": 4912,
+        "rate": 0.9824
+      },
+      "decksExcludingMirrors": {
+        "H01": {
+          "games": 1600,
+          "wins": 777,
+          "rate": 0.485625,
+          "winsAsFirst": 360
+        },
+        "H02": {
+          "games": 1600,
+          "wins": 800,
+          "rate": 0.5,
+          "winsAsFirst": 355
+        },
+        "H03": {
+          "games": 1600,
+          "wins": 795,
+          "rate": 0.496875,
+          "winsAsFirst": 321
+        },
+        "H04": {
+          "games": 1600,
+          "wins": 793,
+          "rate": 0.495625,
+          "winsAsFirst": 379
+        },
+        "H05": {
+          "games": 1600,
+          "wins": 835,
+          "rate": 0.521875,
+          "winsAsFirst": 403
+        }
+      },
+      "mirrors": {
+        "H01": {
+          "games": 200,
+          "firstWins": 108,
+          "firstRate": 0.54
+        },
+        "H02": {
+          "games": 200,
+          "firstWins": 75,
+          "firstRate": 0.375
+        },
+        "H03": {
+          "games": 200,
+          "firstWins": 68,
+          "firstRate": 0.34
+        },
+        "H04": {
+          "games": 200,
+          "firstWins": 107,
+          "firstRate": 0.535
+        },
+        "H05": {
+          "games": 200,
+          "firstWins": 98,
+          "firstRate": 0.49
+        }
+      },
+      "matchups": {
+        "H01-H02": {
+          "games": 400,
+          "wins": 235,
+          "rate": 0.5875,
+          "winsAsFirst": 109
+        },
+        "H01-H03": {
+          "games": 400,
+          "wins": 187,
+          "rate": 0.4675,
+          "winsAsFirst": 64
+        },
+        "H01-H04": {
+          "games": 400,
+          "wins": 189,
+          "rate": 0.4725,
+          "winsAsFirst": 97
+        },
+        "H01-H05": {
+          "games": 400,
+          "wins": 166,
+          "rate": 0.415,
+          "winsAsFirst": 90
+        },
+        "H02-H03": {
+          "games": 400,
+          "wins": 251,
+          "rate": 0.6275,
+          "winsAsFirst": 102
+        },
+        "H02-H04": {
+          "games": 400,
+          "wins": 201,
+          "rate": 0.5025,
+          "winsAsFirst": 88
+        },
+        "H02-H05": {
+          "games": 400,
+          "wins": 183,
+          "rate": 0.4575,
+          "winsAsFirst": 91
+        },
+        "H03-H04": {
+          "games": 400,
+          "wins": 172,
+          "rate": 0.43,
+          "winsAsFirst": 81
+        },
+        "H03-H05": {
+          "games": 400,
+          "wins": 261,
+          "rate": 0.6525,
+          "winsAsFirst": 112
+        },
+        "H04-H05": {
+          "games": 400,
+          "wins": 155,
+          "rate": 0.3875,
+          "winsAsFirst": 75
+        }
+      }
+    },
+    "hard": {
+      "attempted": 500,
+      "completed": 500,
+      "draws": 0,
+      "invalid": 0,
+      "stalled": 0,
+      "failures": [],
+      "initiative": {
+        "all": {
+          "games": 500,
+          "firstWins": 247,
+          "firstRate": 0.494
+        },
+        "mirror": {
+          "games": 100,
+          "firstWins": 49,
+          "firstRate": 0.49
+        },
+        "distinct": {
+          "games": 400,
+          "firstWins": 198,
+          "firstRate": 0.495
+        }
+      },
+      "meanRounds": 7.828,
+      "meanActions": 54.804,
+      "attacks": 10177,
+      "direct": 6486,
+      "directRate": 0.637319,
+      "scenarios": {
+        "total": 154,
+        "gamesUsed": 142,
+        "rate": 0.284
+      },
+      "discounts": {
+        "total": 198,
+        "gamesUsed": 127,
+        "rate": 0.254
+      },
+      "reserveSpent": {
+        "total": 1913,
+        "gamesUsed": 457,
+        "rate": 0.914
+      },
+      "convergences": {
+        "total": 1352,
+        "gamesUsed": 493,
+        "rate": 0.986
+      },
+      "decksExcludingMirrors": {
+        "H01": {
+          "games": 160,
+          "wins": 75,
+          "rate": 0.46875,
+          "winsAsFirst": 35
+        },
+        "H02": {
+          "games": 160,
+          "wins": 86,
+          "rate": 0.5375,
+          "winsAsFirst": 42
+        },
+        "H03": {
+          "games": 160,
+          "wins": 79,
+          "rate": 0.49375,
+          "winsAsFirst": 33
+        },
+        "H04": {
+          "games": 160,
+          "wins": 72,
+          "rate": 0.45,
+          "winsAsFirst": 38
+        },
+        "H05": {
+          "games": 160,
+          "wins": 88,
+          "rate": 0.55,
+          "winsAsFirst": 50
+        }
+      },
+      "mirrors": {
+        "H01": {
+          "games": 20,
+          "firstWins": 10,
+          "firstRate": 0.5
+        },
+        "H02": {
+          "games": 20,
+          "firstWins": 9,
+          "firstRate": 0.45
+        },
+        "H03": {
+          "games": 20,
+          "firstWins": 10,
+          "firstRate": 0.5
+        },
+        "H04": {
+          "games": 20,
+          "firstWins": 10,
+          "firstRate": 0.5
+        },
+        "H05": {
+          "games": 20,
+          "firstWins": 10,
+          "firstRate": 0.5
+        }
+      },
+      "matchups": {
+        "H01-H02": {
+          "games": 40,
+          "wins": 21,
+          "rate": 0.525,
+          "winsAsFirst": 9
+        },
+        "H01-H03": {
+          "games": 40,
+          "wins": 18,
+          "rate": 0.45,
+          "winsAsFirst": 6
+        },
+        "H01-H04": {
+          "games": 40,
+          "wins": 21,
+          "rate": 0.525,
+          "winsAsFirst": 11
+        },
+        "H01-H05": {
+          "games": 40,
+          "wins": 15,
+          "rate": 0.375,
+          "winsAsFirst": 9
+        },
+        "H02-H03": {
+          "games": 40,
+          "wins": 26,
+          "rate": 0.65,
+          "winsAsFirst": 10
+        },
+        "H02-H04": {
+          "games": 40,
+          "wins": 24,
+          "rate": 0.6,
+          "winsAsFirst": 13
+        },
+        "H02-H05": {
+          "games": 40,
+          "wins": 17,
+          "rate": 0.425,
+          "winsAsFirst": 11
+        },
+        "H03-H04": {
+          "games": 40,
+          "wins": 18,
+          "rate": 0.45,
+          "winsAsFirst": 8
+        },
+        "H03-H05": {
+          "games": 40,
+          "wins": 25,
+          "rate": 0.625,
+          "winsAsFirst": 13
+        },
+        "H04-H05": {
+          "games": 40,
+          "wins": 15,
+          "rate": 0.375,
+          "winsAsFirst": 9
+        }
+      }
+    }
+  }
+}

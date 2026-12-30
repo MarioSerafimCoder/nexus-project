@@ -67,7 +67,7 @@ export const CARDS: Record<string, Card> = {
     "timbre": "Térmico",
     "cost": 3,
     "text": "Ao entrar, cause 1 de dano a um lacaio inimigo escolhido.",
-    "attack": 3,
+    "attack": 2,
     "health": 2
   },
   "L02": {
@@ -78,7 +78,7 @@ export const CARDS: Record<string, Card> = {
     "cost": 2,
     "text": "Ao entrar, dê +1 de ataque a outro lacaio aliado até o fim do turno.",
     "attack": 2,
-    "health": 2
+    "health": 3
   },
   "L03": {
     "id": "L03",
@@ -88,7 +88,7 @@ export const CARDS: Record<string, Card> = {
     "cost": 3,
     "text": "Ao entrar, compre 1 carta.",
     "attack": 2,
-    "health": 2
+    "health": 4
   },
   "L04": {
     "id": "L04",
@@ -98,7 +98,7 @@ export const CARDS: Record<string, Card> = {
     "cost": 3,
     "text": "Ao entrar, um lacaio inimigo escolhido perde 1 de ataque até o início do próximo turno do controlador deste efeito, mínimo 0.",
     "attack": 2,
-    "health": 3
+    "health": 5
   },
   "L05": {
     "id": "L05",
@@ -160,6 +160,56 @@ export const CARDS: Record<string, Card> = {
     "attack": 3,
     "health": 5
   },
+  "L11": {
+    "id": "L11",
+    "name": "Faísca Errante",
+    "kind": "unit",
+    "timbre": "Térmico",
+    "cost": 1,
+    "text": "Ao morrer, acrescente 1 ao seu contador de Desgaste. Isso pode derrotar seu Herói.",
+    "attack": 2,
+    "health": 1
+  },
+  "L12": {
+    "id": "L12",
+    "name": "Corredor de Vetores",
+    "kind": "unit",
+    "timbre": "Cinético",
+    "cost": 1,
+    "text": "Ao entrar, dê +1 de ataque ao Lacaio imediatamente à esquerda até o fim do turno.",
+    "attack": 1,
+    "health": 2
+  },
+  "L13": {
+    "id": "L13",
+    "name": "Condutor Menor",
+    "kind": "unit",
+    "timbre": "Elétrico",
+    "cost": 1,
+    "text": "Ao entrar, ganhe 1 Ekhon na Reserva, até o limite de 2.",
+    "attack": 1,
+    "health": 1
+  },
+  "L14": {
+    "id": "L14",
+    "name": "Sussurro Instável",
+    "kind": "unit",
+    "timbre": "Vibracional",
+    "cost": 1,
+    "text": "Ao entrar, o Lacaio na posição oposta perde 1 de ataque até o início do seu próximo turno.",
+    "attack": 1,
+    "health": 1
+  },
+  "L15": {
+    "id": "L15",
+    "name": "Sentinela da Aurora",
+    "kind": "unit",
+    "timbre": "Luminoso",
+    "cost": 1,
+    "text": "Ao morrer, restaure 1 PV do seu Herói.",
+    "attack": 1,
+    "health": 2
+  },
   "F01": {
     "id": "F01",
     "name": "Fenda de Calor",
@@ -174,7 +224,7 @@ export const CARDS: Record<string, Card> = {
     "name": "Impulso Dirigido",
     "kind": "spell",
     "timbre": "Cinético",
-    "cost": 2,
+    "cost": 1,
     "text": "Dê +2 de ataque ao lacaio escolhido até o fim do turno.",
     "convergence": "Dê mais +1 de ataque ao mesmo lacaio até o fim do turno."
   },
@@ -183,7 +233,7 @@ export const CARDS: Record<string, Card> = {
     "name": "Leitura de Pulso",
     "kind": "spell",
     "timbre": "Elétrico",
-    "cost": 2,
+    "cost": 1,
     "text": "Compre 1 carta.",
     "convergence": "Compre mais 1 carta."
   },
@@ -201,7 +251,7 @@ export const CARDS: Record<string, Card> = {
     "name": "Refração de Luz",
     "kind": "spell",
     "timbre": "Luminoso",
-    "cost": 2,
+    "cost": 3,
     "text": "Restaure 3 de vida ao alvo escolhido, sem exceder a vida máxima.",
     "convergence": "Restaure mais 1 de vida ao mesmo alvo, sem exceder a vida máxima."
   },
@@ -260,8 +310,8 @@ export const CARDS: Record<string, Card> = {
     "name": "Vale de Cinzas",
     "kind": "scenario",
     "timbre": "Neutro",
-    "cost": 2,
-    "text": "Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Térmico com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.",
+    "cost": 1,
+    "text": "A cada turno, o primeiro Lacaio ou Feitiço Térmico de custo 2 ou mais custa 1 a menos. Cada desconto reduz em 1 o Desgaste do dono do Cenário. Expira no início do segundo turno seguinte do dono.",
     "affinity": "Térmico"
   },
   "C02": {
@@ -269,8 +319,8 @@ export const CARDS: Record<string, Card> = {
     "name": "Passagem de Correntes",
     "kind": "scenario",
     "timbre": "Neutro",
-    "cost": 2,
-    "text": "Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Cinético com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.",
+    "cost": 1,
+    "text": "A cada turno, o primeiro Lacaio ou Feitiço Cinético de custo 2 ou mais custa 1 a menos. Cada desconto reduz em 1 o Desgaste do dono do Cenário. Expira no início do segundo turno seguinte do dono.",
     "affinity": "Cinético"
   },
   "C03": {
@@ -278,8 +328,8 @@ export const CARDS: Record<string, Card> = {
     "name": "Campo de Descargas",
     "kind": "scenario",
     "timbre": "Neutro",
-    "cost": 2,
-    "text": "Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Elétrico com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.",
+    "cost": 1,
+    "text": "A cada turno, o primeiro Lacaio ou Feitiço Elétrico de custo 2 ou mais custa 1 a menos. Cada desconto reduz em 1 o Desgaste do dono do Cenário. Expira no início do segundo turno seguinte do dono.",
     "affinity": "Elétrico"
   },
   "C04": {
@@ -287,8 +337,8 @@ export const CARDS: Record<string, Card> = {
     "name": "Câmara de Ecos",
     "kind": "scenario",
     "timbre": "Neutro",
-    "cost": 2,
-    "text": "Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Vibracional com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.",
+    "cost": 1,
+    "text": "A cada turno, o primeiro Lacaio ou Feitiço Vibracional de custo 2 ou mais custa 1 a menos. Cada desconto reduz em 1 o Desgaste do dono do Cenário. Expira no início do segundo turno seguinte do dono.",
     "affinity": "Vibracional"
   },
   "C05": {
@@ -296,8 +346,8 @@ export const CARDS: Record<string, Card> = {
     "name": "Terraço de Claridade",
     "kind": "scenario",
     "timbre": "Neutro",
-    "cost": 2,
-    "text": "Até o início do segundo turno subsequente do dono, o primeiro lacaio ou feitiço de Timbre Luminoso com custo impresso de pelo menos 2 jogado por cada jogador em seu próprio turno custa 1 Ekhon a menos, mínimo 1.",
+    "cost": 1,
+    "text": "A cada turno, o primeiro Lacaio ou Feitiço Luminoso de custo 2 ou mais custa 1 a menos. Cada desconto reduz em 1 o Desgaste do dono do Cenário. Expira no início do segundo turno seguinte do dono.",
     "affinity": "Luminoso"
   }
 }

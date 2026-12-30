@@ -1,9 +1,21 @@
 import { expect, test } from '@playwright/test'
-import type { Locator } from '@playwright/test'
-import { createMatch } from '../src/game/aethra/engine.ts'
+import type { Locator, Page } from '@playwright/test'
+import { createMatch, effectiveCost, getCard, type Match } from '../src/game/aethra/engine.ts'
 
 const matchKey = 'aethra-match-v1'
 const profileKey = 'aethra-profile-v1'
+
+async function resume(page: Page, match: Match) {
+  await page.addInitScript(({ key, state }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ match: state, difficulty: 'normal' }))
+  }, { key: matchKey, state: match })
+  await page.goto('/')
+  await activate(page.getByRole('button', { name: 'Continuar partida' }))
+}
+
+function savedMatch(page: Page): Promise<Match> {
+  return page.evaluate(key => JSON.parse(localStorage.getItem(key)!).match, matchKey)
+}
 
 async function activate(locator: Locator) {
   if (test.info().project.use.hasTouch) await locator.tap()
@@ -50,6 +62,19 @@ test('lobby reutiliza movimento ambiente e respeita movimento reduzido', async (
   await expect(art).toHaveCSS('animation-name', 'none')
 })
 
+test('Contrafluxo exibe o Ekhon adicional após a retomada', async ({ page }) => {
+  const { applyAction } = await import('../src/game/aethra/engine.ts')
+  const match = applyAction(createMatch(() => .25, { first: 'opponent' }), { kind: 'end' })
+  await page.addInitScript(({ key, saved }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, saved)
+  }, { key: matchKey, saved: JSON.stringify({ match, difficulty: 'normal' }) })
+  await page.goto('/')
+  await activate(page.getByRole('button', { name: 'Continuar partida' }))
+  const energy = page.getByRole('img', { name: /Ekhon 2 de 2, Contrafluxo ativo/ })
+  await expect(energy).toBeVisible()
+  await expect(energy.locator('.pips > span.charged')).toHaveCount(2)
+})
+
 test('partida móvel permite ler, jogar, encerrar e retomar após a IA', async ({ page }) => {
   await page.goto('/')
   await activate(page.getByRole('button', { name: 'Jogar partida' }))
@@ -61,10 +86,12 @@ test('partida móvel permite ler, jogar, encerrar e retomar após a IA', async (
   await activateHand(card)
   const preview = page.locator('.card-preview')
   await expect(preview).toBeVisible()
-  await expect(preview).toContainText('Batedor de Trilha')
+  const starter = (await savedMatch(page)).sides.player.hand[0]!
+  await expect(preview).toContainText(getCard(starter).name)
   await activate(preview)
-  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null')?.match.sides.player.board[0]?.card, matchKey))
-    .toBe('L06')
+  await expect(page.locator('.ag-selection')).toContainText('Escolha uma posição')
+  await activate(page.locator('[data-combat-anchor="player-2"]'))
+  await expect.poll(async () => (await savedMatch(page)).sides.player.board[2]?.card).toBe(starter)
   await activate(page.getByRole('button', { name: /Encerrar/ }))
   await expect.poll(() => page.evaluate(key => {
     const match = JSON.parse(localStorage.getItem(key) ?? 'null')?.match
@@ -133,6 +160,10 @@ test('ataque destaca o alvo e anima o impacto antes de salvar o campo', async ({
   await page.goto('/')
   await activate(page.getByRole('button', { name: 'Continuar partida' }))
   await activate(page.locator('[data-combat-anchor="player-0"]'))
+  await expect(page.locator('[data-combat-anchor="opponent-core"]')).toHaveAccessibleName(/protegido na coluna 1/)
+  await expect(page.locator('.ag-column-blocked')).toBeVisible()
+  await expect(page.locator('[data-combat-anchor="opponent-0"]')).toHaveAccessibleName(/Retaliação.*1 PV/)
+  await expect(page.locator('.ag-slot-container:has([data-combat-anchor="opponent-0"]) .ag-target-forecast')).toBeVisible()
   await activate(page.locator('[data-combat-anchor="opponent-0"]'))
   await expect(page.locator('.combat-fx')).toBeVisible()
   await expect(page.locator('.combat-fx')).toHaveCount(0, { timeout: 10_000 })
@@ -140,4 +171,206 @@ test('ataque destaca o alvo e anima o impacto antes de salvar o campo', async ({
     const sides = JSON.parse(localStorage.getItem(key) ?? 'null')?.match.sides
     return { attacker: sides?.player.board[0], defender: sides?.opponent.board[0] }
   }, matchKey)).toMatchObject({ attacker: { card: 'L09', health: 2 }, defender: null })
+})
+
+test('arrasto preserva o alvo e a escolha de Reserva com Desgaste e Convergência', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  Object.assign(match.sides.player, { hand: ['F01'], energy: 3, capacity: 3, reserve: 2, wear: 4, turns: 3 })
+  const cost = effectiveCost(match, 'player', 'F01')
+  match.sides.player.playedTimbres = ['Cinético']
+  match.sides.player.board[0] = { card: 'L02', health: getCard('L02').health!, ready: false, modifiers: [] }
+  match.sides.opponent.board[0] = { card: 'L06', health: 2, ready: false, modifiers: [] }
+  match.sides.opponent.board[2] = { card: 'L09', health: 3, ready: false, modifiers: [] }
+  await resume(page, match)
+  const card = page.locator('.ag-hand-card')
+  await activateHand(card)
+  const preview = page.locator('.card-preview')
+  await expect(preview).toContainText(/Ekhon.*Reserva/i)
+  await expect(preview).toContainText('Desgaste 4/5 → ' + ((4 + cost) % 5) + '/5')
+  await expect(preview).toContainText(/Convergência ativa/i)
+  await expect(preview).toContainText(/[−-]1 PV/)
+  await page.keyboard.press('Escape')
+  await expect(preview).toHaveCount(0)
+  const target = page.locator('[data-combat-anchor="opponent-2"]')
+  await card.dragTo(target)
+  const payment = page.getByRole('dialog', { name: /Reserva/ })
+  await expect(payment).toBeVisible()
+  await expect(payment.getByRole('button', { name: /Reserva 2/i })).toBeVisible()
+  await activate(payment.getByRole('button', { name: /Cancelar/ }))
+  expect(await savedMatch(page)).toEqual(match)
+  await expect(card).toBeFocused()
+  await card.press('Enter')
+  await preview.press('Enter')
+  await expect(payment.getByRole('button', { name: /Reserva 2/i })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(payment).toHaveCount(0)
+  await expect(card).toBeFocused()
+  await card.dragTo(target)
+  await activate(payment.getByRole('button', { name: /Reserva 2/i }))
+  await expect.poll(() => savedMatch(page)).toMatchObject({
+    sides: {
+      player: { health: 17, energy: 5 - cost, reserve: 0, wear: (4 + cost) % 5, convergenceUsed: true, hand: [] },
+      opponent: { health: 17, board: [{ card: 'L06', health: 2 }, null, null, null] },
+    },
+  })
+  await expect(page.locator('.ag-end-ready')).toBeVisible()
+  await expect(page.locator('.ag-reserve-forecast')).toContainText('2')
+  await expect(page.locator('.ag-selection')).toHaveCount(0)
+})
+
+test('o ataque letal previsto conclui a partida e libera um novo duelo', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  match.sides.player.board[0] = { card: 'L09', health: 3, ready: true, modifiers: [] }
+  match.sides.opponent.health = 3
+  await resume(page, match)
+  await activate(page.locator('[data-combat-anchor="player-0"]'))
+  const target = page.locator('[data-combat-anchor="opponent-core"]')
+  await expect(target).toHaveAccessibleName(/Vitória/)
+  await expect(page.locator('.arena-top .ag-core-forecast')).toContainText('Vitória')
+  await activate(target)
+  await expect(page.locator('.match-result')).toHaveText('Vitória')
+  await activate(page.getByRole('button', { name: 'Lobby', exact: true }))
+  await expect(page.getByRole('button', { name: /Continuar partida/ })).toHaveCount(0)
+  await activate(page.getByRole('button', { name: 'Jogar partida' }))
+  await activate(page.getByRole('button', { name: /Iniciar partida/ }))
+  await expect(page.locator('.ag-hand-card')).toHaveCount(5)
+  await expect.poll(() => savedMatch(page)).toMatchObject({ finished: false, turn: 1 })
+})
+
+test('Convergência por exaustão mantém pagamento e alvo ao escolher com teclado', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  Object.assign(match.sides.player, { hand: ['F01'], energy: 3, capacity: 3, reserve: 2, turns: 3 })
+  const cost = effectiveCost(match, 'player', 'F01')
+  match.sides.player.board[1] = { card: 'L02', health: getCard('L02').health!, ready: true, modifiers: [] }
+  match.sides.opponent.board[3] = { card: 'L09', health: 3, ready: false, modifiers: [] }
+  await resume(page, match)
+  const card = page.locator('.ag-hand-card')
+  await card.press('Enter')
+  const preview = page.locator('.card-preview')
+  await expect(preview).toContainText(/Convergência disponível ao exaurir/)
+  await preview.press('Enter')
+  await page.getByRole('button', { name: /Reserva 2/ }).press('Enter')
+  const choice = page.getByRole('dialog', { name: 'Escolher Convergência' })
+  await expect(choice.getByRole('button', { name: /Jogar sem exaurir/ })).toBeFocused()
+  await choice.getByRole('button', { name: /Exaurir Batedor de Passo/ }).press('Enter')
+  await expect.poll(() => savedMatch(page)).toMatchObject({
+    sides: {
+      player: { energy: 5 - cost, reserve: 0, convergenceUsed: true, board: [null, { ready: false }, null, null] },
+      opponent: { health: 17, board: [null, null, null, null] },
+    },
+  })
+})
+
+test('prevê Ressonância e alívio de Desgaste do Cenário', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  Object.assign(match.sides.player, { hand: ['F01'], energy: 2, capacity: 3, wear: 2, turns: 3,
+    monoTimbre: true, playedTimbres: ['Térmico'] })
+  match.sides.opponent.board[0] = { card: 'L09', health: 3, ready: false, modifiers: [] }
+  match.scenario = { card: 'C01', owner: 'player', expiresOn: 5 }
+  const cost = effectiveCost(match, 'player', 'F01')
+  await resume(page, match)
+  await activateHand(page.locator('.ag-hand-card'))
+  const preview = page.locator('.card-preview')
+  await expect(preview).toContainText('Desgaste 2/5 → ' + cost + '/5')
+  await expect(preview).toContainText('Ressonância ativa')
+  await expect(preview).toContainText('Desconto do seu Cenário')
+  await activate(preview)
+  await expect.poll(() => savedMatch(page)).toMatchObject({ sides: { player: { wear: cost, resonanceUsed: true, energy: 2 - cost } } })
+})
+
+test('seleciona pelo teclado a posição que beneficia o aliado à esquerda', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  Object.assign(match.sides.player, { hand: ['L12'], energy: 1, turns: 2 })
+  match.sides.player.board[0] = { card: 'L06', health: 2, ready: true, modifiers: [] }
+  match.sides.opponent.board[1] = { card: 'L09', health: 3, ready: false, modifiers: [] }
+  await resume(page, match)
+  await page.locator('.ag-hand-card').press('Enter')
+  await page.locator('.card-preview').press('Enter')
+  const firstValid = page.locator('[data-combat-anchor="player-1"]')
+  await expect(firstValid).toBeFocused()
+  await expect(firstValid).toHaveAccessibleName(/bloqueia o ataque.*Aliado da coluna 1 recebe 1 de ataque/)
+  await page.keyboard.press('Enter')
+  await expect.poll(() => savedMatch(page)).toMatchObject({ sides: { player: { board: [
+    { card: 'L06', modifiers: [{ amount: 1 }] },
+    { card: 'L12' },
+    null, null,
+  ] } } })
+})
+
+test('arrasto da carta ampliada com pagamento único resolve no alvo escolhido', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  Object.assign(match.sides.player, { hand: ['F01'], energy: 3, capacity: 3, turns: 3 })
+  for (const slot of [0, 3]) {
+    match.sides.opponent.board[slot] = { card: 'L06', health: 2, ready: false, modifiers: [] }
+  }
+  await resume(page, match)
+  await activateHand(page.locator('.ag-hand-card'))
+  const preview = page.locator('.card-preview')
+  const target = page.locator('[data-combat-anchor="opponent-3"]')
+  const destination = await target.boundingBox()
+  expect(destination).not.toBeNull()
+  await preview.hover()
+  await page.mouse.down()
+  await page.mouse.move(destination!.x + destination!.width / 2, destination!.y + destination!.height / 2, { steps: 8 })
+  await page.mouse.up()
+  await expect.poll(async () => (await savedMatch(page)).sides.opponent.board)
+    .toMatchObject([{ card: 'L06', health: 2 }, null, null, null])
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.ag-selection')).toHaveCount(0)
+})
+
+test('ler a mão durante a vez da IA permite que o turno avance', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  match.sides.player.board[0] = { card: 'L09', health: 3, ready: true, modifiers: [] }
+  await resume(page, match)
+  await activate(page.getByRole('button', { name: /Encerrar turno/ }))
+  await activateHand(page.locator('.ag-hand-card').first())
+  await expect(page.locator('.card-preview')).toBeVisible()
+  await expect.poll(async () => (await savedMatch(page)).sides.player.turns, { timeout: 10_000 }).toBe(2)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /Encerrar turno/ })).toBeEnabled()
+})
+
+test('velocidade e fim automático persistem até uma partida completa', async ({ page }) => {
+  test.setTimeout(60_000)
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.goto('/')
+  const options = page.getByRole('button', { name: /Opções e regras/ })
+  await activate(options)
+  const speed = page.getByLabel(/Velocidade das partidas/)
+  const auto = page.getByLabel(/Encerrar turno automaticamente/)
+  await expect(speed).toHaveValue('normal')
+  await expect(auto).not.toBeChecked()
+  await speed.selectOption('fast')
+  await auto.check()
+  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key)!), profileKey))
+    .toMatchObject({ speed: 'fast', autoEnd: true })
+  await page.reload()
+  await activate(options)
+  await expect(speed).toHaveValue('fast')
+  await expect(auto).toBeChecked()
+  await activate(page.getByRole('button', { name: /Voltar/ }))
+  await activate(page.getByRole('button', { name: 'Jogar partida' }))
+  await activate(page.getByRole('button', { name: /Iniciar partida/ }))
+  await activateHand(page.locator('.ag-hand-card').first())
+  await activate(page.locator('.card-preview'))
+  await activate(page.locator('[data-combat-anchor="player-0"]'))
+  await expect.poll(async () => (await savedMatch(page)).sides.player.turns, { timeout: 10_000 }).toBe(2)
+  // Depois do primeiro Lacaio, passar deliberadamente expõe o Herói à IA.
+  const end = page.getByRole('button', { name: /Encerrar turno/ })
+  const result = page.locator('.match-result')
+  for (let round = 2; round <= 20; round++) {
+    await expect(end.or(result)).toBeVisible({ timeout: 10_000 })
+    if (await result.isVisible()) break
+    await activate(end)
+    await expect.poll(async () => {
+      const state = await savedMatch(page)
+      return state.finished || state.sides.player.turns > round
+    }, { timeout: 10_000 }).toBe(true)
+  }
+  await expect(result).toHaveText('Derrota')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect(errors).toEqual([])
 })

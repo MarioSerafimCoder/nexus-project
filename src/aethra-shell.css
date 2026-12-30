@@ -82,6 +82,9 @@
 .as-confirm p { width: 100%; color: var(--as-gold) }
 .as-option { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-bottom: 1px solid var(--as-line); margin-bottom: 16px }
 .as-option input { width: 20px; height: 20px; accent-color: #94d9c5 }
+.as-option select { min-height: 42px; padding: 6px 10px; border: 1px solid var(--as-line); border-radius: 7px; background: #10212a; color: #edf3ed; font: inherit }
+.as-option small { display: block; font-size: 12px; margin-top: 3px }
+.as-option span { padding-right: 12px }
 .as-rules { padding-left: 20px; display: grid; gap: 8px }
 .as-editor-top { display: grid; gap: 12px; margin-bottom: 20px }
 .as-heroes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 6px }

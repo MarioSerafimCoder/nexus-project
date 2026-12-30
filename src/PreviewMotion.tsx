@@ -12,6 +12,8 @@ type Props = {
   onConfirm: (keyboard: boolean) => void
   onClose: () => void
   onDrop?: Drop
+  dropAnyDirection?: boolean
+  onDragChange?: (active: boolean) => void
   targetSelectors?: string[]
   children: ReactNode
 }
@@ -34,7 +36,7 @@ function sourceTransform(source: HTMLElement | null, destination: DOMRect) {
   return `translate3d(${x}px, ${y}px, 0) rotate(${angleOf(source)}deg) scale(${rect.width / destination.width}, ${rect.height / destination.height})`
 }
 
-export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onClose, onDrop, targetSelectors, children }: Props) {
+export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onClose, onDrop, dropAnyDirection, onDragChange, targetSelectors, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const card = useRef<HTMLButtonElement>(null)
   const animation = useRef<Animation | null>(null)
@@ -82,6 +84,7 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
   function dismiss() {
     if (closing.current) return
     closing.current = true
+    onDragChange?.(false)
     const button = card.current
     const modal = dialog.current
     if (!button || !modal || reducedMotion()) {
@@ -142,7 +145,7 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
     const dy = event.clientY - start.y
     const distance = Math.hypot(dx, dy)
     if (distance < 8 && !start.moved) return
-    if (!start.moved) { start.moved = true; setDragging(true) }
+    if (!start.moved) { start.moved = true; setDragging(true); onDragChange?.(true) }
     suppressClick.current = true
     const scale = 1 - Math.min(.12, distance / 1000)
     const rotation = clamp(dx * .025 + dy * .009, -5, 5)
@@ -161,9 +164,10 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
     const start = gesture.current
     gesture.current = null
     setDragging(false)
+    onDragChange?.(false)
     if (!start || start.id !== event.pointerId || !start.moved) return
     const dy = event.clientY - start.y
-    if (dy < -35 && playable && onDrop?.(event.clientX, event.clientY)) return
+    if ((dy < -35 || dropAnyDirection) && playable && onDrop?.(event.clientX, event.clientY)) return
     if (dy > 68 || dy < -35 || Math.abs(event.clientX - start.x) > 75) dismiss()
     else settle()
   }
@@ -174,7 +178,7 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
       onClick={(event) => { if (event.target === event.currentTarget) dismiss() }}>
       <button type="button" ref={card} className={`card-preview ${playable ? 'playable' : 'blocked'}${dragging ? ' dragging' : ''}`}
         aria-label={label} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
-        onPointerCancel={() => { gesture.current = null; suppressClick.current = true; setDragging(false); settle() }}
+        onPointerCancel={() => { gesture.current = null; suppressClick.current = true; setDragging(false); onDragChange?.(false); settle() }}
         onClick={(event) => {
           if (event.detail === 0 || !suppressClick.current) {
             if (playable) onConfirm(event.detail === 0)
@@ -193,10 +197,11 @@ type HandDragOptions = {
   enabled: boolean
   onTap: () => void
   onDrop?: Drop
+  onDragChange?: (active: boolean) => void
 }
 
 // Bind these handlers to a hand card to support both tapping and dragging it.
-export function useHandCardDrag({ enabled, onTap, onDrop }: HandDragOptions) {
+export function useHandCardDrag({ enabled, onTap, onDrop, onDragChange }: HandDragOptions) {
   const gesture = useRef<{ x: number; y: number; id: number; source: HTMLButtonElement; rect: DOMRect; angle: number; moved: boolean } | null>(null)
   const ghost = useRef<{ layer: HTMLDivElement; card: HTMLElement; animation: Animation | null; source: HTMLButtonElement; visibility: string } | null>(null)
   const suppressClick = useRef(false)
@@ -255,6 +260,7 @@ export function useHandCardDrag({ enabled, onTap, onDrop }: HandDragOptions) {
     if (!enabled) return
     if (!start.moved) {
       start.moved = true
+      onDragChange?.(true)
       const layer = document.createElement('div')
       layer.className = 'in-match hand-drag-layer'
       layer.setAttribute('aria-hidden', 'true')
@@ -293,6 +299,7 @@ export function useHandCardDrag({ enabled, onTap, onDrop }: HandDragOptions) {
     const start = gesture.current
     gesture.current = null
     if (!start || start.id !== event.pointerId || !start.moved) return
+    onDragChange?.(false)
     suppressClick.current = true
     if (enabled && onDrop?.(event.clientX, event.clientY)) clearGhost()
     else returnGhost()
@@ -300,6 +307,7 @@ export function useHandCardDrag({ enabled, onTap, onDrop }: HandDragOptions) {
 
   function onPointerCancel() {
     gesture.current = null
+    onDragChange?.(false)
     suppressClick.current = true
     returnGhost()
   }

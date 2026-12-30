@@ -2,15 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import AethraGame from './AethraGame.tsx'
 import { AethraSigil } from './AethraSigil.tsx'
 import { CARDS, HEROES, getCard, type Timbre } from './game/aethra/cards.ts'
-import { createMatch, type Match } from './game/aethra/engine.ts'
-import { defaultDeck, DECK_SIZE, MAX_COPIES, validateDeck } from './game/aethra/decks.ts'
+import { createMatch, restoreMatch, type Match } from './game/aethra/engine.ts'
+import { defaultDeck, DECK_SIZE, MAX_COPIES, monoDeck, validateDeck } from './game/aethra/decks.ts'
 import type { Difficulty } from './lobby-types.ts'
 import './aethra-shell.css'
 
 const PROFILE_KEY = 'aethra-profile-v1'
 const MATCH_KEY = 'aethra-match-v1'
 const TIMBRES: Timbre[] = ['Térmico', 'Cinético', 'Elétrico', 'Vibracional', 'Luminoso']
-type Profile = { hero: string; secondary: Timbre | null; deck: string[]; reducedMotion: boolean }
+type Profile = { hero: string; secondary: Timbre | null; deck: string[]; reducedMotion: boolean; speed: 'normal' | 'fast'; autoEnd: boolean }
 type Saved = { match: Match; difficulty: Difficulty }
 type Screen = 'home' | 'difficulty' | 'deck' | 'options'
 const LEVELS: { id: Difficulty; name: string; detail: string }[] = [
@@ -19,12 +19,6 @@ const LEVELS: { id: Difficulty; name: string; detail: string }[] = [
   { id: 'hard', name: 'Difícil', detail: 'Enfrente uma IA mais exigente.' },
 ]
 
-function monoDeck(hero: string): string[] {
-  const i = TIMBRES.indexOf(getCard(hero).timbre) + 1
-  const suffix = String(i).padStart(2, '0')
-  return ['L' + suffix, 'L' + suffix, 'F' + suffix, 'F' + suffix,
-    'L06', 'L06', 'L07', 'L07', 'L08', 'L08', 'L09', 'L09', 'A01', 'A01', 'C' + suffix, 'C' + suffix]
-}
 function listFor(hero: string, secondary: Timbre | null): string[] {
   return secondary ? defaultDeck(hero, secondary) : monoDeck(hero)
 }
@@ -40,12 +34,12 @@ function profileError(p: Profile): string | null {
   } catch { return 'Perfil inválido.' }
 }
 function readProfile(): Profile {
-  const fallback: Profile = { hero: 'H01', secondary: 'Cinético', deck: defaultDeck(), reducedMotion: false }
+  const fallback: Profile = { hero: 'H01', secondary: 'Cinético', deck: defaultDeck(), reducedMotion: false, speed: 'normal', autoEnd: false }
   try {
     const p = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null') as Profile | null
     if (!p || !HEROES.some(h => h.id === p.hero) ||
         (p.secondary !== null && !TIMBRES.includes(p.secondary)) || profileError(p)) return fallback
-    return { ...p, reducedMotion: p.reducedMotion === true }
+    return { ...p, reducedMotion: p.reducedMotion === true, speed: p.speed === 'fast' ? 'fast' : 'normal', autoEnd: p.autoEnd === true }
   } catch { return fallback }
 }
 function readMatch(): Saved | null {
@@ -59,7 +53,7 @@ function readMatch(): Saved | null {
       if (!HEROES.some(h => h.id === p.hero) || p.board.length !== 4 || !Array.isArray(p.hand) || !Array.isArray(p.deck)) return null
       for (const id of [...p.hand, ...p.deck, ...p.board.flatMap(u => u ? [u.card] : []), ...(p.weapon ? [p.weapon.card] : [])]) getCard(id)
     }
-    return saved
+    return { ...saved, match: restoreMatch(m) }
   } catch { return null }
 }
 function writeLocal(key: string, value: unknown) {
@@ -103,7 +97,7 @@ function DeckEditor({ profile, onSave, onBack }: { profile: Profile; onSave: (p:
           <option value="">Nenhum</option>{TIMBRES.filter(t => t !== primary).map(t => <option key={t}>{t}</option>)}
         </select>
       </label>
-      <p className="as-hint">Alterar o Herói ou Timbre restaura uma lista inicial para edição.</p>
+      <p className="as-hint">Alterar o Herói ou Timbre restaura uma lista inicial para edição. Um baralho de um só Timbre pode ativar Ressonância.</p>
     </div>
     <div className="as-catalog-head"><h3>Cartas disponíveis</h3><input type="search" placeholder="Buscar carta" aria-label="Buscar carta"
       value={query} onChange={e => setQuery(e.target.value)} /></div>
@@ -170,7 +164,7 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
           : <button className="as-quiet" onClick={onNexus}>Nexus clássico</button>}
       </nav>
     </header>}
-    {session ? <AethraGame key={session.id} initialMatch={session.match} difficulty={session.difficulty} onExit={lobby} onSave={onSave} />
+    {session ? <AethraGame key={session.id} initialMatch={session.match} difficulty={session.difficulty} speed={profile.speed} autoEnd={profile.autoEnd} onExit={lobby} onSave={onSave} />
       : <main className="as-main">
         {screen === 'home' && <>
           <section className="as-hero"><span className="as-hero-art" aria-hidden="true" /><div className="as-hero-copy"><span className="as-kicker">Aethra Card Game</span>
@@ -200,13 +194,26 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
           <div className="as-section-head"><button className="as-quiet" onClick={() => setScreen('home')}>← Voltar</button><h2>Opções e regras</h2></div>
           <label className="as-option"><span>Reduzir animações</span><input type="checkbox" checked={profile.reducedMotion}
             onChange={e => setProfile(p => ({ ...p, reducedMotion: e.target.checked }))} /></label>
+          <label className="as-option"><span>Velocidade das partidas</span>
+            <select value={profile.speed} onChange={e => setProfile(p => ({ ...p, speed: e.target.value === 'fast' ? 'fast' : 'normal' }))}>
+              <option value="normal">Normal</option><option value="fast">Rápida</option>
+            </select>
+          </label>
+          <label className="as-option"><span>Encerrar turno automaticamente <small>Quando não houver mais ações legais.</small></span>
+            <input type="checkbox" checked={profile.autoEnd} onChange={e => setProfile(p => ({ ...p, autoEnd: e.target.checked }))} />
+          </label>
           <h3>Regras do Aethra</h3>
           <ul className="as-rules"><li>Reduza os 18 PV do Herói adversário a zero.</li>
             <li>O Ekhon cresce até 10 por turno. Até 2 não gastos ficam na Reserva para Feitiços.</li>
+            <li>Contrafluxo concede 1 Ekhon extra a quem joga em segundo nos três primeiros turnos próprios.</li>
             <li>A cada 5 Ekhon pagos, seu Herói perde 1 PV por Desgaste.</li>
             <li>A mão inicial contém ao menos um Lacaio de custo 1. Lacaios atacam a partir do turno próprio seguinte.</li>
-            <li>Um Cenário favorece seu Timbre para ambos os lados. Convergência combina Timbres distintos uma vez por turno.</li>
-            <li>Armas permitem um ataque do Herói por turno. A durabilidade diminui a cada ataque.</li></ul>
+            <li>Um Lacaio pode atacar qualquer Lacaio inimigo. Para atacar o Herói rival, a posição à sua frente precisa estar livre.</li>
+            <li>Armas permitem um ataque do Herói por turno, mesmo contra um Herói protegido por Lacaios. Cada ataque gasta 1 de durabilidade.</li>
+            <li><strong>Convergência.</strong> Um Feitiço com esse bônus o ativa se você já jogou uma carta de outro Timbre neste turno. Você também pode exaurir um Lacaio aliado pronto de outro Timbre e abrir mão do ataque dele. Cartas Neutras não contam. Máximo de uma ativação por turno.</li>
+            <li><strong>Ressonância.</strong> Com um baralho de um só Timbre, a segunda carta desse Timbre jogada no turno reduz seu Desgaste acumulado em 1. Cartas Neutras não contam.</li>
+            <li><strong>Cenário.</strong> Custa 1 Ekhon e dá desconto a ambos os lados. Sempre que alguém usa esse desconto, o dono do Cenário reduz seu Desgaste acumulado em 1.</li>
+          </ul>
         </section>}
       </main>}
   </div>

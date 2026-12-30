@@ -1,0 +1,266 @@
+{
+  "seed": 20261230,
+  "wear": {
+    "full": [
+      {
+        "threshold": 4,
+        "initialHealth": 18,
+        "paid": 55,
+        "finalHealth": 5,
+        "remainder": 3,
+        "blockedTurns": 0
+      },
+      {
+        "threshold": 5,
+        "initialHealth": 18,
+        "paid": 55,
+        "finalHealth": 7,
+        "remainder": 0,
+        "blockedTurns": 0
+      }
+    ],
+    "moderate": [
+      {
+        "threshold": 4,
+        "initialHealth": 18,
+        "paid": 31,
+        "finalHealth": 11,
+        "remainder": 3,
+        "blockedTurns": 0
+      },
+      {
+        "threshold": 5,
+        "initialHealth": 18,
+        "paid": 31,
+        "finalHealth": 12,
+        "remainder": 1,
+        "blockedTurns": 0
+      }
+    ],
+    "intermittent": [
+      {
+        "threshold": 4,
+        "initialHealth": 18,
+        "paid": 30,
+        "finalHealth": 11,
+        "remainder": 2,
+        "blockedTurns": 0
+      },
+      {
+        "threshold": 5,
+        "initialHealth": 18,
+        "paid": 30,
+        "finalHealth": 12,
+        "remainder": 0,
+        "blockedTurns": 0
+      }
+    ]
+  },
+  "blockedExample": {
+    "ok": false,
+    "reason": "lethal-wear",
+    "state": {
+      "health": 1,
+      "energy": 1,
+      "reserve": 0,
+      "wear": 3
+    }
+  },
+  "opening": {
+    "nexus": {
+      "games": 100000,
+      "seed": 20261230,
+      "exact": {
+        "first": 1,
+        "second": 1
+      },
+      "observed": {
+        "first": 1,
+        "second": 1,
+        "both": 1,
+        "firstOnly": 0,
+        "secondOnly": 0,
+        "neither": 0
+      }
+    },
+    "aethraUmaCopia": {
+      "games": 100000,
+      "seed": 20261230,
+      "exact": {
+        "first": 0.3125,
+        "second": 0.3125
+      },
+      "observed": {
+        "first": 0.31272,
+        "second": 0.31318,
+        "both": 0.09788,
+        "firstOnly": 0.21484,
+        "secondOnly": 0.2153,
+        "neither": 0.47198
+      }
+    },
+    "aethraDuasCopias": {
+      "games": 100000,
+      "seed": 20261230,
+      "exact": {
+        "first": 0.5416666666666667,
+        "second": 0.5416666666666667
+      },
+      "observed": {
+        "first": 0.54394,
+        "second": 0.5423,
+        "both": 0.29531,
+        "firstOnly": 0.24863,
+        "secondOnly": 0.24699,
+        "neither": 0.20907
+      }
+    },
+    "aethraGarantiaExperimental": {
+      "games": 100000,
+      "seed": 20261230,
+      "exact": {
+        "first": 1,
+        "second": 1
+      },
+      "observed": {
+        "first": 1,
+        "second": 1,
+        "both": 1,
+        "firstOnly": 0,
+        "secondOnly": 0,
+        "neither": 0
+      }
+    }
+  },
+  "reserveExample": {
+    "demand": [
+      [
+        {
+          "type": "spell",
+          "cost": 2,
+          "reserveSpent": 0,
+          "label": "F01"
+        }
+      ],
+      [
+        {
+          "type": "spell",
+          "cost": 2,
+          "reserveSpent": 0,
+          "label": "F01"
+        },
+        {
+          "type": "unit",
+          "cost": 1,
+          "label": "L06"
+        }
+      ],
+      [
+        {
+          "type": "unit",
+          "cost": 3,
+          "label": "L01"
+        }
+      ]
+    ],
+    "without": {
+      "played": 2,
+      "missed": 2,
+      "paid": 5,
+      "discarded": 1,
+      "reserve": 0,
+      "turnsWithoutPlay": 1
+    },
+    "withReserve": {
+      "played": 3,
+      "missed": 1,
+      "paid": 6,
+      "discarded": 0,
+      "reserve": 0,
+      "turnsWithoutPlay": 1
+    }
+  },
+  "reserveDemand": [
+    {
+      "spellRate": 0,
+      "trials": 5000,
+      "seed": 20261230,
+      "turns": 6,
+      "without": {
+        "played": 4.3846,
+        "missed": 2.3692,
+        "paid": 9.3476,
+        "discarded": 11.6524,
+        "reserve": 0,
+        "turnsWithoutPlay": 2.3992
+      },
+      "withReserve": {
+        "played": 4.3846,
+        "missed": 2.3692,
+        "paid": 9.3476,
+        "discarded": 9.6524,
+        "reserve": 2,
+        "turnsWithoutPlay": 2.3992
+      },
+      "outcomes": {
+        "more": 0,
+        "equal": 5000,
+        "fewer": 0
+      }
+    },
+    {
+      "spellRate": 0.35,
+      "trials": 5000,
+      "seed": 20261230,
+      "turns": 6,
+      "without": {
+        "played": 4.5796,
+        "missed": 2.1742,
+        "paid": 9.5444,
+        "discarded": 11.4556,
+        "reserve": 0,
+        "turnsWithoutPlay": 2.3176
+      },
+      "withReserve": {
+        "played": 4.83,
+        "missed": 1.9238,
+        "paid": 10.134,
+        "discarded": 8.872,
+        "reserve": 1.994,
+        "turnsWithoutPlay": 2.3176
+      },
+      "outcomes": {
+        "more": 1195,
+        "equal": 3805,
+        "fewer": 0
+      }
+    },
+    {
+      "spellRate": 0.8,
+      "trials": 5000,
+      "seed": 20261230,
+      "turns": 6,
+      "without": {
+        "played": 4.8036,
+        "missed": 1.9502,
+        "paid": 9.7238,
+        "discarded": 11.2762,
+        "reserve": 0,
+        "turnsWithoutPlay": 2.2606
+      },
+      "withReserve": {
+        "played": 5.1638,
+        "missed": 1.59,
+        "paid": 10.5052,
+        "discarded": 8.4986,
+        "reserve": 1.9962,
+        "turnsWithoutPlay": 2.2606
+      },
+      "outcomes": {
+        "more": 1743,
+        "equal": 3257,
+        "fewer": 0
+      }
+    }
+  ]
+}

@@ -4,6 +4,14 @@ O lobby abre em **Duelo de Timbres**, o modo Aethra. Escolha o nível da IA, mon
 
 O modo Aethra usa 16 cartas por deck, até duas cópias de cada carta e até dois Timbres. A abertura garante um Lacaio de custo 1. A Reserva acumula até 2 Ekhon e pode pagar Feitiços. A cada 5 pontos de Ekhon pagos, o jogador sofre 1 de Desgaste, desde que o pagamento não seja letal. As regras e a IA estão em `src/game/aethra/`.
 
+Na revisão local de equilíbrio, o Contrafluxo concede 1 Ekhon adicional a quem joga em segundo nos três primeiros turnos próprios. Cenários custam 1 Ekhon.
+
+Na revisão local de fluidez, **Opções e regras** permite escolher a velocidade das partidas e ativar o encerramento automático quando não houver outras ações legais. Durante a partida, confira a previsão de custos, Desgaste e consequências dos alvos antes de jogar. A Reserva pode ser ajustada no pagamento de cada Feitiço.
+
+Na fase 3, a posição oposta determina se um Lacaio pode atacar diretamente o Herói. O catálogo ganhou cinco Lacaios iniciais. A Convergência pode usar outro Timbre jogado no turno ou exaurir um Lacaio aliado pronto de outro Timbre. A Ressonância recompensa a segunda carta do mesmo Timbre nos decks monocolores, e usar o desconto de um Cenário reduz o Desgaste de quem o colocou. Confira os [resultados da fase 3](scripts/balance-aethra-phase3.md).
+
+Os resultados históricos da fase 1 estão em `scripts/balance-aethra.json`. Para medir a versão local atual, execute `npm run simulate:aethra -- --output scripts/balance-aethra-phase3.json`. O ensaio alterna a iniciativa entre os cinco decks padrão, incluindo espelhos, com IA Normal e Difícil. Use `--seeds` e `--hard-seeds` para ajustar as amostras e `--mono` para medir decks de um Timbre contra os decks padrão.
+
 Use `npm test` para os testes do motor e `npm run test:aethra` para os ensaios das regras. O build e a publicação seguem os comandos descritos abaixo.
 
 ## Nexus clássico

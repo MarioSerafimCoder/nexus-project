@@ -1,4 +1,5 @@
 /* O campo e a mão usam a composição responsiva do Nexus. */
+.aethra-game button { -webkit-tap-highlight-color: transparent }
 .aethra-game .ag-art { display: block; overflow: hidden }
 .ag-art .aethra-card-art { display: block; width: 100%; height: 100% }
 .aethra-game .hand-art::before,
@@ -84,9 +85,9 @@
 }
 .aethra-game .midline:has(.ag-scenario) { position: relative }
 .aethra-game .ag-selection {
-  position: fixed;
-  z-index: 5;
-  top: max(54px, env(safe-area-inset-top));
+  position: absolute;
+  z-index: 15;
+  top: 2px;
   left: 50%;
   translate: -50% 0;
   display: flex;
@@ -94,12 +95,15 @@
   gap: 8px;
   padding: 4px 7px;
   border: 1px solid #697d64;
-  border-radius: 16px;
+  border-radius: 8px;
   color: #e3f1db;
   background: #17241eed;
   font-size: 12px;
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 24px);
 }
+.aethra-game .ag-selection-forecast { display: block; margin-top: 3px; color: #c6dfc2; font-size: 11px; line-height: 1.25 }
+.aethra-game .ag-selection button { flex: none }
 .aethra-game .ag-selection button,
 .aethra-game .ag-payment button {
   padding: 5px 8px;
@@ -107,23 +111,47 @@
   border-radius: 6px;
   background: #21332b;
 }
-.aethra-game .ag-payment {
+.aethra-game .ag-payment[open] {
   position: fixed;
   z-index: 10;
-  top: 45%;
+  top: 50%;
   left: 50%;
   translate: -50% -50%;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
   gap: 7px;
   width: min(90vw, 300px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  margin: 0;
   padding: 12px;
   border: 1px solid #78917c;
   border-radius: 9px;
   background: #15251ff5;
   box-shadow: 0 8px 28px #000a;
 }
-.aethra-game .ag-payment strong { flex-basis: 100%; font-size: 14px }
+.aethra-game .ag-payment::backdrop { background: #07120c99 }
+.aethra-game .ag-payment strong { font-size: 14px }
+.aethra-game .ag-payment-forecast { display: grid; gap: 3px; font-size: 11px; color: #d5e9d4; line-height: 1.25 }
+.aethra-game .ag-payment button { min-height: 44px; color: #e3f1db; text-align: left }
+.aethra-game .ag-payment button small { display: block; color: #baff98; font-size: 11px }
+.aethra-game .ag-payment button:focus-visible { outline: 2px solid #baff98 }
+.aethra-game .ag-target-forecast {
+  position: absolute; top: 2px; inset-inline: 2px; z-index: 4;
+  padding: 3px 2px; border: 1px solid #baff98; border-radius: 4px;
+  background: #14231ff0; color: #e5ffd9; font-size: clamp(10px, 2.8vw, 12px);
+  font-weight: 700; line-height: 1.16; text-align: center; pointer-events: none;
+}
+.aethra-game .ag-core-forecast { inset-inline: auto; left: 50%; top: -5px; transform: translateX(-50%); width: max-content; max-width: 100px }
+.aethra-game .ag-core-forecast.ag-column-blocked { border-color: #dcac84; color: #ffddbc }
+.aethra-game .ag-reserve-forecast { color: #b9d9bb; text-align: center; font-size: clamp(8px, 2.2vw, 11px); line-height: 1.1 }
+.aethra-game .in-match .turn-buttons .ag-end-ready {
+  box-shadow: 0 0 0 2px #ecffc2, 0 0 18px #bfff7c9e, inset 0 0 0 1px #f2ffcf, 0 3px 6px #0008;
+}
+.ag-preview-forecast { display: grid; gap: 2px; color: #d5e9d4; border-top: 1px solid #557162; padding-top: 5px; font-size: 11px; line-height: 1.2 }
+.ag-preview-forecast .ag-convergence-active { color: #c4ffa5; font-weight: 700 }
+@media (max-height: 760px) and (orientation: portrait) {
+  .aethra-game .card-preview:has(.ag-preview-forecast) .preview-art { max-width: min(37dvh, 100%) }
+  .aethra-game .card-preview:has(.ag-preview-forecast) .preview-copy { gap: 4px; padding-block: 7px 5px }
+}
 .preview-art.ag-art { aspect-ratio: 1; background: #172328 }
 .preview-art.ag-art .aethra-card-art { width: 100%; height: 100%; display: block }

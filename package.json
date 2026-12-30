@@ -15,7 +15,8 @@
     "experiment:aethra": "node scripts/aethra-experiments/report.mjs",
     "experiment:aethra:combined": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/aethra-experiments/combined.mjs",
     "test:e2e": "playwright test --workers=2",
-    "simulate": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/simulate.mjs"
+    "simulate": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/simulate.mjs",
+    "simulate:aethra": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/simulate-aethra.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

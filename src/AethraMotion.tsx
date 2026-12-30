@@ -16,6 +16,7 @@ export type AethraVisual = {
   cardId?: string
   impacts: { rect: DOMRect; kind: 'damage' | 'heal' | 'deploy' | 'other'; amount: number; defeated?: boolean; cardId?: string }[]
   lead?: number
+  tempo?: number
 }
 
 const bounds = (rect: DOMRect): CSSProperties => ({
@@ -31,7 +32,9 @@ function flightTransform(x: number, y: number, width: number, height: number, sx
 }
 
 // Mesmos tempos, curvas, giro e trajeto de compra usados no Nexus.
-export function AethraDrawMotion({ cards, hand, onComplete }: { cards: AethraDraw[]; hand: string[]; onComplete: () => void }) {
+export function AethraDrawMotion({ cards, hand, onComplete, speed = 'normal' }: {
+  cards: AethraDraw[]; hand: string[]; onComplete: () => void; speed?: 'normal' | 'fast'
+}) {
   const layer = useRef<HTMLDivElement>(null)
   const done = useRef(onComplete)
   done.current = onComplete
@@ -58,7 +61,7 @@ export function AethraDrawMotion({ cards, hand, onComplete }: { cards: AethraDra
       const targetHeight = target.offsetHeight
       if (!targetWidth || !targetHeight) continue
 
-      const showcase = side === 'player' && !opening && Boolean(hand[index])
+      const showcase = side === 'player' && !opening && order[side] === 0 && Boolean(hand[index])
       const width = showcase ? Math.min(250, Math.max(142, innerWidth * .48), (innerHeight - 28) / 1.42, innerWidth - 24) : targetWidth
       const height = showcase ? width * 1.42 : targetHeight
       const flight = target.cloneNode(true) as HTMLElement
@@ -97,8 +100,8 @@ export function AethraDrawMotion({ cards, hand, onComplete }: { cards: AethraDra
       const start = t(x0, y0, from.width / width, from.height / height, side === 'player' ? -12 : 12)
       const finish = t(x1, y1, targetWidth / width, targetHeight / height, angle)
       const number = order[side]++
-      const duration = showcase ? 1800 : 760
-      const delay = number * (showcase ? 1450 : 150)
+      const duration = speed === 'fast' ? (showcase ? 480 : 340) : (showcase ? 1050 : 560)
+      const delay = number * (speed === 'fast' ? 80 : 120)
       const timing = { duration, delay, easing: 'linear', fill: 'both' as const }
       let frames: Keyframe[]
       if (showcase) {
@@ -151,7 +154,7 @@ export function AethraDrawMotion({ cards, hand, onComplete }: { cards: AethraDra
       flights.forEach(f => f.remove())
       targets.forEach(t => { t.style.visibility = '' })
     }
-  }, [cards, hand])
+  }, [cards, hand, speed])
 
   return <div className="draw-layer" ref={layer} aria-hidden="true" />
 }
@@ -165,6 +168,8 @@ export function AethraCombatMotion({ visual, landed }: { visual: AethraVisual; l
   const dy = source && destination ? destination.y - source.y : 0
   const travel = { '--motion-dx': `${dx}px`, '--motion-dy': `${dy}px`, '--motion-angle': `${Math.atan2(dy, dx)}rad` } as CSSProperties
   const card = visual.cardId ? getCard(visual.cardId) : null
+  const tempo = visual.tempo ?? 1
+  const impactTime = Math.round(IMPACT_AT * tempo)
 
   useLayoutEffect(() => {
     if (visual.kind !== 'attack' || !visual.source || !visual.cardId || reduced) return
@@ -192,8 +197,10 @@ export function AethraCombatMotion({ visual, landed }: { visual: AethraVisual; l
   }, [landed, visual.kind, reduced])
 
   return <div className="combat-fx motion-layer" aria-hidden="true" style={{
-    '--motion-lead': `${visual.lead ?? 0}ms`, '--motion-impact': `${IMPACT_AT}ms`,
-    '--motion-duration': `${COMBAT_DURATION}ms`, '--motion-reveal-duration': `${visual.lead ? visual.lead + 650 : 850}ms`,
+    '--motion-lead': `${visual.lead ?? 0}ms`, '--motion-impact': `${impactTime}ms`,
+    '--motion-duration': `${Math.round(COMBAT_DURATION * tempo)}ms`,
+    '--motion-reveal-duration': `${Math.round(visual.lead ? visual.lead + 650 * tempo : 850 * tempo)}ms`,
+    '--aethra-motion-tempo': tempo,
   } as CSSProperties}>
     {card && visual.kind === 'cast' && <span className={'motion-reveal' + (visual.lead ? ' spell-reveal' : '')}>
       <span className="motion-reveal-cost">{card.cost}</span><AethraCardArt card={card} />
@@ -208,7 +215,7 @@ export function AethraCombatMotion({ visual, landed }: { visual: AethraVisual; l
     {visual.impacts.map((impact, index) => {
       const { x, y } = center(impact.rect)
       const from = source ? { x: source.x - x, y: source.y - y } : { x: 0, y: -25 }
-      const delay = { '--motion-delay': `${(visual.lead ?? 0) + IMPACT_AT}ms` } as CSSProperties
+      const delay = { '--motion-delay': `${(visual.lead ?? 0) + impactTime}ms` } as CSSProperties
       return <div key={index} className="motion-result" style={delay}>
         {!reduced && impact.kind === 'deploy' && impact.cardId && <>
           <span className="motion-deploy" style={{ ...bounds(impact.rect),

@@ -20,6 +20,14 @@
 
 .motion-layer .motion-remains .motion-skull { z-index: 1 }
 
+.motion-layer .motion-deploy,
+.motion-layer .motion-morph-flash { animation-duration: calc(620ms * var(--aethra-motion-tempo, 1)) }
+.motion-layer .motion-ring,
+.motion-layer .motion-number,
+.motion-layer .motion-remains { animation-duration: calc(600ms * var(--aethra-motion-tempo, 1)) }
+.motion-layer .motion-burst { animation-duration: calc(460ms * var(--aethra-motion-tempo, 1)) }
+.motion-layer .motion-shard { animation-duration: calc(580ms * var(--aethra-motion-tempo, 1)) }
+
 html[data-reduced-motion='true'] .motion-layer .motion-reveal {
   animation: none;
   transform: translateY(-50%);

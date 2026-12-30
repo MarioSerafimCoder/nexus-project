@@ -1,0 +1,46 @@
+{
+  "trials": 5000,
+  "seed": 20261230,
+  "turns": 10,
+  "variants": {
+    "limiar4Garantido": {
+      "openingStarter": 1,
+      "firstTurnPlayed": 1,
+      "paid": 31.4734,
+      "discarded": 21.5266,
+      "reserveSpent": 2.9082,
+      "plays": 14,
+      "blockedTurns": 0,
+      "burned": 0,
+      "health": 10.5372,
+      "wear": 1.6222,
+      "reserve": 2
+    },
+    "limiar5Garantido": {
+      "openingStarter": 1,
+      "firstTurnPlayed": 1,
+      "paid": 31.4734,
+      "discarded": 21.5266,
+      "reserveSpent": 2.9082,
+      "plays": 14,
+      "blockedTurns": 0,
+      "burned": 0,
+      "health": 12,
+      "wear": 1.4734,
+      "reserve": 2
+    },
+    "limiar5Livre": {
+      "openingStarter": 0.452,
+      "firstTurnPlayed": 0.5444,
+      "paid": 31.4848,
+      "discarded": 21.5152,
+      "reserveSpent": 2.8366,
+      "plays": 13.9978,
+      "blockedTurns": 0,
+      "burned": 0,
+      "health": 12,
+      "wear": 1.4848,
+      "reserve": 2
+    }
+  }
+}

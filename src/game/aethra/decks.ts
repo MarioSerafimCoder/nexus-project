@@ -14,9 +14,28 @@ export function defaultDeck(hero = 'H01', secondary?: string): string[] {
   const a = String(TIMBRES.indexOf(primary) + 1).padStart(2, '0')
   const b = String(TIMBRES.indexOf(other as Timbre) + 1).padStart(2, '0')
   return [`L${a}`, `L${a}`, `L${b}`, `L${b}`, `F${a}`, `F${a}`, `F${b}`, `F${b}`,
-    'L06', 'L06', 'L07', 'L08', 'L08', 'A02', `C${a}`, `C${b}`]
+    'L06', `L1${a[1]}`, 'L07', 'L08', 'L08', 'A02', `C${a}`, `C${b}`]
 }
 export const DEFAULT_DECK = defaultDeck()
+
+export function monoDeck(hero: string): string[] {
+  const primary = heroTimbre(hero)
+  if (!primary) throw new Error('Herói desconhecido.')
+  const i = TIMBRES.indexOf(primary) + 1
+  const weapon = primary === 'Térmico' || primary === 'Vibracional' ? 'A01' : 'A02'
+  const extra = primary === 'Luminoso' ? 'A01' :
+    primary === 'Cinético' || primary === 'Elétrico' ? `L1${i}` : `C0${i}`
+  return [`L0${i}`, `L0${i}`, `F0${i}`, `F0${i}`, 'L06', `L1${i}`, 'L07', 'L07',
+    'L08', 'L08', 'L09', primary === 'Vibracional' ? 'L10' : 'L09', weapon, weapon, `C0${i}`, extra]
+}
+
+export function isMonoDeck(ids: readonly string[], hero: string): boolean {
+  const primary = heroTimbre(hero)
+  return ids.length === DECK_SIZE && ids.every(id => {
+    const timbre = getCard(id).timbre
+    return timbre === 'Neutro' || timbre === primary
+  })
+}
 
 export function validateDeck(ids: readonly string[], hero = 'H01', secondary?: string): string | null {
   const primary = heroTimbre(hero)
