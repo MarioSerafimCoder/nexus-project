@@ -1,0 +1,99 @@
+dialog.playtest-dialog {
+  width: min(94vw, 530px);
+  max-height: min(90vh, 850px);
+  max-height: min(90dvh, 850px);
+  padding: clamp(15px, 4vw, 24px);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.playtest-dialog .playtest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.playtest-dialog h2 { font-size: clamp(20px, 5vw, 25px) }
+.playtest-dialog h3 { font-size: 17px; margin: 14px 0 4px }
+.playtest-dialog p { color: #c2d0cb; font-size: 14px; line-height: 1.45 }
+.playtest-dialog .playtest-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #435956;
+  border-radius: 8px;
+  background: #202b30;
+  font-size: 24px;
+}
+
+.playtest-dialog .playtest-warning {
+  margin-top: 10px;
+  color: var(--amber);
+}
+
+.playtest-dialog .playtest-start {
+  width: 100%;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.playtest-dialog section {
+  margin-top: 18px;
+  padding-top: 2px;
+  border-top: 1px solid var(--edge);
+}
+
+.playtest-dialog .playtest-breakdown {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.playtest-dialog .playtest-breakdown > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  background: #202b30;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.playtest-dialog .playtest-breakdown strong { color: var(--mint); font-size: 12px }
+.playtest-dialog .playtest-ratings { display: grid; gap: 10px; margin-top: 10px }
+.playtest-dialog .playtest-rating {
+  padding: 9px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+}
+
+.playtest-dialog .playtest-rating-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.playtest-dialog .playtest-rating-buttons button {
+  min-height: 44px;
+  border: 1px solid #435956;
+  border-radius: 6px;
+  background: #202b30;
+}
+
+.playtest-dialog .playtest-rating-buttons button[aria-pressed=true] {
+  color: #0f2112;
+  border-color: var(--mint);
+  background: var(--mint);
+  font-weight: 800;
+}
+
+.playtest-dialog .playtest-export { margin-top: 14px }
+.playtest-dialog .playtest-privacy { margin-top: 8px; color: var(--muted); font-size: 12px }
+
+.match-result-content { display: grid; justify-items: center; gap: 10px }
+.match-result-content button { pointer-events: auto; min-height: 44px }

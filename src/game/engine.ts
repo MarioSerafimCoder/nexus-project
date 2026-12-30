@@ -22,6 +22,10 @@ export type PlayerState = {
 export type Match = {
   turn: number
   active: Side
+  /** Omitted for the original player-first rules and older saves. */
+  first?: Side
+  /** Pending until the second side starts its first turn. */
+  openingBonus?: 'second-card'
   winner: Side | null
   sides: Record<Side, PlayerState>
   log: string[]
@@ -75,7 +79,7 @@ function shuffled(cards: string[], random: () => number): string[] {
   return next
 }
 
-function pilot(side: Side, random: () => number): PlayerState {
+function pilot(side: Side, first: Side, random: () => number): PlayerState {
   const deck = shuffled(DECKS[side], random)
   const starter = deck.findIndex((id) => {
     const card = getCard(id)
@@ -83,18 +87,26 @@ function pilot(side: Side, random: () => number): PlayerState {
   })
   // Each opening hand has at least one unit playable on the first turn.
   const hand = [...deck.splice(starter, 1), ...deck.splice(0, 3)]
-  const startingEnergy = side === 'player' ? 1 : 0
+  const startingEnergy = Number(side === first)
   return {
     health: CORE_HEALTH, energy: startingEnergy, capacity: startingEnergy, fatigue: 0,
     deck, hand, board: Array.from({ length: SLOT_COUNT }, () => null),
   }
 }
 
-export function createMatch(random: () => number = Math.random): Match {
+export type MatchOptions = { first?: Side; openingBonus?: 'second-card' }
+
+export function createMatch(random: () => number = Math.random, options: MatchOptions = {}): Match {
+  const first = options.first ?? 'player'
   return {
-    turn: 1, active: 'player', winner: null,
-    sides: { player: pilot('player', random), opponent: pilot('opponent', random) },
-    log: ['Partida iniciada. Você joga primeiro.'],
+    turn: 1, active: first, winner: null,
+    ...(first === 'opponent' ? { first } : {}),
+    ...(options.openingBonus ? { openingBonus: options.openingBonus } : {}),
+    sides: {
+      player: pilot('player', first, random),
+      opponent: pilot('opponent', first, random),
+    },
+    log: [first === 'player' ? 'Partida iniciada. Você joga primeiro.' : 'Partida iniciada. A IA joga primeiro.'],
   }
 }
 
@@ -196,7 +208,7 @@ function changeHealth(state: Match, target: Target, change: number) {
 
 function startNextTurn(state: Match) {
   state.active = enemy(state.active)
-  if (state.active === 'player') state.turn += 1
+  if (state.active === (state.first ?? 'player')) state.turn += 1
   const pilot = state.sides[state.active]
   pilot.capacity = Math.min(MAX_ENERGY, pilot.capacity + 1)
   pilot.energy = pilot.capacity
@@ -208,6 +220,10 @@ function startNextTurn(state: Match) {
   })
   log(state, state.active === 'player' ? `Seu turno ${state.turn}.` : `Turno ${state.turn} da IA.`)
   draw(state, state.active)
+  if (state.openingBonus && state.turn === 1 && state.active !== (state.first ?? 'player')) {
+    delete state.openingBonus
+    if (!state.winner) draw(state, state.active)
+  }
 }
 
 export function applyAction(state: Match, action: Action): Match {

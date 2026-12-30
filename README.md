@@ -20,6 +20,12 @@ Para testar bônus de abertura apenas na simulação, use `--variant=second-ener
 
 Os resultados da fase 03 estão em `scripts/balance-phase3.json`. A compra extra reduz a vantagem de iniciativa nas simulações e aumenta a fadiga. A decisão sobre adotá-la fica para os testes com jogadores.
 
+## Fase 04 — Testes com jogadores
+
+Em **Testes**, inicie voluntariamente uma partida de equilíbrio. O ensaio alterna as regras atuais e uma compra extra para quem começa em segundo, com a iniciativa distribuída entre jogador e IA. Ao terminar, use **Avaliar partida** para atribuir uma nota opcional. **Exportar CSV** gera os resultados locais para compartilhamento consentido. O jogo normal mantém as regras atuais.
+
+O [protocolo de playtest](docs/phase-04-playtest.md) descreve a coleta e os critérios de decisão. Os resultados ficam neste navegador e não são enviados automaticamente.
+
 No Cloudflare, o Worker de arquivos estáticos `nexus-project` está ligado à branch `main` pelo Workers Builds. O build roda `npm test && npm run build` antes de publicar. Para publicação manual com uma sessão Cloudflare autorizada, rode `npm run build` e `npx --yes cf@1.4.0 deploy ./dist`. O endereço de produção é [nexusproject.marioserafim.com.br](https://nexusproject.marioserafim.com.br/).
 
 ## Decisão de motor

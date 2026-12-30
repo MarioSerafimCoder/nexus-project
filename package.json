@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/engine.test.ts tests/combat-feedback.test.ts tests/draw-feedback.test.ts tests/ai.test.ts tests/hand-identity.test.ts tests/simulation.test.mjs",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/engine.test.ts tests/combat-feedback.test.ts tests/draw-feedback.test.ts tests/ai.test.ts tests/hand-identity.test.ts tests/simulation.test.mjs tests/phase4-game.test.ts tests/playtest.test.ts",
     "test:e2e": "playwright test --workers=2",
     "simulate": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/simulate.mjs"
   },
