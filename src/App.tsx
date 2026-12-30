@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { COMBAT_DURATION, CombatFx, IMPACT_AT, REDUCED_DURATION } from './CombatFx.tsx'
 import type { CombatVisual } from './CombatFx.tsx'
+import { DrawMotion } from './DrawMotion.tsx'
 import { chooseAction } from './game/ai.ts'
 import { combatFeedback } from './game/combat-feedback.ts'
+import { drawnCards, openingDraws } from './game/draw-feedback.ts'
+import type { Draw } from './game/draw-feedback.ts'
 import { cardText, getCard } from './game/cards.ts'
 import type { Card, Side } from './game/cards.ts'
 import { applyAction, CORE_HEALTH, createMatch, legalActions, sameTarget, SLOT_COUNT, unitCard } from './game/engine.ts'
@@ -48,6 +51,12 @@ function Art({ index, className = '' }: { index: number; className?: string }) {
 
 function Mark() {
   return <span className="mark" aria-hidden="true"><span /></span>
+}
+
+function Deck({ side }: { side: Side }) {
+  return <div className="deck-stack" data-draw-deck={side} role="img" aria-label={side === 'player' ? 'Seu baralho' : 'Baralho da IA'}>
+    <Mark />
+  </div>
 }
 
 function Core({ side, match, target, onClick }: {
@@ -96,15 +105,16 @@ function FieldSlot({ unit, side, slot, selected, target, deployable, ready, sele
   )
 }
 
-function HandCard({ card, playable, selected, previewOpen, reason, offset, onClick }: {
-  card: Card; playable: boolean; selected: boolean; previewOpen: boolean; reason: string | null; offset: number; onClick: () => void
+function HandCard({ card, playable, selected, previewOpen, reason, offset, index, drawing, onClick }: {
+  card: Card; playable: boolean; selected: boolean; previewOpen: boolean; reason: string | null; offset: number; index: number; drawing: boolean; onClick: () => void
 }) {
   const pointer = useRef<{ x: number; y: number } | null>(null)
   const moved = useRef(false)
   const [pressed, setPressed] = useState(false)
   const fan = { '--card-offset': offset, '--card-tilt': `${offset * 2.2}deg`, '--card-drop': `${Math.abs(offset) * 3}px` } as CSSProperties
   return (
-    <button type="button" className={`hand-card ${playable ? 'playable' : 'blocked'}${selected ? ' selected' : ''}${previewOpen ? ' preview-open' : ''}${pressed ? ' pressed' : ''}`}
+    <button type="button" data-draw-hand={`player-${index}`} data-draw-pending={drawing || undefined}
+      className={`hand-card ${playable ? 'playable' : 'blocked'}${selected ? ' selected' : ''}${previewOpen ? ' preview-open' : ''}${pressed ? ' pressed' : ''}`}
       aria-pressed={selected} style={fan}
       onPointerDown={(event) => { if (event.isPrimary && event.button === 0) { pointer.current = { x: event.clientX, y: event.clientY }; moved.current = false; setPressed(true) } }}
       onPointerMove={(event) => { const start = pointer.current; if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) { moved.current = true; setPressed(false) } }}
@@ -237,6 +247,8 @@ export function App() {
   const [committedMatch, setMatch] = useState(loadMatch)
   const currentMatch = useRef(committedMatch)
   const [combat, setCombat] = useState<Combat | null>(null)
+  const [draw, setDraw] = useState<Draw[] | null>(null)
+  const finishDraw = useCallback(() => setDraw(null), [])
   const timers = useRef<number[]>([])
   const match = combat && !combat.landed ? combat.before : committedMatch
   const [selection, setSelection] = useState<Selection | null>(null)
@@ -244,6 +256,7 @@ export function App() {
   const [modal, setModal] = useState<Modal>(null)
   const turnHeading = useRef<HTMLHeadingElement>(null)
   const handRef = useRef<HTMLDivElement>(null)
+  const handPositions = useRef<{ index: number; rect: DOMRect }[] | null>(null)
   const focusTarget = useRef(false)
 
   const stopCombat = useCallback(() => {
@@ -257,6 +270,13 @@ export function App() {
     if (timers.current.length || currentMatch.current !== before) return
     const after = applyAction(before, action)
     if (after === before) return
+    const newCards = drawnCards(before, after, action)
+    if (newCards.some((card) => card.side === 'player')) {
+      const removed = action.kind === 'cast' ? action.hand : -1
+      handPositions.current = Array.from(handRef.current?.querySelectorAll<HTMLElement>('.hand-card') ?? [])
+        .flatMap((card, index) => index === removed ? [] : [{ index: index > removed && removed >= 0 ? index - 1 : index, rect: card.getBoundingClientRect() }])
+    }
+    if (newCards.length) setDraw(newCards)
     const feedback = combatFeedback(before, after, action)
     if (feedback) {
       const rectFor = (target: Target) => document.querySelector(`[data-combat-anchor="${anchor(target)}"]`)?.getBoundingClientRect()
@@ -290,6 +310,29 @@ export function App() {
     setMatch(after)
   }, [stopCombat])
 
+  useLayoutEffect(() => {
+    if (match !== committedMatch || !handPositions.current) return
+    const positions = handPositions.current
+    handPositions.current = null
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const animations: Animation[] = []
+    for (const { index, rect } of positions) {
+      const card = handRef.current?.querySelector<HTMLElement>(`[data-draw-hand="player-${index}"]`)
+      if (!card) continue
+      const next = card.getBoundingClientRect()
+      const dx = rect.left + rect.width / 2 - next.left - next.width / 2
+      const dy = rect.top + rect.height / 2 - next.top - next.height / 2
+      if (Math.hypot(dx, dy) < 1) continue
+      const transform = getComputedStyle(card).transform
+      const finalTransform = transform === 'none' ? '' : transform
+      animations.push(card.animate([
+        { transform: `translate(${dx}px, ${dy}px) ${finalTransform}` },
+        { transform: finalTransform || 'none' },
+      ], { duration: 250, easing: 'cubic-bezier(.2,.75,.25,1)' }))
+    }
+    return () => animations.forEach((animation) => animation.cancel())
+  }, [match, committedMatch])
+
   useEffect(() => {
     if (!focusTarget.current) return
     focusTarget.current = false
@@ -311,18 +354,18 @@ export function App() {
   }, [committedMatch])
 
   useEffect(() => {
-    if (!committedMatch || committedMatch.active !== 'opponent' || committedMatch.winner || combat || modal === 'restart') return
+    if (!committedMatch || committedMatch.active !== 'opponent' || committedMatch.winner || combat || draw || modal === 'restart') return
     const action = chooseAction(committedMatch)
     const timer = window.setTimeout(() => resolveAction(committedMatch, action), action.kind === 'end' ? 300 : 175)
     return () => window.clearTimeout(timer)
-  }, [committedMatch, combat, modal, resolveAction])
+  }, [committedMatch, combat, draw, modal, resolveAction])
 
   useEffect(() => {
     if (match?.winner) turnHeading.current?.focus()
   }, [match?.winner])
 
-  const canPlay = Boolean(match && !match.winner && match.active === 'player' && !combat)
-  const actions = match && canPlay ? legalActions(match) : []
+  const canPlay = Boolean(match && !match.winner && match.active === 'player' && !combat && !draw)
+  const actions = match && !match.winner && match.active === 'player' && !combat ? legalActions(match) : []
   const chosen = actions.filter((action) => {
     if (!selection) return false
     return 'hand' in selection
@@ -336,6 +379,7 @@ export function App() {
 
   function start() {
     stopCombat()
+    handPositions.current = null
     setCombat(null)
     setModal(null)
     setSelection(null)
@@ -343,6 +387,7 @@ export function App() {
     const next = createMatch()
     currentMatch.current = next
     setMatch(next)
+    setDraw(openingDraws(next))
   }
 
   function perform(action: Action) {
@@ -359,12 +404,13 @@ export function App() {
   }
 
   function tapTarget(target: Target) {
+    if (draw) return
     const action = targetAction(target)
     if (action) perform(action)
   }
 
   function tapHand(hand: number) {
-    if (combat) return
+    if (combat || draw) return
     setSelection({ hand })
     setPreviewOpen(true)
   }
@@ -413,14 +459,15 @@ export function App() {
           <span className="match-mode"><span /> Partida solo</span>
         </div>
         {!match ? <Lobby onStart={start} /> : (
-          <div className="game-layout" aria-busy={Boolean(combat)}>
+          <div className="game-layout" aria-busy={Boolean(combat || draw)}>
             <section className="arena-panel" aria-label="Campo de batalha">
               <div className="arena-top">
                 <div className="opponent-hand" aria-label={`${match.sides.opponent.hand.length} cartas na mão da IA`}>
-                  {match.sides.opponent.hand.map((_, index) => <span key={index} className="card-back" aria-hidden="true"><Mark /></span>)}
+                  {match.sides.opponent.hand.map((_, index) => <span key={index} className="card-back" aria-hidden="true"
+                    data-draw-hand={`opponent-${index}`} data-draw-pending={Boolean(draw?.some((card) => card.side === 'opponent' && card.index === index) && match === committedMatch) || undefined}><Mark /></span>)}
                 </div>
                 <div className="core-center"><Core side="opponent" match={match} target={Boolean(targetAction({ side: 'opponent', slot: null }))} onClick={() => tapTarget({ side: 'opponent', slot: null })} /></div>
-                <div aria-hidden="true" />
+                <Deck side="opponent" />
               </div>
               <div className="battlefield">
                 {match.winner && <div className="match-result" role="status"><h2 tabIndex={-1} ref={turnHeading}>{status}</h2></div>}
@@ -438,6 +485,7 @@ export function App() {
                         return <FieldSlot key={slot} unit={unit} side={side} slot={slot} selected={current}
                           target={Boolean(legalTarget)} deployable={Boolean(deploy)} ready={ready} selectable={attacker}
                           onClick={() => {
+                            if (draw) return
                             const action = legalTarget ?? deploy
                             if (action) perform(action)
                             else if (attacker) setSelection(current ? null : { slot })
@@ -450,6 +498,7 @@ export function App() {
               <div className="arena-bottom">
                 <Energy energy={match.sides.player.energy} capacity={match.sides.player.capacity} />
                 <div className="core-center"><Core side="player" match={match} target={Boolean(targetAction({ side: 'player', slot: null }))} onClick={() => tapTarget({ side: 'player', slot: null })} /></div>
+                <div className="player-actions">
                 <section className="turn-panel" aria-label="Controles do turno">
                   {!match.winner && <div className="turn-heading visually-hidden">
                     <div>
@@ -466,6 +515,8 @@ export function App() {
                     }
                   </div>
                 </section>
+                <Deck side="player" />
+                </div>
               </div>
             </section>
 
@@ -478,6 +529,7 @@ export function App() {
                   const card = getCard(id)
                   const playable = actions.some((action) => 'hand' in action && action.hand === hand)
                   return <HandCard key={`${hand}-${id}`} card={card} offset={hand - (match.sides.player.hand.length - 1) / 2}
+                    index={hand} drawing={Boolean(draw?.some((card) => card.side === 'player' && card.index === hand) && match === committedMatch)}
                     playable={playable} reason={blockedReason(card, playable)} previewOpen={previewOpen && selected}
                     selected={selected} onClick={() => tapHand(hand)} />
                 })}
@@ -486,6 +538,7 @@ export function App() {
 
           </div>
         )}
+        {draw && !combat && <DrawMotion cards={draw} onComplete={finishDraw} />}
       </main>
       {combat && <CombatFx visual={combat.visual} landed={combat.landed} />}
       <span className="combat-announcement" role="status">{combat?.landed ? combat.announcement : ''}</span>

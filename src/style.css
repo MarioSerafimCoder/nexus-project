@@ -1094,3 +1094,86 @@ body:has(.in-match) .top-inner { min-height: var(--header-height, 50px); padding
 @media (prefers-reduced-motion: reduce) {
   .in-match .hand-card.selected { transform: rotate(0) }
 }
+
+/* Decks and card draws */
+.deck-stack {
+  position: relative;
+  isolation: isolate;
+  justify-self: end;
+  flex: none;
+  width: clamp(19px, 5vw, 30px);
+  height: clamp(28px, 7vw, 43px);
+  margin: 0 3px 3px 0;
+  border: 1px solid #769486;
+  border-radius: 4px;
+  background: radial-gradient(ellipse, #304e47, #172a29 60%, #102020);
+  box-shadow: 1px 1px 0 #263a35, 2px 2px 0 #779185, 3px 3px 0 #263a35, 0 4px 8px #0009;
+}
+.deck-stack::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #73928666;
+  border-radius: 2px;
+}
+.deck-stack .mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border-color: #92c8ac;
+}
+.deck-stack .mark span { width: 4px; height: 4px; background: #9bdfb7 }
+.player-actions { display: flex; align-items: center; justify-content: flex-end; gap: clamp(5px, 1.5vw, 16px); min-width: 0 }
+.in-match .player-actions .turn-panel { justify-self: auto }
+.in-match .deck-stack[data-draw-deck=opponent] { border-color: #a87082; background: radial-gradient(ellipse, #513044, #261e2b 65%, #191722) }
+.in-match .deck-stack[data-draw-deck=opponent] .mark { border-color: var(--rose) }
+[data-draw-pending=true] { visibility: hidden }
+.draw-layer { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden }
+.in-match .draw-flight {
+  position: fixed;
+  left: 0;
+  top: 0;
+  margin: 0;
+  transform-origin: center;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.in-match .draw-flight.card-back { display: block; box-shadow: 0 4px 10px #000a, 0 0 9px #a6506260 }
+@media (orientation: landscape) and (max-height: 500px) {
+  .deck-stack { width: 16px; height: 24px }
+  .deck-stack .mark { width: 8px; height: 8px }
+}
+
+.draw-card-back {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background:
+    repeating-linear-gradient(135deg, #a2d2b915 0 1px, transparent 1px 7px),
+    radial-gradient(ellipse at center, #36594e, #1c302c 56%, #10201d);
+  border: 1px solid #8ab89f;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.draw-card-back::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border: 1px solid #85b69a8a;
+  border-radius: 4px;
+}
+.draw-card-back::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22%;
+  aspect-ratio: 1;
+  border: 2px solid #b2ebc4;
+  background: #5b9977;
+  box-shadow: 0 0 12px #9effbd65;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
