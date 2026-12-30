@@ -217,8 +217,9 @@ export function App() {
     const after = applyAction(before, action)
     if (after === before) return
     const newCards = drawnCards(before, after, action)
-    if (newCards.some((card) => card.side === 'player')) {
-      const removed = action.kind === 'cast' ? action.hand : -1
+    const playedHandCard = before.active === 'player' && 'hand' in action
+    if (playedHandCard || newCards.some((card) => card.side === 'player')) {
+      const removed = playedHandCard ? action.hand : -1
       handPositions.current = Array.from(handRef.current?.querySelectorAll<HTMLElement>('.hand-card') ?? [])
         .flatMap((card, index) => index === removed ? [] : [{ index: index > removed && removed >= 0 ? index - 1 : index, rect: card.getBoundingClientRect() }])
     }
@@ -282,7 +283,7 @@ export function App() {
       animations.push(card.animate([
         { transform: `translate(${dx}px, ${dy}px) ${finalTransform}` },
         { transform: finalTransform || 'none' },
-      ], { duration: 250, easing: 'cubic-bezier(.2,.75,.25,1)' }))
+      ], { duration: 480, easing: 'cubic-bezier(.22,.7,.22,1)' }))
     }
     return () => animations.forEach((animation) => animation.cancel())
   }, [match, committedMatch])

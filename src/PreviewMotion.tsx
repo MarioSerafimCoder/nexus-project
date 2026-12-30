@@ -53,9 +53,9 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
       const start = sourceTransform(findSource(), button.getBoundingClientRect())
       const enter = button.animate([
         { transform: start, opacity: .88 },
-        { transform: 'translate3d(0, -3px, 0) scale(1.008)', opacity: 1, offset: .78 },
+        { transform: 'translate3d(0, -2px, 0) scale(1)', opacity: 1, offset: .82 },
         { transform: 'none', opacity: 1 },
-      ], { duration: 310, easing: 'cubic-bezier(.19,.78,.24,1)', fill: 'both' })
+      ], { duration: 560, easing: 'cubic-bezier(.32,.12,.24,1)', fill: 'both' })
       animation.current = enter
       void enter.finished.then(() => {
         if (animation.current !== enter) return
@@ -100,7 +100,7 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
     const exit = button.animate([
       { transform: current === 'none' ? 'none' : current, opacity: 1 },
       { transform: sourceTransform(findSource(), destination), opacity: .7 },
-    ], { duration: 230, easing: 'cubic-bezier(.4,0,.25,1)', fill: 'both' })
+    ], { duration: 440, easing: 'cubic-bezier(.35,0,.25,1)', fill: 'both' })
     animation.current = exit
     void exit.finished.then(() => {
       modal.close()
@@ -119,7 +119,7 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
     if (reducedMotion()) return
     animation.current = button.animate([
       { transform: current === 'none' ? 'none' : current }, { transform: 'none' },
-    ], { duration: 230, easing: 'cubic-bezier(.2,.8,.25,1)' })
+    ], { duration: 360, easing: 'cubic-bezier(.22,.65,.25,1)' })
     void animation.current.finished.catch(() => {})
   }
 
@@ -144,8 +144,8 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
     if (distance < 8 && !start.moved) return
     if (!start.moved) { start.moved = true; setDragging(true) }
     suppressClick.current = true
-    const scale = 1 - Math.min(.2, distance / 650)
-    const rotation = clamp(dx * .035 + dy * .012, -8, 8)
+    const scale = 1 - Math.min(.12, distance / 1000)
+    const rotation = clamp(dx * .025 + dy * .009, -5, 5)
     const radians = Math.abs(rotation) * Math.PI / 180
     const halfW = (start.base.width * Math.cos(radians) + start.base.height * Math.sin(radians)) * scale / 2
     const halfH = (start.base.height * Math.cos(radians) + start.base.width * Math.sin(radians)) * scale / 2
@@ -227,7 +227,7 @@ export function useHandCardDrag({ enabled, onTap, onDrop }: HandDragOptions) {
     const angle = angleOf(current.source)
     const animation = current.card.animate([
       { transform }, { transform: `rotate(${angle}deg) scale(1)` },
-    ], { duration: 210, easing: 'cubic-bezier(.2,.78,.25,1)', fill: 'both' })
+    ], { duration: 380, easing: 'cubic-bezier(.22,.65,.25,1)', fill: 'both' })
     current.animation = animation
     void animation.finished.then(() => { if (ghost.current === current) clearGhost() }).catch(() => {})
   }
@@ -277,8 +277,8 @@ export function useHandCardDrag({ enabled, onTap, onDrop }: HandDragOptions) {
     }
     const current = ghost.current
     if (!current) return
-    const scale = 1 - Math.min(.17, distance / 650)
-    const angle = clamp(start.angle + dx * .035 + dy * .012, -9, 9)
+    const scale = 1 - Math.min(.12, distance / 1000)
+    const angle = clamp(start.angle + dx * .025 + dy * .009, -7, 7)
     const radians = Math.abs(angle) * Math.PI / 180
     const halfW = (start.source.offsetWidth * Math.cos(radians) + start.source.offsetHeight * Math.sin(radians)) * scale / 2
     const halfH = (start.source.offsetHeight * Math.cos(radians) + start.source.offsetWidth * Math.sin(radians)) * scale / 2

@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef } from 'react'
 import { cardText, getCard } from './game/cards.ts'
 import type { Draw } from './game/draw-feedback.ts'
 
-function transform(x: number, y: number, width: number, height: number, sx: number, sy: number, angle: number) {
-  return `translate(${x - width / 2}px, ${y - height / 2}px) rotate(${angle}deg) scale(${sx}, ${sy})`
+function transform(x: number, y: number, width: number, height: number, sx: number, sy: number, angle: number, turn = 0) {
+  return `translate3d(${x - width / 2}px, ${y - height / 2}px, 0) rotate(${angle}deg) scale(${sx}, ${sy}) perspective(800px) rotateY(${turn}deg)`
 }
 
 export function DrawMotion({ cards, hand, onComplete }: { cards: Draw[]; hand: string[]; onComplete: () => void }) {
@@ -72,26 +72,26 @@ export function DrawMotion({ cards, hand, onComplete }: { cards: Draw[]; hand: s
       const computedTransform = getComputedStyle(target).transform
       const matrix = computedTransform === 'none' ? null : new DOMMatrixReadOnly(computedTransform)
       const angle = matrix ? Math.atan2(matrix.b, matrix.a) * 180 / Math.PI : 0
-      const t = (x: number, y: number, sx: number, sy: number, rotation: number) => transform(x, y, width, height, sx, sy, rotation)
+      const t = (x: number, y: number, sx: number, sy: number, rotation: number, turn = 0) => transform(x, y, width, height, sx, sy, rotation, turn)
       const start = t(x0, y0, from.width / width, from.height / height, side === 'player' ? -12 : 12)
       const finish = t(x1, y1, targetWidth / width, targetHeight / height, angle)
       const number = order[side]++
-      const duration = showcase ? 1120 : 440
-      const delay = number * (showcase ? 1120 : 100)
+      const duration = showcase ? 1800 : 760
+      const delay = number * (showcase ? 1450 : 150)
       const timing = { duration, delay, easing: 'linear', fill: 'both' as const }
       let frames: Keyframe[]
       if (showcase) {
         const hx = innerWidth - width / 2 - Math.max(10, Math.min(30, innerWidth * .025))
         const hy = Math.max(height / 2 + 10, Math.min(innerHeight - height / 2 - 10, innerHeight * .43))
-        const fx = x0 + (hx - x0) * .45
-        const fy = y0 + (hy - y0) * .45 - 12
+        const fx = Math.max(width / 2 + 6, Math.min(innerWidth - width / 2 - 6, x0 + (hx - x0) * .45 - 30))
+        const fy = Math.max(height / 2 + 6, Math.min(innerHeight - height / 2 - 6, y0 + (hy - y0) * .45 - 16))
         frames = [
-          { transform: start, opacity: .9, easing: 'cubic-bezier(.15,.65,.25,1)' },
-          { transform: t(fx, fy, .025, .57, -7), offset: .12 },
-          { transform: t(fx, fy, .025, .57, -7), offset: .14, easing: 'cubic-bezier(.16,.75,.22,1)' },
-          { transform: t(hx, hy, 1, 1, 0), offset: .34 },
-          { transform: t(hx, hy, 1, 1, 0), offset: .70, easing: 'cubic-bezier(.18,.72,.24,1)' },
-          { transform: t(hx + (x1 - hx) * .55, hy + (y1 - hy) * .55 - 18, .55 + .45 * targetWidth / width, .55 + .45 * targetHeight / height, angle * .55), offset: .84 },
+          { transform: start, opacity: 1, easing: 'cubic-bezier(.35,0,.8,.55)' },
+          { transform: t(fx, fy, .55, .55, -7, -90), offset: .17 },
+          { transform: t(fx, fy, .55, .55, -7, 90), offset: .171, easing: 'cubic-bezier(.18,.7,.24,1)' },
+          { transform: t(hx, hy, 1, 1, 0), offset: .38 },
+          { transform: t(hx, hy, 1, 1, 0), offset: .74, easing: 'cubic-bezier(.2,.65,.25,1)' },
+          { transform: t(hx + (x1 - hx) * .55, hy + (y1 - hy) * .55 - 18, .55 + .45 * targetWidth / width, .55 + .45 * targetHeight / height, angle * .55), offset: .88 },
           { transform: finish },
         ]
       } else {
@@ -100,8 +100,8 @@ export function DrawMotion({ cards, hand, onComplete }: { cards: Draw[]; hand: s
         frames = [
           { transform: start, opacity: .85, easing: 'cubic-bezier(.2,.7,.25,1)' },
           ...(back ? [
-            { transform: t(x0 + (mx - x0) * .8, y0 + (my - y0) * .8, .04, .72, -7), offset: .26 },
-            { transform: t(x0 + (mx - x0) * .8, y0 + (my - y0) * .8, .04, .72, -7), offset: .28 },
+            { transform: t(x0 + (mx - x0) * .8, y0 + (my - y0) * .8, targetWidth / width, targetHeight / height, -7, -90), offset: .3 },
+            { transform: t(x0 + (mx - x0) * .8, y0 + (my - y0) * .8, targetWidth / width, targetHeight / height, -7, 90), offset: .301, easing: 'cubic-bezier(.2,.65,.25,1)' },
           ] : []),
           { transform: t(mx, my, .85, .85, side === 'player' ? -5 : 5), offset: .53, easing: 'cubic-bezier(.18,.72,.24,1)' },
           { transform: finish },
@@ -109,15 +109,14 @@ export function DrawMotion({ cards, hand, onComplete }: { cards: Draw[]; hand: s
       }
       const animation = flight.animate(frames, timing)
       if (back) {
-        const flip = showcase ? .13 : .27
-        animations.push(back.animate([{ opacity: 1 }, { opacity: 1, offset: flip }, { opacity: 0, offset: flip + .01 }, { opacity: 0 }], timing))
+        const flip = showcase ? .17 : .3
+        animations.push(back.animate([{ opacity: 1 }, { opacity: 1, offset: flip }, { opacity: 0, offset: flip + .001 }, { opacity: 0 }], timing))
       }
       if (reading) {
-        const readingHeight = `${reading.scrollHeight}px`
         animations.push(reading.animate([
-          { height: '0px', opacity: 0 }, { height: '0px', opacity: 0, offset: .16 },
-          { height: readingHeight, opacity: 1, offset: .34 }, { height: readingHeight, opacity: 1, offset: .70 },
-          { height: '0px', opacity: 0, offset: .93 }, { height: '0px', opacity: 0 },
+          { opacity: 0 }, { opacity: 0, offset: .17 },
+          { opacity: 1, offset: .38 }, { opacity: 1, offset: .74 },
+          { opacity: 0, offset: .95 }, { opacity: 0 },
         ], timing))
       }
       animations.push(animation)

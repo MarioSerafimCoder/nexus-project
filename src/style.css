@@ -103,7 +103,7 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
   color: #edf2ed;
   background: radial-gradient(ellipse at 50% 0%, #28514888, transparent 74%), #111c20;
   text-align: center;
-  transition: transform .12s ease, box-shadow .16s ease, border-color .16s ease;
+  transition: transform .3s cubic-bezier(.22,.65,.25,1), box-shadow .35s ease, border-color .3s ease;
 }
 .core.opponent {
   --accent: var(--rose);
@@ -136,7 +136,7 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
 .core-life > span { font-size: .66em }
 .core-life small { color: var(--muted); font-size: 8px }
 .health-track { display: block; height: 3px; border-radius: 4px; overflow: hidden; background: #3a464b }
-.health-track span { display: block; height: 100%; background: var(--accent); transition: width .25s }
+.health-track span { display: block; height: 100%; background: var(--accent); transition: width .55s cubic-bezier(.22,.65,.25,1) }
 .opponent-cards { justify-self: end; display: grid; justify-items: end; gap: 4px; color: var(--muted); font: 11px var(--mono); text-align: right }
 .opponent-hand { display: flex; align-items: center; justify-content: center; justify-self: center; min-width: 0; padding: 4px 1px; }
 .card-back {
@@ -187,7 +187,7 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
   overflow: hidden;
   padding: 0;
   text-align: left;
-  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease, transform .12s ease, filter .15s ease;
+  transition: border-color .3s ease, box-shadow .35s ease, background-color .3s ease, transform .3s cubic-bezier(.22,.65,.25,1), filter .3s ease;
 }
 .slot-cross { color: #637178; opacity: .62; font: 18px var(--mono) }
 .slot.occupied {
@@ -357,7 +357,7 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
   box-shadow: 0 5px 14px #0007;
   transform: translateY(var(--card-drop, 0px)) rotate(var(--card-tilt, 0deg));
   transform-origin: 50% 85%;
-  transition: transform .16s cubic-bezier(.22, .8, .25, 1), border-color .14s ease, box-shadow .16s ease, background-color .14s ease;
+  transition: transform .3s cubic-bezier(.22,.65,.25,1), border-color .3s ease, box-shadow .35s ease, background-color .3s ease;
 }
 .hand-card.playable { border-color: #b6ff90; box-shadow: inset 0 0 0 1px #b6ff9099, 0 0 0 1px #b6ff9073, 0 0 11px #98ff6d87, 0 4px 12px #0008 }
 .hand-card.playable .cost { border-color: #bdff9b; background: #193729; color: #e3ffda; box-shadow: 0 0 6px #98ff6d91, 0 1px 5px #000a }
@@ -384,7 +384,7 @@ h1 { font-size: clamp(32px, 5vw, 47px); letter-spacing: -.05em; line-height: 1.0
   box-shadow: 0 0 0 1px #c9ffbc, 0 0 12px #aaff9159, inset 0 0 0 3px #aaff9155;
 }
 .hand-card.blocked:active, .hand-card.blocked.pressed { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber), 0 0 12px #f2cc864d }
-.hand-art { grid-row: 1; width: 100%; align-self: center; transition: transform .1s ease, filter .1s ease }
+.hand-art { grid-row: 1; width: 100%; align-self: center; transition: transform .25s cubic-bezier(.22,.65,.25,1), filter .25s ease }
 .hand-card:active .hand-art, .hand-card.pressed .hand-art { transform: scale(.94) }
 .cost { position: absolute; z-index: 1; top: 5px; left: 5px; display: grid; place-items: center; background: #122a2b; border: 1px solid #82d5c0; color: #bef8e8; border-radius: 5px; width: 27px; height: 27px; font: 800 17px var(--mono); box-shadow: 0 1px 6px #000a }
 .playable-card-mark { position: absolute; z-index: 1; top: 5px; right: 5px; display: grid; place-items: center; width: 19px; height: 19px; padding: 1px; border: 1px solid #aaff91; border-radius: 5px; background: #183c25; color: var(--mint); font-size: 12px; text-shadow: 0 1px 3px #000 }

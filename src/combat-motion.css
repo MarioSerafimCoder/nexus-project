@@ -1,5 +1,4 @@
-/* Combat timing follows the 190 ms impact and 620 ms return in CombatFx. */
-.motion-layer { --motion-impact: 190ms }
+/* Combat timings are supplied by CombatFx so state changes match the impact. */
 .motion-layer .motion-attacker, .motion-layer .motion-deploy {
   position: fixed;
   display: block;
@@ -26,7 +25,7 @@
   transform: translateY(-50%);
   background: url('/cards.jpg') var(--motion-art-x) var(--motion-art-y) / 300% 200% no-repeat;
 }
-.motion-attacker { animation: motion-lunge 620ms linear both; filter: drop-shadow(0 6px 5px #000a) }
+.motion-attacker { animation: motion-lunge var(--motion-duration) linear both; filter: drop-shadow(0 6px 5px #000a) }
 .motion-attacker::after, .motion-deploy::after {
   content: "";
   position: absolute;
@@ -36,25 +35,29 @@
   pointer-events: none;
 }
 @keyframes motion-lunge {
-  0% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 3px 3px #0009) }
-  12% { transform: translate(calc(var(--motion-dx) * -.10), calc(var(--motion-dy) * -.10)) scale(1.09); filter: drop-shadow(0 12px 6px #000b); animation-timing-function: cubic-bezier(.7, 0, 1, .45) }
-  30.65% { transform: translate(var(--motion-dx), var(--motion-dy)) scale(.9); filter: drop-shadow(0 1px 2px #000a) }
-  38.7% { transform: translate(var(--motion-dx), var(--motion-dy)) scale(.9); filter: drop-shadow(0 1px 2px #000a); animation-timing-function: cubic-bezier(.16, .75, .27, 1) }
-  78% { transform: translate(calc(var(--motion-dx) * -.025), calc(var(--motion-dy) * -.025)) scale(1.01) }
+  0% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 3px 3px #0009); animation-timing-function: cubic-bezier(.4, 0, .35, 1) }
+  22% { transform: translate(calc(var(--motion-dx) * -.075), calc(var(--motion-dy) * -.075)) scale(1.09); filter: drop-shadow(0 12px 6px #000b); animation-timing-function: cubic-bezier(.68, 0, .96, .52) }
+  37.14% { transform: translate(var(--motion-dx), var(--motion-dy)) scale(.94); filter: drop-shadow(0 1px 2px #000a) }
+  42.4% { transform: translate(var(--motion-dx), var(--motion-dy)) scale(.94); filter: drop-shadow(0 1px 2px #000a); animation-timing-function: cubic-bezier(.16, .72, .25, 1) }
+  85% { transform: translate(calc(var(--motion-dx) * -.018), calc(var(--motion-dy) * -.018)) scale(1.015); animation-timing-function: cubic-bezier(.3, .6, .35, 1) }
   100% { transform: translate(0, 0) scale(1) }
 }
 .motion-layer .motion-deploy {
-  animation: motion-deploy 310ms cubic-bezier(.22, .65, .32, 1) both;
+  animation: motion-deploy 620ms cubic-bezier(.3, .65, .35, 1) both;
   box-shadow: inset 0 0 0 3px #aeecff;
 }
 .motion-deploy::after { border-color: #9de7ff }
 @keyframes motion-deploy {
   0% {
-    transform: translate(var(--origin-x), var(--origin-y)) scale(1.18);
+    transform: translate(var(--origin-x), var(--origin-y)) scale(var(--origin-scale-x), var(--origin-scale-y));
     clip-path: polygon(0 0, 100% 0, 100% 0, 100% 100%, 100% 100%, 0 100%, 0 100%, 0 0);
     opacity: 1;
   }
-  32% { transform: translate(0, -23px) scale(1.04); opacity: 1 }
+  32% {
+    transform: translate(calc(var(--origin-x) * .35), calc(var(--origin-y) * .35 - 14px))
+      scale(calc(var(--origin-scale-x) * .35 + .65), calc(var(--origin-scale-y) * .35 + .65));
+    opacity: 1;
+  }
   61% {
     transform: translate(0, 0) scale(1);
     clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
@@ -66,7 +69,7 @@
 .motion-morph-flash {
   position: fixed;
   background: radial-gradient(ellipse, #fff 0%, #b5f1ff99 24%, #56c4ff40 48%, transparent 72%);
-  animation: motion-morph-flash 310ms ease-out both;
+  animation: motion-morph-flash 620ms cubic-bezier(.2, .7, .35, 1) both;
 }
 @keyframes motion-morph-flash {
   0%, 20% { opacity: 0; transform: scale(.65) }
@@ -107,7 +110,7 @@
   border: 3px dashed #b6eeff;
   border-radius: 50%;
   box-shadow: 0 0 10px #73dfff, inset 0 0 8px #73dfff;
-  animation: motion-charge var(--motion-lead) ease-out both;
+  animation: motion-charge var(--motion-lead) cubic-bezier(.22, .68, .35, 1) both;
 }
 @keyframes motion-charge {
   from { transform: rotate(0deg) scale(.3); opacity: 0 }
@@ -129,21 +132,21 @@
   border: 2px solid var(--motion-color);
   border-radius: 50%;
   box-shadow: 0 0 7px var(--motion-color), inset 0 0 6px var(--motion-color);
-  animation: motion-dust 380ms ease-out both;
+  animation: motion-dust 600ms cubic-bezier(.18, .65, .35, 1) both;
 }
 .motion-burst {
   width: 55px;
   height: 55px;
   background: var(--motion-color);
   clip-path: polygon(50% 0, 56% 36%, 90% 10%, 66% 43%, 100% 50%, 64% 57%, 90% 90%, 56% 65%, 50% 100%, 43% 65%, 10% 90%, 35% 57%, 0 50%, 36% 43%, 10% 10%, 43% 36%);
-  animation: motion-burst 270ms ease-out both;
+  animation: motion-burst 460ms cubic-bezier(.18, .65, .35, 1) both;
 }
 .motion-shard {
   width: 4px;
   height: 7px;
   background: var(--motion-color);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  animation: motion-shard 340ms ease-out both;
+  animation: motion-shard 580ms cubic-bezier(.18, .65, .35, 1) both;
 }
 .motion-ring, .motion-burst, .motion-shard { animation-delay: var(--motion-delay, 0ms) }
 @keyframes motion-dust {
@@ -169,7 +172,7 @@
   border-color: var(--motion-color);
   color: var(--motion-color);
   font-size: clamp(16px, 4.5vw, 24px);
-  animation: motion-number 380ms cubic-bezier(.2,.7,.3,1) var(--motion-delay, 0ms) both;
+  animation: motion-number 600ms cubic-bezier(.2,.7,.3,1) var(--motion-delay, 0ms) both;
 }
 @keyframes motion-number {
   from { transform: translateY(0) scale(.5); opacity: 0 }
@@ -178,7 +181,7 @@
   to { transform: translateY(-20px) scale(1); opacity: 0 }
 }
 .motion-layer .motion-remains {
-  animation: motion-remains 360ms ease-out both;
+  animation: motion-remains 600ms cubic-bezier(.2, .65, .35, 1) both;
   border: 2px solid #f1b5bd;
   clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
 }
@@ -206,7 +209,7 @@
   color: #c6ede1;
   font: 700 11px var(--mono);
   text-shadow: 0 1px 4px #000, 0 0 7px #81d3bb;
-  animation: motion-sleep 2.3s ease-in-out infinite;
+  animation: motion-sleep 3.4s ease-in-out infinite;
 }
 @keyframes motion-sleep {
   0%, 100% { transform: translate(0, 0); opacity: .55 }
@@ -220,7 +223,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse at 50% 100%, #f4cb7459, transparent 65%);
-  animation: motion-guard 3s ease-in-out infinite;
+  animation: motion-guard 4.5s ease-in-out infinite;
   pointer-events: none;
 }
 @keyframes motion-guard { 0%, 100% { opacity: .35 } 50% { opacity: .85 } }
@@ -251,10 +254,9 @@
   border-radius: 8px;
   box-shadow: 0 0 0 2px #17231e, 0 8px 22px #000b, 0 0 14px #eac78950;
   transform: translateY(-50%);
-  animation: motion-reveal 620ms ease-out both;
+  animation: motion-reveal var(--motion-reveal-duration) cubic-bezier(.22, .68, .35, 1) both;
 }
 .motion-reveal .art { width: 100%; border-radius: 4px }
-.motion-reveal.spell-reveal { animation-duration: 850ms }
 .motion-reveal strong { font-size: clamp(12px, 3.5vw, 18px); line-height: 1.1 }
 .motion-reveal > span:last-child { font-size: clamp(10px, 2.9vw, 14px); line-height: 1.2; color: #c9d8cd }
 .motion-reveal-cost {

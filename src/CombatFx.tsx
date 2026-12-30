@@ -3,10 +3,10 @@ import type { CombatImpact } from './game/combat-feedback.ts'
 import { cardText, getCard } from './game/cards.ts'
 import './combat-motion.css'
 
-export const IMPACT_AT = 190
-export const COMBAT_DURATION = 620
+export const IMPACT_AT = 390
+export const COMBAT_DURATION = 1050
 export const REDUCED_DURATION = 180
-export const SPELL_REVEAL = 450
+export const SPELL_REVEAL = 650
 
 export type CombatVisual = {
   kind: 'attack' | 'cast' | 'deploy' | 'end'
@@ -63,11 +63,16 @@ export function CombatFx({ visual, landed }: { visual: CombatVisual; landed: boo
       { transform: 'translate(-1.5px, 1px)' },
       { transform: 'translate(1.5px, -1px)' },
       { transform: 'translate(0, 0)' },
-    ], { duration: 95, easing: 'ease-out' })
+    ], { duration: 150, easing: 'cubic-bezier(.2,.7,.3,1)' })
     return () => shake.cancel()
   }, [landed, visual.kind])
 
-  return <div className="combat-fx motion-layer" aria-hidden="true" style={{ '--motion-lead': `${visual.lead ?? 0}ms` } as CSSProperties}>
+  return <div className="combat-fx motion-layer" aria-hidden="true" style={{
+    '--motion-lead': `${visual.lead ?? 0}ms`,
+    '--motion-impact': `${IMPACT_AT}ms`,
+    '--motion-duration': `${COMBAT_DURATION}ms`,
+    '--motion-reveal-duration': `${visual.lead ? visual.lead + 650 : 850}ms`,
+  } as CSSProperties}>
     {revealed && <span className={`motion-reveal${visual.lead ? ' spell-reveal' : ''}`}>
       <span className="motion-reveal-cost">{revealed.cost}</span>
       <span className="art" style={{ '--art-x': `${revealed.art % 3 * 50}%`, '--art-y': `${Math.floor(revealed.art / 3) * 100}%` } as CSSProperties} />
@@ -97,6 +102,8 @@ export function CombatFx({ visual, landed }: { visual: CombatVisual; landed: boo
         {impact.kind === 'deploy' && impact.art !== undefined && <>
           <span className="motion-deploy" style={{
             ...bounds(rect), '--origin-x': `${from.x}px`, '--origin-y': `${from.y}px`,
+            '--origin-scale-x': visual.source ? Math.max(.5, visual.source.width / rect.width) : 1.18,
+            '--origin-scale-y': visual.source ? Math.max(.5, visual.source.height / rect.height) : 1.18,
           } as CSSProperties}><span className="motion-art" style={art(impact.art)} /></span>
           <span className="motion-morph-flash" style={bounds(rect)} />
         </>}
