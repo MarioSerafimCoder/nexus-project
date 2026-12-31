@@ -157,7 +157,7 @@ function HandCard({ id, cost, hand, offset, playable, selected, drawing, instanc
   instance: number; canDrag: boolean; onTap: () => void; onDrop: (x: number, y: number) => boolean; onDragChange: (active: boolean) => void
 }) {
   const card = getCard(id)
-  const drag = useHandCardDrag({ enabled: canDrag && !drawing, onTap, onDrop, onDragChange })
+  const drag = useHandCardDrag({ enabled: canDrag && !drawing, protectActivePointer: true, onTap, onDrop, onDragChange })
   const fan = { '--card-tilt': offset * 2.2 + 'deg', '--card-drop': Math.abs(offset) * 3 + 'px' } as CSSProperties
   return <button type="button" data-draw-hand={'player-' + hand} data-hand-instance={instance}
     data-draw-pending={drawing || undefined} className={'hand-card ag-hand-card ' + (playable ? 'playable' : 'blocked') + (selected ? ' preview-open' : '')}
@@ -178,7 +178,7 @@ function CardPreview({ preview, playable, cost, reason, payment, targetSummary, 
   const label = [card.name, cardText(card), payment?.payment, payment?.wear, payment?.convergence, payment?.effects, targetSummary, reason].filter(Boolean).join('. ')
   return <PreviewMotion sourceSelector={preview.source} label={label}
     playable={playable} onConfirm={onConfirm} onClose={onClose} onDrop={onDrop} targetSelectors={targets}
-    dropAnyDirection={targets.length > 0} onDragChange={onDragChange}>
+    dropAnyDirection={targets.length > 0} protectActivePointer onDragChange={onDragChange}>
     {cost !== undefined && <span className="cost">{cost}</span>}
     <span className="preview-art ag-art"><AethraCardArt card={card} /></span>
     <span className="preview-copy">

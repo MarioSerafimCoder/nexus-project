@@ -13,6 +13,7 @@ type Props = {
   onClose: () => void
   onDrop?: Drop
   dropAnyDirection?: boolean
+  protectActivePointer?: boolean
   onDragChange?: (active: boolean) => void
   targetSelectors?: string[]
   children: ReactNode
@@ -36,7 +37,7 @@ function sourceTransform(source: HTMLElement | null, destination: DOMRect) {
   return `translate3d(${x}px, ${y}px, 0) rotate(${angleOf(source)}deg) scale(${rect.width / destination.width}, ${rect.height / destination.height})`
 }
 
-export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onClose, onDrop, dropAnyDirection, onDragChange, targetSelectors, children }: Props) {
+export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onClose, onDrop, dropAnyDirection, protectActivePointer = false, onDragChange, targetSelectors, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const card = useRef<HTMLButtonElement>(null)
   const animation = useRef<Animation | null>(null)
@@ -128,6 +129,7 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
 
   function pointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (!event.isPrimary || event.button !== 0 || closing.current) return
+    if (protectActivePointer && gesture.current) return
     stopAtCurrent()
     const transform = event.currentTarget.style.transform
     gesture.current = {
@@ -162,6 +164,7 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
 
   function pointerUp(event: ReactPointerEvent<HTMLButtonElement>) {
     const start = gesture.current
+    if (protectActivePointer && (!start || start.id !== event.pointerId)) return
     gesture.current = null
     setDragging(false)
     onDragChange?.(false)
@@ -172,13 +175,23 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
     else settle()
   }
 
+  function pointerCancel(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (protectActivePointer && gesture.current?.id !== event.pointerId) return
+    gesture.current = null
+    suppressClick.current = true
+    setDragging(false)
+    onDragChange?.(false)
+    settle()
+  }
+
   return (
     <dialog ref={dialog} className="card-preview-layer motion-preview" aria-label={label}
       onCancel={(event) => { event.preventDefault(); dismiss() }}
       onClick={(event) => { if (event.target === event.currentTarget) dismiss() }}>
       <button type="button" ref={card} className={`card-preview ${playable ? 'playable' : 'blocked'}${dragging ? ' dragging' : ''}`}
         aria-label={label} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
-        onPointerCancel={() => { gesture.current = null; suppressClick.current = true; setDragging(false); onDragChange?.(false); settle() }}
+        onPointerCancel={pointerCancel}
+        onLostPointerCapture={protectActivePointer ? pointerCancel : undefined}
         onClick={(event) => {
           if (event.detail === 0 || !suppressClick.current) {
             if (playable) onConfirm(event.detail === 0)
@@ -195,13 +208,14 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
 
 type HandDragOptions = {
   enabled: boolean
+  protectActivePointer?: boolean
   onTap: () => void
   onDrop?: Drop
   onDragChange?: (active: boolean) => void
 }
 
 // Bind these handlers to a hand card to support both tapping and dragging it.
-export function useHandCardDrag({ enabled, onTap, onDrop, onDragChange }: HandDragOptions) {
+export function useHandCardDrag({ enabled, protectActivePointer = false, onTap, onDrop, onDragChange }: HandDragOptions) {
   const gesture = useRef<{ x: number; y: number; id: number; source: HTMLButtonElement; rect: DOMRect; angle: number; moved: boolean } | null>(null)
   const ghost = useRef<{ layer: HTMLDivElement; card: HTMLElement; animation: Animation | null; source: HTMLButtonElement; visibility: string } | null>(null)
   const suppressClick = useRef(false)
@@ -239,6 +253,7 @@ export function useHandCardDrag({ enabled, onTap, onDrop, onDragChange }: HandDr
 
   function onPointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (!event.isPrimary || event.button !== 0) return
+    if (protectActivePointer && gesture.current) return
     clearGhost()
     suppressClick.current = false
     const source = event.currentTarget
@@ -297,6 +312,7 @@ export function useHandCardDrag({ enabled, onTap, onDrop, onDragChange }: HandDr
 
   function onPointerUp(event: ReactPointerEvent<HTMLButtonElement>) {
     const start = gesture.current
+    if (protectActivePointer && (!start || start.id !== event.pointerId)) return
     gesture.current = null
     if (!start || start.id !== event.pointerId || !start.moved) return
     onDragChange?.(false)
@@ -305,7 +321,8 @@ export function useHandCardDrag({ enabled, onTap, onDrop, onDragChange }: HandDr
     else returnGhost()
   }
 
-  function onPointerCancel() {
+  function onPointerCancel(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (protectActivePointer && gesture.current?.id !== event.pointerId) return
     gesture.current = null
     onDragChange?.(false)
     suppressClick.current = true
@@ -315,6 +332,7 @@ export function useHandCardDrag({ enabled, onTap, onDrop, onDragChange }: HandDr
   return {
     'data-hand-drag': enabled || undefined,
     onPointerDown, onPointerMove, onPointerUp, onPointerCancel,
+    onLostPointerCapture: protectActivePointer ? onPointerCancel : undefined,
     onClick: (event: ReactMouseEvent<HTMLButtonElement>) => {
       if (event.detail === 0 || !suppressClick.current) onTap()
       suppressClick.current = false
