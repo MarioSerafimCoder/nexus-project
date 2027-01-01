@@ -95,7 +95,7 @@ function VectorCardArt({ card }: { card: Card }) {
         <path d="m0-38 12 32 25 18-37 24-13-30-25 4m25-4 13-44 12 32-12 42" fill="none" />
       </>}
     </g>
-    <g fill="none" stroke={light} opacity=".45" strokeWidth="1">
+    <g className="aethra-vector-trim" fill="none" stroke={light} opacity=".45" strokeWidth="1">
       <path d="M8 22V8h15m174 0h15v14M8 118v14h15m174 0h15v-14" />
       <path d={card.kind === 'scenario' ? 'M25 110Q110-25 195 110' : 'M25 124Q110 108 195 124'} />
     </g>

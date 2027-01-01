@@ -14,3 +14,30 @@
 .aethra-game .card-preview .card-type { color: var(--aethra-accent, #d5b779) }
 .aethra-game .in-match .hand-card.playable { border-color: #dfd29b; box-shadow: 0 0 10px #f3d68755, 0 8px 15px #000a }
 .aethra-game .in-match .hand-card .cost, .aethra-game .card-preview .cost { background: radial-gradient(circle at 35% 25%, #efe0ae, #a98a4e); border-color: #e0c998; color: #172133; text-shadow: none }
+
+/* The PNG is the only frame. Unillustrated Neutrals retain the prototype frame. */
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro'])) {
+  padding: 0; border: 0; outline: none; background: transparent;
+  box-shadow: none; border-radius: 4%;
+}
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro']))::before {
+  inset: 0; background-size: 100% 100%; opacity: 1;
+}
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro']))::after { display: none }
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro'])) .aethra-vector-trim { display: none }
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro'])) .cost {
+  left: 1.5%; top: .5%; width: 22%; height: 15%; padding: 0;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  color: #f6e4b3; text-shadow: 0 1px 3px #000, 0 0 5px #000;
+}
+.aethra-game .card-preview:has([data-frame]:not([data-frame='neutro'])) .preview-copy { margin: 0 4% 4%; padding: 10px 6px 6px; border: 0; box-shadow: none }
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro'])) :is(.preview-art, .hand-art) { background: transparent }
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro'])) :is(.preview-art, .hand-art) .aethra-card-art { position: absolute; inset: 3% 4%; width: auto; height: auto; border-radius: 5px }
+.aethra-game .in-match .ag-hand-card:has([data-frame]:not([data-frame='neutro'])) .hand-copy,
+.hand-drag-layer .ag-hand-card:has([data-frame]:not([data-frame='neutro'])) .hand-copy { margin-inline: 5%; margin-bottom: 5% }
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro'])).playable { filter: drop-shadow(0 0 5px #d4e5b566) }
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card):has([data-frame]:not([data-frame='neutro'])):focus-visible { filter: drop-shadow(0 0 3px #b7f4ff55) }
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card):has([data-frame]:not([data-frame='neutro'])).blocked { filter: saturate(.55) brightness(.8) }
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card):has([data-frame]:not([data-frame='neutro'])).blocked:focus-visible { filter: saturate(.55) brightness(.8) drop-shadow(0 0 3px #b7f4ff55) }
+
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card):has([data-frame]:not([data-frame='neutro'])):focus-visible :is(.preview-copy strong, .hand-copy strong) { text-decoration: underline; text-decoration-color: #b7f4ff; text-underline-offset: .15em }

@@ -27,6 +27,8 @@ Mantenha transparência real nos PNGs de logotipo, personagens e Heróis. As mol
 
 `cardVisual(id)` devolve a arte registrada ou `undefined`. Cartas sem entrada continuam com a ilustração SVG do protótipo; o componente também usa essa alternativa quando a imagem não carrega. Não cadastre uma imagem arbitrária só para esconder a ausência de arte final.
 
+Quando existe moldura PNG, ela é o único contorno decorativo da carta na mão, leitura e clone de arrasto. Não adicionar borda CSS, anéis rígidos ou cantos ornamentais do SVG por trás. O custo é apenas texto sobre o medalhão da própria moldura. Preservar a imagem inteira e recuar a janela da ilustração, em vez de ampliar o PNG e cortar seus ornamentos. Foco e disponibilidade usam brilho; cartas Neutras sem moldura PNG conservam o contorno alternativo.
+
 ## Valores editáveis separados da imagem
 
 O ponto único dos dados é `src/game/aethra/cards.ts`: `name`, `kind`, `timbre`, `cost`, `attack`, `health`, `durability`, `text` e `convergence`. Nome, custo e atributos são renderizados a partir desse catálogo, sem números pintados no PNG. A arte usa o mesmo ID estável no registro visual; mudar o nome não exige renomear arquivos. Uma nova carta ainda precisa ser incluída e validada nos baralhos apropriados. Alterações de regras ou valores exigem uma etapa própria de testes de motor e equilíbrio.
