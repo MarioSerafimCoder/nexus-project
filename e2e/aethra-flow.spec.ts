@@ -36,23 +36,26 @@ test.beforeEach(async ({ page }) => {
 
 async function traceAttacks(page: Page) {
   await page.addInitScript(() => {
-    const trace: { text: string; time: number }[] = []
+    const trace: { source: string; target: string | null; time: number }[] = []
     ;(window as Window & { aethraFlowTrace?: typeof trace }).aethraFlowTrace = trace
     new MutationObserver(() => {
-      const text = document.querySelector('.ag-opponent-current')?.textContent?.trim() ?? ''
-      if (text.includes('A IA atacou') && trace.at(-1)?.text !== text) trace.push({ text, time: performance.now() })
-    }).observe(document, { childList: true, subtree: true, characterData: true })
+      const source = document.querySelector<HTMLElement>('.ag-foe-source')?.dataset.combatAnchor
+      const target = document.querySelector<HTMLElement>('.ag-foe-target')?.dataset.combatAnchor ?? null
+      if (source && trace.at(-1)?.source !== source) trace.push({ source, target, time: performance.now() })
+    }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
   })
 }
 
 async function attackInterval(page: Page) {
   const trace = await page.evaluate(() => (window as Window & {
-    aethraFlowTrace?: { text: string; time: number }[]
+    aethraFlowTrace?: { source: string; target: string | null; time: number }[]
   }).aethraFlowTrace ?? [])
-  const first = trace.find(event => event.text.includes('A IA atacou'))
-  const second = trace.find(event => event.text.includes('A IA atacou') && event.text !== first?.text)
+  const first = trace[0]
+  const second = trace.find(event => event.source !== first?.source)
   expect(first).toBeDefined()
   expect(second).toBeDefined()
+  expect(first?.target).toBe('player-core')
+  expect(second?.target).toBe('player-core')
   return second!.time - first!.time
 }
 
@@ -60,22 +63,16 @@ test('a IA explica cada ataque em sequência e mantém o histórico na vez do jo
   await traceAttacks(page)
   await resume(page, attackMatch())
   const feed = page.getByRole('region', { name: 'Ações da IA' })
-  const current = feed.locator('.ag-opponent-current')
-  await expect(current).toContainText('A IA atacou')
-  await expect(current).toContainText(/Alvo:.*herói/i)
-  await expect(current).toContainText(/PV|vida/i)
-  const first = await current.textContent()
-
-  // The first action should stay readable while the second is pending.
-  await page.waitForTimeout(600)
-  expect(await current.textContent()).toBe(first)
+  await expect(feed).toHaveCSS('position', 'absolute')
+  await expect(page.locator('.ag-foe-source')).toBeAttached()
+  await expect(page.locator('.ag-foe-target')).toHaveAttribute('data-combat-anchor', 'player-core')
   await expect(page.getByRole('button', { name: 'Encerrar turno' })).toBeEnabled({ timeout: 15_000 })
   const saved = await savedMatch(page)
   expect(saved.active).toBe('player')
   expect(saved.sides.player.health).toBe(15)
-  expect(await attackInterval(page)).toBeGreaterThanOrEqual(1200)
+  expect(await attackInterval(page)).toBeGreaterThanOrEqual(750)
 
-  const history = feed.locator('details')
+  const history = feed.locator('details.ag-opponent-history')
   await activate(history.locator('summary'))
   await expect(history).toContainText('Histórico da IA')
   await expect(history).toContainText(getCard('L06').name)
@@ -90,14 +87,14 @@ test('ritmo rápido com animação preserva tempo de leitura', async ({ page }) 
   await traceAttacks(page)
   await resume(page, attackMatch())
   await expect(page.getByRole('button', { name: 'Encerrar turno' })).toBeEnabled({ timeout: 15_000 })
-  expect(await attackInterval(page)).toBeGreaterThanOrEqual(750)
+  expect(await attackInterval(page)).toBeGreaterThanOrEqual(400)
   expect((await savedMatch(page)).sides.player.health).toBe(15)
 })
 
 test('pausar a IA impede a próxima ação e retomar conclui o turno', async ({ page }) => {
   await resume(page, attackMatch())
   const feed = page.getByRole('region', { name: 'Ações da IA' })
-  await expect(feed.locator('.ag-opponent-current')).toContainText('A IA atacou')
+  await expect(page.locator('.ag-foe-source')).toBeAttached()
   await activate(feed.getByRole('button', { name: 'Pausar IA' }))
   await expect(feed.getByRole('button', { name: 'Retomar IA' })).toBeVisible()
   const paused = await savedMatch(page)
@@ -116,8 +113,7 @@ test('retomar uma partida salva não repete ataques já resolvidos', async ({ pa
   match.sides.opponent.board[1]!.ready = false
   match.sides.player.health = 16
   await resume(page, match)
-  const current = page.getByRole('region', { name: 'Ações da IA' }).locator('.ag-opponent-current')
-  await expect(current).toContainText('A IA atacou')
+  await expect(page.locator('.ag-foe-source')).toBeAttached()
   await expect.poll(async () => (await savedMatch(page)).sides.player.health).toBe(15)
   await page.reload()
   await activate(page.getByRole('button', { name: 'Continuar partida' }))
@@ -131,10 +127,9 @@ test('a IA explica uma ação sem dano', async ({ page }) => {
   match.sides.opponent.energy = 8
   match.sides.opponent.capacity = 8
   await resume(page, match)
-  const current = page.getByRole('region', { name: 'Ações da IA' }).locator('.ag-opponent-current')
-  await expect(current).toContainText('A IA equipou')
-  await expect(current).toContainText(getCard('A01').name)
-  await expect(current).toContainText(/durabilidade|equipamento|arma/i)
   await expect(page.getByRole('button', { name: 'Encerrar turno' })).toBeEnabled({ timeout: 15_000 })
   expect((await savedMatch(page)).sides.opponent.weapon?.card).toBe('A01')
+  const history = page.getByRole('region', { name: 'Ações da IA' }).locator('details.ag-opponent-history')
+  await activate(history.locator('summary').first())
+  await expect(history).toContainText('A IA equipou ' + getCard('A01').name)
 })

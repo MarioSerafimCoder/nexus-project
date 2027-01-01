@@ -26,8 +26,8 @@ type ConvergenceChoice = { hand: number; options: Play[] }
 type Forecast = { short: string; label: string }
 type Draw = { side: Side; index: number }
 type Impact = { rect: DOMRect; kind: 'damage' | 'heal' | 'deploy' | 'other'; amount: number; defeated?: boolean; cardId?: string }
-type Visual = { kind: 'attack' | 'cast' | 'deploy' | 'end'; source: DOMRect | null; cardId?: string; impacts: Impact[]; lead?: number; tempo?: number }
-type Combat = { before: Match; visual: Visual; landed: boolean }
+type Visual = { kind: 'attack' | 'cast' | 'deploy' | 'end'; source: DOMRect | null; target?: DOMRect; cardId?: string; impacts: Impact[]; lead?: number; tempo?: number }
+type Combat = { before: Match; visual: Visual; landed: boolean; foeCue?: { source?: string; target?: string; modifiers: Record<string, string> } }
 const sides: Side[] = ['opponent', 'player']
 const anchor = (t: Target) => t.side + '-' + (t.slot ?? 'core')
 const sameTarget = (a: Target | undefined, b: Target) => a?.side === b.side && a.slot === b.slot
@@ -163,7 +163,10 @@ function HandCard({ id, cost, hand, offset, playable, selected, drawing, instanc
 }) {
   const card = getCard(id)
   const drag = useHandCardDrag({ enabled: canDrag && !drawing, protectActivePointer: true, onTap, onDrop, onDragChange })
-  const fan = { '--card-tilt': offset * 2.2 + 'deg', '--card-drop': Math.abs(offset) * 3 + 'px' } as CSSProperties
+  const fan = {
+    '--card-tilt': offset * 2.2 + 'deg', '--card-drop': Math.abs(offset) * 3 + 'px',
+    '--mobile-card-tilt': offset * 3 + 'deg', '--mobile-card-drop': Math.abs(offset) * 4 + 'px',
+  } as CSSProperties
   return <button type="button" data-draw-hand={'player-' + hand} data-hand-instance={instance}
     data-draw-pending={drawing || undefined} className={'hand-card ag-hand-card ' + (playable ? 'playable' : 'blocked') + (selected ? ' preview-open' : '')}
     style={fan} {...drag} aria-label={card.name + ', custo ' + cost + '. ' + cardText(card)}>
@@ -201,13 +204,14 @@ function CardPreview({ preview, playable, cost, reason, payment, targetSummary, 
     </span>
   </PreviewMotion>
 }
-function Core({ side, match, target, forecast, blocked, canAttack, onClick, onRead }: {
+function Core({ side, match, target, forecast, blocked, canAttack, onClick, onRead, cue }: {
   side: Side; match: Match; target: boolean; forecast?: Forecast; blocked?: number; canAttack: boolean; onClick: (keyboard: boolean) => void; onRead: () => void
+  cue?: string
 }) {
   const p = match.sides[side], card = getCard(p.hero)
   const equipment = p.weapon ? getCard(p.weapon.card) : null
   return <div className="core-center ag-core-wrap">
-    <button type="button" className={'core ' + side + (target ? ' target' : '')} data-combat-anchor={side + '-core'}
+    <button type="button" className={'core ' + side + (target ? ' target' : '') + (cue ? ' ' + cue : '')} data-combat-anchor={side + '-core'}
       aria-label={card.name + ', ' + p.health + ' de vida' + (equipment && p.weapon ? `, ${equipment.name}, durabilidade ${p.weapon.durability}` : '') + (target ? ', alvo válido' : '') +
         (blocked ? ', protegido na coluna ' + blocked : '') + (forecast ? '. ' + forecast.label : '')}
       onClick={event => onClick(event.detail === 0)}>
@@ -259,7 +263,9 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
     const hand = handRef.current
     const card = hand?.querySelector<HTMLElement>('.hand-card')
     if (!hand || !card) return
-    hand.scrollBy({ left: direction * (card.offsetWidth + 8), behavior: isReducedMotion() ? 'instant' : 'smooth' })
+    const next = card.nextElementSibling as HTMLElement | null
+    const step = next ? Math.max(1, next.offsetLeft - card.offsetLeft) : card.offsetWidth
+    hand.scrollBy({ left: direction * step, behavior: isReducedMotion() ? 'instant' : 'smooth' })
   }
   const positions = useRef<{ id: number; rect: DOMRect }[] | null>(null)
   const timers = useRef<number[]>([])
@@ -354,8 +360,8 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
           handRef.current?.querySelectorAll<HTMLElement>('.hand-card')[action.hand]?.getBoundingClientRect() ?? null
         : drawDeck(side)) : null
     const kind = action.kind === 'play' ? (cardId && getCard(cardId).kind === 'unit' ? 'deploy' : 'cast') : action.kind
-    if (action.kind !== 'end' && action.target) {
-      const destination = rectFor(action.target)
+    const destination = action.kind !== 'end' && action.target ? rectFor(action.target) : null
+    if (destination) {
       const targetIndex = destination ? impacts.findIndex(i => i.rect.left === destination.left && i.rect.top === destination.top) : -1
       if (targetIndex > 0) impacts.unshift(impacts.splice(targetIndex, 1)[0]!)
     }
@@ -372,10 +378,25 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
     setMatch(after); setDraw(newDraws)
     if (kind !== 'end' && (cardId || impacts.length)) {
       const reduced = isReducedMotion()
-      setCombat({ before, visual: { kind, source, cardId, impacts, lead, tempo }, landed: reduced })
+      const modifiers: Record<string, string> = {}
+      if (side === 'opponent') for (const owner of sides) {
+        for (let slot = 0; slot < SLOT_COUNT; slot++) {
+          const old = before.sides[owner].board[slot], next = after.sides[owner].board[slot]
+          if (!old || !next || old.card !== next.card) continue
+          const delta = unitAttack(next) - unitAttack(old)
+          if (delta) modifiers[anchor({ side: owner, slot })] = (delta > 0 ? '+' : '−') + Math.abs(delta) + ' ATQ'
+        }
+      }
+      const foeCue = side === 'opponent' ? {
+        source: action.kind === 'attack' ? anchor({ side, slot: action.slot }) : undefined,
+        target: action.kind !== 'end' && action.target ? anchor(action.target) : action.kind === 'play' && action.slot !== undefined
+          ? anchor({ side, slot: action.slot }) : undefined,
+        modifiers,
+      } : undefined
+      setCombat({ before, visual: { kind, source, target: destination ?? undefined, cardId, impacts, lead, tempo }, landed: reduced, foeCue })
       if (!reduced) timers.current.push(window.setTimeout(() => setCombat(c => c && { ...c, landed: true }), Math.round(IMPACT_AT * tempo) + lead))
       timers.current.push(window.setTimeout(() => { setCombat(null); busy.current = false; timers.current = [] },
-        reduced ? REDUCED_DURATION : Math.round(COMBAT_DURATION * tempo) + lead))
+        reduced ? (side === 'opponent' ? 550 : REDUCED_DURATION) : Math.round(COMBAT_DURATION * tempo) + lead))
     } else busy.current = false
   }
   useEffect(() => {
@@ -551,7 +572,9 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
     const forecast = forecastFor(target)
     const blocked = side === 'opponent' && selection?.kind === 'attack' && selection.slot !== null &&
       !canAttackHero(match, 'player', selection.slot) ? selection.slot + 1 : undefined
-    return <Core side={side} match={display} target={Boolean(forecast)} forecast={forecast} blocked={blocked} canAttack={canAttack}
+    const cue = combat?.foeCue?.target === anchor(target) ? 'ag-foe-target' :
+      combat?.foeCue?.source === anchor(target) ? 'ag-foe-source' : undefined
+    return <Core side={side} match={display} target={Boolean(forecast)} forecast={forecast} blocked={blocked} canAttack={canAttack} cue={cue}
       onClick={keyboard => {
         if (chooseTarget(target, keyboard)) return
         if (canAttack) {
@@ -568,10 +591,13 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
         const ready = side === 'player' && actions.some(a => a.kind === 'attack' && a.slot === slot)
         const forecast = forecastFor(target)
         const valid = Boolean(forecast), selected = side === 'player' && selection?.kind === 'attack' && selection.slot === slot
+        const cue = combat?.foeCue?.target === anchor(target) ? ' ag-foe-target' :
+          combat?.foeCue?.source === anchor(target) ? ' ag-foe-source' : ''
+        const modifier = combat?.foeCue?.modifiers[anchor(target)]
         return <div key={slot} className="ag-slot-container">
           <button type="button" className={'slot ag-slot-main ' + side + (unit ? ' occupied' : '') +
             (ready ? ' ready' : '') + (valid ? ' target' : '') + (selected ? ' selected' : '') +
-            (unit && !unit.ready ? ' spent' : '')}
+            (unit && !unit.ready ? ' spent' : '') + cue}
             data-combat-anchor={anchor(target)} aria-label={(card ? card.name + ', posição ' + (slot + 1) : 'Posição ' + (slot + 1)) +
               (valid ? ', alvo válido. ' + forecast?.label : '')}
             aria-pressed={ready ? selected : undefined}
@@ -590,6 +616,7 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
             </> : <span className="slot-cross" aria-hidden="true">{valid ? '＋ ' : ''}{slot + 1}</span>}
           </button>
           {forecast && <span className="ag-target-forecast" aria-hidden="true">{forecast.short}</span>}
+          {modifier && <span className="ag-foe-modifier" aria-hidden="true">{modifier}</span>}
           {unit && ready && <button className="ag-slot-read" type="button" aria-label={'Ler ' + card?.name}
             onClick={() => read(unit.card, '[data-combat-anchor="' + anchor(target) + '"]', undefined, target)}>i</button>}
         </div>
@@ -651,10 +678,10 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
             </div>
             {hero('opponent')}<Deck side="opponent" />
           </div>
-          <OpponentFeed history={opponentHistory} active={match.active === 'opponent' && !match.finished}
-            paused={aiPaused} onPause={() => setAiPaused(paused => !paused)} />
-          <div className="battlefield" aria-busy={Boolean(combat)}>
-            {sides.map(side => <div key={side} className={'field-row ' + side} inert={display.finished && !inspectingResult}>
+          <div className="battlefield">
+            <OpponentFeed history={opponentHistory} active={match.active === 'opponent' && !match.finished} cueVisible={Boolean(combat?.foeCue)}
+              paused={aiPaused} onPause={() => setAiPaused(paused => !paused)} />
+            {sides.map(side => <div key={side} className={'field-row ' + side} aria-busy={Boolean(combat)} inert={display.finished && !inspectingResult}>
               {side === 'player' && <div className="midline"><span className="mark"><span /></span>
                 {scenario && <details className="ag-scenario"><summary>
                   <span className="ag-scenario-art" aria-hidden="true"><AethraCardArt card={scenario} /></span>{scenario.name}</summary>
@@ -693,7 +720,7 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
                 {selectionPayment.convergence ? ' · ' + selectionPayment.convergence : ''}
                 {selectionPayment.effects ? ' · ' + selectionPayment.effects : ''}</span>}</span>
             {selection && <button type="button" onClick={cancelChoice}>Cancelar</button>}</div>}
-          {player.hand.length > 2 && <div className="ag-hand-navigation" aria-label="Navegação da mão">
+          {player.hand.length > 2 && (handScroll.previous || handScroll.next) && <div className="ag-hand-navigation" aria-label="Navegação da mão">
             <span>Mão · {player.hand.length} cartas</span>
             <div>
               <button type="button" aria-label="Cartas anteriores" disabled={!handScroll.previous} onClick={() => moveHand(-1)}>←</button>

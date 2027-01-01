@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { createMatch } from '../src/game/aethra/engine.ts'
 
-test('mão estreita mantém cartas legíveis e permite navegar sem cobrir a seleção', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+test('mão móvel em leque mantém cartas acessíveis e permite navegar sem cobrir a seleção', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
   const match = createMatch(() => .25, { first: 'player' })
   match.sides.player.hand = ['F02', 'L03', 'L04', 'A02', 'C02', 'L05', 'F03']
   match.sides.player.board[0] = { card: 'L01', health: 3, ready: true, modifiers: [] }
@@ -14,7 +14,27 @@ test('mão estreita mantém cartas legíveis e permite navegar sem cobrir a sele
   const first = hand.locator('.ag-hand-card').first()
   const second = hand.locator('.ag-hand-card').nth(1)
   const a = await first.boundingBox(), b = await second.boundingBox()
-  expect(a && b && b.x >= a.x + a.width).toBeTruthy()
+  expect(a && b && b.x > a.x && b.x < a.x + a.width).toBeTruthy()
+  const angles = await hand.locator('.ag-hand-card').evaluateAll(cards => cards.map(card => {
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(card).transform)
+    return Math.atan2(matrix.b, matrix.a)
+  }))
+  expect(angles[0]).toBeLessThan(0)
+  expect(angles.at(-1)!).toBeGreaterThan(0)
+  const touchPoint = await first.evaluate(card => {
+    const rect = card.getBoundingClientRect()
+    for (let y = Math.max(0, rect.top + 16); y < Math.min(innerHeight, rect.bottom - 12); y += 4) {
+      for (let x = Math.max(0, rect.left + 8); x < Math.min(innerWidth, rect.right - 8); x += 4) {
+        if (document.elementFromPoint(x, y)?.closest('.ag-hand-card') === card) return { x, y }
+      }
+    }
+    return null
+  })
+  expect(touchPoint).not.toBeNull()
+  if (test.info().project.use.hasTouch) await page.touchscreen.tap(touchPoint!.x, touchPoint!.y)
+  else await page.mouse.click(touchPoint!.x, touchPoint!.y)
+  await expect(page.locator('.card-preview')).toBeVisible()
+  await page.getByRole('button', { name: 'Fechar', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Cartas anteriores' })).toBeDisabled()
   await page.getByRole('button', { name: 'Próximas cartas' }).click()
   await expect.poll(() => hand.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)

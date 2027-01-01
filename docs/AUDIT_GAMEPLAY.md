@@ -16,17 +16,14 @@ node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/ae
 
 Na versão auditada, a IA Normal realizou 436 ações em 148 turnos encerrados. As ações incluem as de um eventual turno final sem encerramento. Houve 160 cartas jogadas sem alteração imediata de PV dos dois Heróis ou dos Lacaios do jogador. Essa medida inclui efeitos úteis em outros atributos e no campo da IA. A maior sequência chegou a 7 ações na dificuldade Normal e 8 na Difícil.
 
-## Ajustes de apresentação
+## Apresentação atual
 
-- O painel identifica a ação da IA, a carta ou atacante, o alvo e as mudanças públicas de PV, ataque, equipamento, Reserva e efeitos de turno. A regra de armas e cenários aparece junto da jogada. Outras regras ficam disponíveis ao abrir o detalhe da carta.
-- A próxima ação aguarda uma janela de leitura proporcional ao texto. A janela normal vai de 1,3 a 4,5 segundos e a rápida de 0,85 a 2,2 segundos. A animação ocorre dentro dessa janela sempre que possível. O movimento reduzido mantém o tempo de leitura.
-- O jogador pode pausar e retomar a IA. O histórico conserva os oito eventos mais recentes e acompanha a partida salva. Ao retomar um turno da IA, a última ação pública recebe uma nova janela de leitura. Cartas ocultas não são identificadas no histórico.
-- A retomada de uma partida evita repetir a distribuição inicial. As regras, os valores das cartas e a escolha de ações da IA permanecem iguais.
+- A arena mantém a arte visível, com posições vazias discretas e destaques na origem e no alvo. Ataques usam trajetória e impacto, e feitiços mostram um selo breve. Os valores alterados aparecem junto à peça.
+- O histórico e a pausa ficam em controles opcionais. O status acessível mantém os detalhes disponíveis para leitores de tela.
+- O intervalo mínimo por ação varia com o tipo e a quantidade de efeitos. Na velocidade normal, vai de 850 a 1.305 ms e na rápida de 520 a 815 ms. Animações mais longas ainda precisam terminar antes da próxima ação.
+- No celular, a mão forma um leque. Quando as cartas excedem a largura disponível, a mão pode ser deslizada ou navegada pelos controles.
+- A retomada preserva a partida e o histórico. As regras, os valores das cartas e a escolha de ações da IA permanecem iguais.
 
 ## Verificação e limites
 
-Os testes automatizados cobrem explicações de ataques e ações sem dano, sequência, pausa, retomada e informações ocultas. As verificações de interface incluem Chromium desktop e móvel e WebKit iPhone emulado. As telas foram inspecionadas em dimensões móveis e desktop.
-
-Nesta revisão, `npm test` passou com 79 testes e `npm run build` concluiu sem erros. A suíte Playwright passou com 194 testes e 19 casos ignorados conforme a configuração dos projetos.
-
-As janelas são estimativas de leitura. A velocidade adequada para diferentes pessoas ainda precisa ser avaliada em partidas com jogadores reais, especialmente em celulares e com leitores de tela.
+Os testes cobrem sequência, pausa, retomada, informações ocultas, alvos e a mão móvel. A interface foi verificada em Chromium e WebKit emulados e em desktop. A percepção de fluidez em aparelhos físicos ainda precisa de avaliação com jogadores.

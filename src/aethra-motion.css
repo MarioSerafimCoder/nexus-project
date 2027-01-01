@@ -12,12 +12,6 @@
   object-fit: cover;
 }
 
-.motion-layer .motion-reveal .aethra-card-art {
-  height: auto;
-  aspect-ratio: 220 / 140;
-  border-radius: 4px;
-}
-
 .motion-layer .motion-remains .motion-skull { z-index: 1 }
 
 .motion-layer .motion-deploy,
@@ -34,36 +28,123 @@
 }
 .aethra-game .draw-card-back::before, .aethra-game .draw-card-back::after { content: none }
 
-html[data-reduced-motion='true'] .motion-layer .motion-reveal {
-  animation: none;
-  transform: translateY(-50%);
-}
-
 html[data-reduced-motion='true'] .motion-layer .motion-number {
   animation: none;
   transform: translateY(-10px);
 }
 
-/* Keep the spell reveal within the visible area on short screens. */
-.motion-layer .motion-reveal {
-  left: max(9px, env(safe-area-inset-left, 0px));
-  overflow-wrap: anywhere;
-  max-width: calc(100vw - max(9px, env(safe-area-inset-left, 0px)) - max(9px, env(safe-area-inset-right, 0px)));
+/* Aethra's motion stays on the board. The classic game's effects are unchanged. */
+.aethra-motion { --aethra-fx: #a8eaff; --aethra-glow: #53c7ff }
+.aethra-motion[data-timbre='Térmico'] { --aethra-fx: #ffd19a; --aethra-glow: #f88a52 }
+.aethra-motion[data-timbre='Cinético'] { --aethra-fx: #a2ffdd; --aethra-glow: #44d7aa }
+.aethra-motion[data-timbre='Elétrico'] { --aethra-fx: #ded1ff; --aethra-glow: #a48aff }
+.aethra-motion[data-timbre='Vibracional'] { --aethra-fx: #ffe0a1; --aethra-glow: #d49c46 }
+.aethra-motion[data-timbre='Luminoso'] { --aethra-fx: #fff5cb; --aethra-glow: #e6c86d }
+
+.aethra-cast-sigil {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--aethra-glow);
+  box-shadow: 0 0 9px var(--aethra-glow), 0 0 22px color-mix(in srgb, var(--aethra-glow) 60%, transparent);
+  animation: aethra-sigil var(--motion-reveal-duration) cubic-bezier(.2,.7,.25,1) both;
+  pointer-events: none;
 }
-@media (max-height: 600px) {
-  .motion-layer .motion-reveal {
-    top: 50%;
-    width: min(52vw, 200px);
-    max-height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px)));
-    gap: 3px;
-    padding: 4px;
+.aethra-cast-sigil .aethra-card-art { border-radius: 50%; overflow: hidden }
+@keyframes aethra-sigil {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.55) rotate(-14deg) }
+  18%, 42% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0) }
+  68% { opacity: .65; transform: translate(-50%, -50%) scale(.82) }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.45) }
+}
+
+.aethra-motion .motion-attacker {
+  animation: aethra-strike var(--motion-duration) linear both;
+  box-shadow: inset 0 0 0 2px var(--aethra-fx);
+  filter: drop-shadow(0 5px 7px #0009);
+}
+@keyframes aethra-strike {
+  0% { transform: translate3d(0, 0, 0) scale(1); animation-timing-function: cubic-bezier(.3,.7,.35,1) }
+  9% { transform: translate3d(calc(var(--motion-dx) * -.035), calc(var(--motion-dy) * -.035), 0) rotate(calc(var(--aethra-lean) * -3deg)) scale(1.045); animation-timing-function: cubic-bezier(.38,0,.78,.45) }
+  24% { transform: translate3d(calc(var(--motion-dx) * .54 + var(--aethra-arc-x)), calc(var(--motion-dy) * .54 + var(--aethra-arc-y)), 0) rotate(calc(var(--aethra-lean) * 3deg)) scale(1.025); animation-timing-function: cubic-bezier(.2,.65,.32,1) }
+  37.14% { transform: translate3d(var(--motion-dx), var(--motion-dy), 0) rotate(calc(var(--aethra-lean) * 2deg)) scale(.98) }
+  41% { transform: translate3d(var(--motion-dx), var(--motion-dy), 0) rotate(calc(var(--aethra-lean) * 2deg)) scale(.98); animation-timing-function: cubic-bezier(.18,.72,.3,1) }
+  62% { transform: translate3d(calc(var(--motion-dx) * .47 + var(--aethra-arc-x)), calc(var(--motion-dy) * .47 + var(--aethra-arc-y)), 0) rotate(calc(var(--aethra-lean) * -2deg)) scale(1.015); animation-timing-function: cubic-bezier(.25,.7,.35,1) }
+  100% { transform: translate3d(0, 0, 0) rotate(0) scale(1) }
+}
+.aethra-motion .motion-attacker::after, .aethra-motion .motion-deploy::after { border-width: 2px; border-color: var(--aethra-fx) }
+
+.aethra-motion .motion-deploy {
+  animation-name: aethra-deploy;
+  animation-timing-function: linear;
+}
+@keyframes aethra-deploy {
+  0% {
+    transform: translate3d(var(--origin-x), var(--origin-y), 0) scale(var(--origin-scale-x), var(--origin-scale-y));
+    opacity: .95; animation-timing-function: cubic-bezier(.25,.55,.35,1);
   }
-  .motion-layer .motion-reveal .aethra-card-art {
-    height: clamp(30px, 15dvh, 82px);
-    aspect-ratio: auto;
+  35% {
+    transform: translate3d(calc(var(--origin-x) * .42), calc(var(--origin-y) * .42 - 12px), 0)
+      scale(calc(var(--origin-scale-x) * .42 + .58), calc(var(--origin-scale-y) * .42 + .58)) rotate(-2deg);
+    opacity: 1; animation-timing-function: cubic-bezier(.35,0,.55,1);
   }
-  .motion-layer .motion-reveal > span:last-child {
-    font-size: clamp(10px, 2.8vw, 13px);
-    line-height: 1.18;
-  }
+  62.9% { transform: translate3d(0,0,0) scale(1); opacity: 1 }
+  73% { transform: translate3d(0,2px,0) scale(1.025,.97); opacity: .9 }
+  100% { transform: translate3d(0,0,0) scale(1); opacity: 0 }
+}
+
+.aethra-motion .motion-projectile {
+  width: 10px;
+  height: 10px;
+  background: var(--aethra-fx);
+  box-shadow: 0 0 8px var(--aethra-fx), 0 0 16px var(--aethra-glow);
+  animation-name: aethra-projectile;
+  animation-timing-function: cubic-bezier(.3,.05,.72,1);
+}
+.aethra-motion .motion-projectile::before {
+  width: 28px;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--aethra-fx));
+}
+@keyframes aethra-projectile {
+  0% { transform: translate(-50%, -50%) scale(.35); opacity: 0 }
+  16% { opacity: 1 }
+  52% { transform: translate(calc(var(--motion-dx) * .5 + var(--aethra-arc-x) - 50%), calc(var(--motion-dy) * .5 + var(--aethra-arc-y) - 50%)) scale(1); opacity: 1 }
+  100% { transform: translate(calc(var(--motion-dx) - 50%), calc(var(--motion-dy) - 50%)) scale(.75); opacity: .15 }
+}
+.aethra-motion .motion-impact.damage { --motion-color: var(--aethra-fx) }
+.aethra-motion .motion-impact.ko { --motion-color: #ff9d9f }
+.aethra-motion .motion-ring { width: 52px; height: 20px; border-width: 1px }
+.aethra-motion .motion-burst { width: 34px; height: 34px }
+.aethra-motion .motion-shard { width: 3px; height: 5px }
+.aethra-hit-streak {
+  position: absolute;
+  width: 58px;
+  height: 3px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--motion-color), #fff, transparent);
+  box-shadow: 0 0 6px var(--motion-color);
+  animation: aethra-streak calc(280ms * var(--aethra-motion-tempo, 1)) ease-out var(--motion-delay, 0ms) both;
+}
+@keyframes aethra-streak {
+  from { transform: translate(-50%,-50%) rotate(var(--motion-angle)) scale(.25); opacity: 0 }
+  20% { opacity: 1 }
+  to { transform: translate(-50%,-50%) rotate(var(--motion-angle)) scale(1.4); opacity: 0 }
+}
+.aethra-target-pulse {
+  position: fixed;
+  border-radius: 12px;
+  border: 2px solid var(--aethra-fx);
+  box-shadow: inset 0 0 12px var(--aethra-glow), 0 0 12px var(--aethra-glow);
+  animation: aethra-target-pulse calc(440ms * var(--aethra-motion-tempo, 1)) ease-out var(--pulse-delay, 0ms) both;
+}
+@keyframes aethra-target-pulse {
+  0% { opacity: 0; transform: scale(.88) }
+  24% { opacity: .9; transform: scale(1.025) }
+  100% { opacity: 0; transform: scale(1.1) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aethra-cast-sigil, .aethra-target-pulse { display: none }
 }

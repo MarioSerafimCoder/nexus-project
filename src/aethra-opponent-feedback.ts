@@ -108,9 +108,9 @@ export function opponentEvent(before: Match, after: Match, action: Action): Oppo
 }
 
 export function opponentReadingTime(event: OpponentEvent, speed: 'normal' | 'fast'): number {
-  const kind = event.cardId ? getCard(event.cardId).kind : undefined
-  const inlineRule = event.kind === 'play' && (kind === 'weapon' || kind === 'scenario') ? event.rule : undefined
-  const words = [event.title, event.detail, ...event.effects, inlineRule ?? ''].join(' ').trim().split(/\s+/).length
-  return speed === 'fast' ? Math.min(2200, Math.max(850, 450 + words * 55)) :
-    Math.min(4500, Math.max(1300, 700 + words * 95))
+  // Leave a short beat for the board to settle. Detailed rules stay available
+  // on demand, so the next move need not wait for a paragraph to be read.
+  const extra = Math.min(3, Math.max(0, event.effects.length - 2))
+  if (speed === 'fast') return (event.kind === 'play' ? 650 : 520) + extra * 55
+  return (event.kind === 'play' ? 1050 : 850) + extra * 85
 }

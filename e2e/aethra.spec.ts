@@ -35,6 +35,17 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => .25 })
 })
 
+test('configurações mostram como adicionar o site à tela de início do iPhone', async ({ page }) => {
+  await page.goto('/')
+  await activate(page.getByRole('button', { name: 'Opções e regras' }))
+  const install = page.getByRole('button', { name: 'Adicionar à Tela de Início no iPhone' })
+  await expect(install).toHaveAttribute('aria-expanded', 'false')
+  await activate(install)
+  await expect(page.getByText('No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.')).toBeVisible()
+  await activate(install)
+  await expect(install).toHaveAttribute('aria-expanded', 'false')
+})
+
 test('Aethra abre por padrão e salva a seleção de herói e deck', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Duelo de Timbres' })).toBeVisible()

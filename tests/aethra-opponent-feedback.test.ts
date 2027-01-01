@@ -27,8 +27,9 @@ test('explica bônus e alvo mesmo sem dano', () => {
   assert.match(event.detail, /posição 1/)
   assert.ok(event.effects.some(effect => effect.includes('+2 ATQ')))
   assert.ok(event.rule)
-  assert.ok(opponentReadingTime(event, 'normal') >= 1300)
-  assert.ok(opponentReadingTime(event, 'fast') <= opponentReadingTime(event, 'normal'))
+  assert.ok(opponentReadingTime(event, 'normal') >= 1050)
+  assert.ok(opponentReadingTime(event, 'normal') <= 1305)
+  assert.ok(opponentReadingTime(event, 'fast') < opponentReadingTime(event, 'normal'))
 })
 
 test('compra e início do turno não revelam a identidade das cartas ocultas', () => {

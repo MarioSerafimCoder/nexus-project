@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import AethraGame from './AethraGame.tsx'
+import InstallAppOption from './InstallAppOption.tsx'
 import type { OpponentEvent } from './aethra-opponent-feedback.ts'
 import { AethraSigil } from './AethraSigil.tsx'
 import { BRAND_VISUALS } from './aethra-visuals.ts'
@@ -151,6 +152,7 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
           <label className="as-option"><span>Encerrar turno automaticamente <small>Quando não houver mais ações legais.</small></span>
             <input type="checkbox" checked={profile.autoEnd} onChange={e => setProfile(p => ({ ...p, autoEnd: e.target.checked }))} />
           </label>
+          <InstallAppOption />
           <h3>Regras do Aethra</h3>
           <ul className="as-rules"><li>Reduza os 18 PV do Herói adversário a zero.</li>
             <li>O Ekhon cresce até 10 por turno. Até 2 não gastos ficam na Reserva para Feitiços.</li>

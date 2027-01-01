@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { createMatch, getCard } from '../src/game/aethra/engine.ts'
 
-test('revelação de feitiço permanece legível em tela horizontal baixa', async ({ page }) => {
+test('feitiço mostra a carta e o alvo sem abrir um painel durante o impacto', async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 320 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const match = createMatch(() => .25, { first: 'player' })
@@ -19,21 +19,19 @@ test('revelação de feitiço permanece legível em tela horizontal baixa', asyn
   await handCard.press('Enter')
   await page.locator('.card-preview').press('Enter')
   await page.locator('[data-combat-anchor="player-0"]').press('Enter')
-  const reveal = page.locator('.motion-reveal')
-  await expect(reveal).toBeAttached()
-  const geometry = await reveal.evaluate(element => {
-    for (const animation of element.getAnimations()) {
-      animation.pause()
-      const duration = Number(animation.effect?.getTiming().duration ?? 0)
-      animation.currentTime = duration / 2
-    }
+  const cue = page.locator('.aethra-cast-sigil')
+  await expect(cue).toBeAttached()
+  expect(await cue.evaluate(element => Boolean(element.closest('[aria-hidden="true"]')))).toBe(true)
+  await expect(page.locator('.motion-reveal')).toHaveCount(0)
+  await expect(page.locator('.aethra-target-pulse')).toBeAttached()
+  const geometry = await cue.evaluate(element => {
     const rect = element.getBoundingClientRect()
-    const text = element.lastElementChild!.getBoundingClientRect()
-    return { top: rect.top, bottom: rect.bottom, textBottom: text.bottom, width: innerWidth, height: innerHeight }
+    return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: innerWidth, height: innerHeight }
   })
   expect(geometry.top).toBeGreaterThanOrEqual(0)
   expect(geometry.bottom).toBeLessThanOrEqual(geometry.height)
-  expect(geometry.textBottom).toBeLessThanOrEqual(geometry.bottom)
+  expect(geometry.left).toBeGreaterThanOrEqual(0)
+  expect(geometry.right).toBeLessThanOrEqual(geometry.width)
 })
 
 test('fechar leitura da carta devolve o foco à mão sem jogar', async ({ page }) => {

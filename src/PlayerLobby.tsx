@@ -3,6 +3,7 @@ import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { CARDS, cardText, DECKS } from './game/cards.ts'
 import { DECK_SIZE, MAX_COPIES, validateDeck } from './game/decks.ts'
 import { DEFAULT_LOBBY_SETTINGS } from './lobby-types.ts'
+import InstallAppOption from './InstallAppOption.tsx'
 import type { Difficulty, LobbySettings } from './lobby-types.ts'
 import './lobby.css'
 
@@ -247,6 +248,7 @@ export function PlayerLobby({ deck, settings, onSaveDeck, onSettings, onPlay, on
         <label className="pl-option"><span><strong>Confirmar reinício</strong><small>Pede confirmação ao usar Reiniciar.</small></span>
           <input type="checkbox" checked={settings.confirmRestart} onChange={(event) => onSettings({ ...settings, confirmRestart: event.target.checked })} />
         </label>
+        <InstallAppOption />
         <button type="button" className="pl-outline" onClick={() => onSettings({ ...DEFAULT_LOBBY_SETTINGS })}>Restaurar padrões</button>
       </div>}
       {screen === 'deck' && <>

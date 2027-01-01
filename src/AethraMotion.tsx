@@ -13,6 +13,7 @@ export type AethraDraw = { side: Side; index: number }
 export type AethraVisual = {
   kind: 'attack' | 'cast' | 'deploy' | 'end'
   source: DOMRect | null
+  target?: DOMRect
   cardId?: string
   impacts: { rect: DOMRect; kind: 'damage' | 'heal' | 'deploy' | 'other'; amount: number; defeated?: boolean; cardId?: string }[]
   lead?: number
@@ -163,10 +164,16 @@ export function AethraCombatMotion({ visual, landed }: { visual: AethraVisual; l
   const reduced = isReducedMotion()
   const source = visual.source ? center(visual.source) : null
   const first = visual.impacts[0]
-  const destination = first ? center(first.rect) : null
+  const destination = visual.target ? center(visual.target) : first ? center(first.rect) : null
   const dx = source && destination ? destination.x - source.x : 0
   const dy = source && destination ? destination.y - source.y : 0
-  const travel = { '--motion-dx': `${dx}px`, '--motion-dy': `${dy}px`, '--motion-angle': `${Math.atan2(dy, dx)}rad` } as CSSProperties
+  const distance = Math.hypot(dx, dy)
+  const bend = Math.min(25, distance * .12)
+  const travel = {
+    '--motion-dx': `${dx}px`, '--motion-dy': `${dy}px`, '--motion-angle': `${Math.atan2(dy, dx)}rad`,
+    '--aethra-arc-x': `${Math.abs(dx) < 12 ? bend * .55 : 0}px`, '--aethra-arc-y': `${-bend}px`,
+    '--aethra-lean': `${dx < 0 ? -1 : 1}`,
+  } as CSSProperties
   const card = visual.cardId ? getCard(visual.cardId) : null
   const tempo = visual.tempo ?? 1
   const impactTime = Math.round(IMPACT_AT * tempo)
@@ -196,22 +203,27 @@ export function AethraCombatMotion({ visual, landed }: { visual: AethraVisual; l
     return () => shake.cancel()
   }, [landed, visual.kind, reduced])
 
-  return <div className="combat-fx motion-layer" aria-hidden="true" style={{
+  const targetHasImpact = Boolean(visual.target && visual.impacts.some(impact =>
+    Math.abs(impact.rect.left - visual.target!.left) < 1 && Math.abs(impact.rect.top - visual.target!.top) < 1))
+  const sigilX = source ? Math.max(27, Math.min(innerWidth - 27, source.x)) : 0
+  const sigilY = source ? Math.max(27, Math.min(innerHeight - 27, source.y)) : 0
+  return <div className="combat-fx motion-layer aethra-motion" data-timbre={card?.timbre} aria-hidden="true" style={{
     '--motion-lead': `${visual.lead ?? 0}ms`, '--motion-impact': `${impactTime}ms`,
     '--motion-duration': `${Math.round(COMBAT_DURATION * tempo)}ms`,
     '--motion-reveal-duration': `${Math.round(visual.lead ? visual.lead + 650 * tempo : 850 * tempo)}ms`,
     '--aethra-motion-tempo': tempo,
   } as CSSProperties}>
-    {card && visual.kind === 'cast' && <span className={'motion-reveal' + (visual.lead ? ' spell-reveal' : '')}>
-      <span className="motion-reveal-cost">{card.cost}</span><AethraCardArt card={card} />
-      <strong>{card.name}</strong><span>{cardText(card)}</span>
-    </span>}
+    {!reduced && card && visual.kind === 'cast' && source && <span className="aethra-cast-sigil"
+      style={{ left: sigilX, top: sigilY }}><AethraCardArt card={card} /></span>}
     {!reduced && visual.kind === 'attack' && visual.source && destination && card &&
       <span className="motion-attacker" style={{ ...bounds(visual.source), ...travel }}><AethraCardArt card={card} /></span>}
     {!reduced && visual.kind === 'cast' && source && destination && <>
       {Boolean(visual.lead) && <span className="motion-cast-charge" style={{ left: source.x, top: source.y }} />}
       <span className={'motion-projectile' + (first?.kind === 'heal' ? ' heal' : '')} style={{ left: source.x, top: source.y, ...travel }} />
     </>}
+    {!reduced && visual.kind === 'cast' && visual.target && !targetHasImpact &&
+      <span className="aethra-target-pulse" style={{ ...bounds(visual.target),
+        '--pulse-delay': `${(visual.lead ?? 0) + impactTime}ms` } as CSSProperties} />}
     {visual.impacts.map((impact, index) => {
       const { x, y } = center(impact.rect)
       const from = source ? { x: source.x - x, y: source.y - y } : { x: 0, y: -25 }
@@ -228,8 +240,9 @@ export function AethraCombatMotion({ visual, landed }: { visual: AethraVisual; l
         {!reduced && landed && impact.defeated && impact.cardId && <span className="combat-fx-ghost motion-remains" style={bounds(impact.rect)}>
           <AethraCardArt card={getCard(impact.cardId)} /><span className="motion-skull">☠</span>
         </span>}
-        <span className={`motion-impact ${impact.kind === 'other' ? 'damage' : impact.kind}${impact.defeated ? ' ko' : ''}`} style={{ left: x, top: y }}>
+          <span className={`motion-impact ${impact.kind === 'other' ? 'damage' : impact.kind}${impact.defeated ? ' ko' : ''}`} style={{ left: x, top: y, ...travel }}>
           {!reduced && <><span className="motion-ring" /><span className="motion-burst" />
+            {(impact.kind === 'damage' || impact.kind === 'other') && <span className="aethra-hit-streak" />}
             {Array.from({ length: 8 }, (_, i) => {
               const angle = i * Math.PI / 4
               return <i key={i} className="motion-shard" style={{

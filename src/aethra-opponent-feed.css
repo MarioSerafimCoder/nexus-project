@@ -1,66 +1,113 @@
 .aethra-game .ag-opponent-feed {
-  display: grid;
-  gap: 5px;
-  padding: 8px 12px;
-  background: #0c1929f5;
-  border: 1px solid #8f79536b;
-  border-radius: 8px;
-  color: #e9e9e1;
-  font-size: .86rem;
-}
-.ag-opponent-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #dfc58a; font-weight: 700; }
-.aethra-game .ag-opponent-heading button {
-  min-height: 36px;
-  padding: 4px 12px;
-  border: 1px solid #ad9565;
-  border-radius: 6px;
-  color: #f4dfae;
-  background: #1a2a3b;
-  font: inherit;
-  cursor: pointer;
-}
-.ag-opponent-current { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.ag-opponent-current > div, .ag-opponent-history li { display: grid; gap: 2px; min-width: 0; }
-.ag-opponent-current strong, .ag-opponent-history strong { color: #f5e5c4; }
-.ag-opponent-art { width: 36px; height: 47px; flex: none; overflow: hidden; border-radius: 4px; }
-.ag-opponent-art .aethra-card-art { display: block; width: 100%; height: 100%; }
-.ag-opponent-effects, .ag-opponent-transition { color: #b8d7d2; }
-.ag-opponent-rule summary, .ag-opponent-history summary { cursor: pointer; color: #a9c5df; width: fit-content; }
-.ag-opponent-rule p { margin: 4px 0; }
-.ag-opponent-history ol { max-height: 220px; overflow: auto; margin: 6px 0 0; padding-left: 22px; }
-.ag-opponent-history li { padding: 6px 0; border-bottom: 1px solid #8091a333; }
-.ag-opponent-history small { color: #adbbcb; }
-.ag-opponent-transition { border-top: 1px solid #8091a344; padding-top: 4px; }
-@media (max-width: 650px) {
-  .aethra-game .ag-opponent-feed { font-size: .78rem; padding: 6px 8px; gap: 3px; }
-  .aethra-game .ag-opponent-heading button { min-height: 40px; }
-  .ag-opponent-art { width: 29px; height: 38px; }
+  position: absolute;
+  inset: 2px 8px auto;
+  z-index: 8;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  pointer-events: none;
 }
 
-/* Keep the board in the flexible row when the action panel is present. */
-.in-match .arena-panel:has(> .ag-opponent-feed) {
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+.ag-opponent-current:not(.is-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.ag-opponent-feed { position: relative; z-index: 6; }
-.ag-opponent-current { max-height: 6em; overflow-y: auto; }
-.ag-opponent-transition { max-height: 3.4em; overflow-y: auto; }
-.ag-opponent-history ol, .ag-opponent-rule p {
+.ag-opponent-current.is-visible {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  translate: -50% 0;
+  max-width: min(64%, 440px);
+  color: #f7e8c3;
+  font-size: clamp(11px, 2.6vw, 16px);
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 3px #06101b, 0 2px 7px #06101b, 0 0 12px #06101b;
+  animation: ag-foe-caption 650ms ease-out both;
+}
+@keyframes ag-foe-caption {
+  0% { opacity: 0; transform: translateY(4px) }
+  18%, 75% { opacity: 1; transform: translateY(0) }
+  100% { opacity: .75; transform: translateY(-2px) }
+}
+.ag-opponent-tools { display: flex; align-items: center; gap: 3px; pointer-events: auto }
+.ag-opponent-history { position: relative }
+.aethra-game .ag-opponent-tool {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  padding: 9px;
+  border: 1px solid #bcaa795c;
+  border-radius: 50%;
+  background: #101a24b3;
+  color: #e0c994;
+  cursor: pointer;
+  list-style: none;
+}
+.ag-opponent-tool::-webkit-details-marker { display: none }
+.ag-opponent-tool svg { width: 100%; height: 100% }
+.aethra-game .ag-opponent-tool:focus-visible { outline: 2px solid #b4f2ff; outline-offset: 2px }
+.ag-opponent-history ol {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  width: min(320px, 82vw);
+  max-height: min(42dvh, 260px);
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px 10px 28px;
+  border: 1px solid #8f7953;
+  border-radius: 8px;
+  background: #0c1929fa;
+  box-shadow: 0 8px 24px #0009;
+  color: #e9e9e1;
+  font-size: 13px;
+}
+.ag-opponent-history li { display: list-item; padding: 5px 0; border-bottom: 1px solid #8091a333 }
+.ag-opponent-history li > * { display: block }
+.ag-opponent-history small, .ag-opponent-effects { color: #b8d7d2 }
+.ag-opponent-history li summary { cursor: pointer; color: #b8d7d2 }
+.ag-opponent-history li p { margin: 4px 0 }
+
+.aethra-game .in-match .slot.ag-foe-source {
+  filter: drop-shadow(0 0 5px #f2a69c) drop-shadow(0 0 12px #ec765d80);
+}
+.aethra-game .in-match .slot.ag-foe-target,
+.aethra-game .in-match .core.ag-foe-target {
+  filter: drop-shadow(0 0 5px #ffe3a2) drop-shadow(0 0 12px #e3b56780);
+}
+.aethra-game .ag-foe-modifier {
   position: absolute;
   z-index: 7;
-  inset-inline: 0;
-  top: 100%;
-  margin: 2px 0 0;
-  padding: 10px 12px 10px 32px;
-  border: 1px solid #8f7953;
-  border-radius: 6px;
-  background: #0c1929;
-  box-shadow: 0 8px 24px #0009;
+  top: 10%;
+  left: 50%;
+  translate: -50% 0;
+  color: #d4ffad;
+  font: 800 clamp(12px, 3vw, 19px) var(--mono);
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #07130e, 0 0 8px #07130e, 0 0 12px #69bc6f;
+  pointer-events: none;
+  animation: ag-foe-modifier 650ms ease-out both;
 }
-.ag-opponent-rule p { padding: 10px 12px; }
-@media (orientation: landscape) and (max-height: 500px) {
-  .aethra-game .ag-opponent-feed { padding: 3px 8px; gap: 2px; font-size: .72rem; }
-  .ag-opponent-art { display: none; }
-  .ag-opponent-current { max-height: 4em; }
+@keyframes ag-foe-modifier {
+  0% { opacity: 0; transform: translateY(8px) scale(.85) }
+  20%, 75% { opacity: 1; transform: translateY(0) scale(1) }
+  100% { opacity: .8; transform: translateY(-6px) scale(1) }
 }
 
-.ag-opponent-rule-inline { color: #c6d9d5; font-size: .94em; max-height: 3.9em; overflow-y: auto; }
+@media (max-width: 650px) {
+  .aethra-game .ag-opponent-feed { inset-inline: 4px }
+  .aethra-game .ag-opponent-tool { width: 36px; height: 36px; padding: 8px }
+  .ag-opponent-current.is-visible { left: 5px; translate: 0 0; max-width: calc(100% - 84px); text-align: left }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-opponent-current.is-visible, .aethra-game .ag-foe-modifier { animation: none }
+}
+html[data-reduced-motion='true'] .ag-opponent-current.is-visible,
+html[data-reduced-motion='true'] .aethra-game .ag-foe-modifier { animation: none }
