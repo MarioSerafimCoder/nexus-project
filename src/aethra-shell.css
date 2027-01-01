@@ -142,3 +142,31 @@
 }
 html[data-reduced-motion='true'] .as-hero:hover .as-hero-art,
 html[data-reduced-motion='true'] .as-action:hover { translate: none; transform: none }
+
+/* Keep catalog art sized independently of the grid's intrinsic row height. */
+.as-card-emblem.has-art { display: block; width: 56px; height: 78px; }
+.as-card-emblem.has-art .aethra-card-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.as-catalog-card { grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: 1fr auto; align-content: stretch; }
+.as-catalog { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.as-stepper { align-self: end; }
+.as-stepper button { width: 44px; height: 44px; }
+.as-selected-hero { color: var(--as-muted); font-size: 13px; margin-top: 8px; }
+.as-selected-hero strong { color: var(--as-gold); }
+.aethra-shell :is(input, select, button):focus-visible { outline: 2px solid #b7f4ff; outline-offset: 2px; }
+.aethra-shell .as-header { padding-top: max(2px, env(safe-area-inset-top)); padding-bottom: 2px; }
+.aethra-shell .as-brand-logo { width: 90px; height: 56px; }
+.as-catalog-card, .as-editor-actions { scroll-margin-bottom: 76px; }
+@media (max-width: 480px) {
+  .as-editor { padding: 12px; }
+  .as-editor-actions { gap: 4px; padding: 6px; }
+  .as-editor-actions strong { font-size: 13px; }
+  .as-editor-actions .as-quiet { min-height: 40px; padding: 6px 5px; }
+  .as-editor-actions .as-primary { padding: 8px; font-size: 13px; }
+  .as-catalog-head input { width: 100%; }
+}
+@media (max-width: 350px) {
+  .as-editor-actions { flex-wrap: nowrap; gap: 3px; }
+  .as-editor-actions strong, .as-editor-actions .as-quiet { font-size: 11px; white-space: nowrap; }
+  .as-editor-actions .as-quiet { padding: 5px 3px; }
+  .as-editor-actions .as-primary { padding: 6px; font-size: 12px; white-space: nowrap; }
+}

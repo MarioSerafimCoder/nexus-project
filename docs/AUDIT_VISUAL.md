@@ -1,5 +1,7 @@
 # Auditoria visual — Aethra
 
+A [revisão visual das telas e correções](AUDIT_VISUAL_REVIEW.md) registra a validação responsiva mais recente.
+
 ## Situação após a produção visual
 
 As 35 cartas do catálogo têm ilustrações disponíveis no projeto. A integração local usa PNG ou WebP por ID, com alternativa SVG quando o arquivo estiver indisponível. H01/H02 foram preservados. H03–H05, L01–L15, F01–F05, A01–A05 e C01–C05 receberam as 33 artes restantes. Os destinos reais estão no [inventário](VISUAL_ASSET_INVENTORY.csv).
@@ -15,13 +17,13 @@ As 35 cartas do catálogo têm ilustrações disponíveis no projeto. A integra�
 
 A revisão visual dos arquivos conferiu composição, distinção entre IDs e transparência. L10 recebeu uma variante mais distinta de L09. C01 apresenta calor residual discreto e os ecos de C04 são sutis. As artes são propostas visuais para os nomes e regras existentes, sem alterar o cânone.
 
-### Acabamentos que permanecem na fila
+### Acabamento e revisão futura
 
-- Refinar ícones de navegação e dificuldade, recursos e selos de mecânicas, preservando rótulos e contraste.
-- Harmonizar slots, botão de turno, estados de ação, mira e painéis de pagamento e Convergência.
-- Refinar efeitos de ataque, feitiço, dano, cura e morte com variantes de movimento reduzido.
-- Completar a composição de vitória, derrota e empate e revisar os ícones instalados e estados vazios.
-- Revisar recortes em aparelhos físicos e observar as artes em miniatura após a publicação.
+A [revisão das telas](AUDIT_VISUAL_REVIEW.md) atualizou a mão, os slots, os resultados, a leitura de cartas e o editor de deck.
+
+- Refinar ícones de navegação e dificuldade e selos de mecânicas.
+- Aprofundar os efeitos de ataque, feitiço, dano, cura e morte.
+- Revisar recortes e legibilidade em aparelhos físicos.
 
 ## Registro histórico da auditoria inicial
 

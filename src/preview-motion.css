@@ -103,3 +103,27 @@
   .motion-preview::backdrop, .motion-preview.motion-closing::backdrop { animation: none }
   .motion-preview .card-preview, .in-match .hand-drag-ghost { will-change: auto }
 }
+
+.motion-preview:has(.motion-preview-close) {
+  padding: calc(max(8px, env(safe-area-inset-top, 0px)) + 48px) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+}
+.motion-preview:has(.motion-preview-close) .card-preview {
+  max-height: min(82dvh, calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px)) - 48px));
+}
+.motion-preview-close {
+  position: absolute;
+  top: max(4px, env(safe-area-inset-top, 0px));
+  right: max(8px, env(safe-area-inset-right, 0px));
+  min-height: 44px;
+  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #829b9c;
+  border-radius: 8px;
+  background: #15242e;
+  color: #f0e5cb;
+  font-size: 14px;
+}
+.motion-preview-close span { font-size: 22px; line-height: 1 }
+.motion-preview-close:focus-visible { outline: 2px solid #b7f4ff; outline-offset: 2px }

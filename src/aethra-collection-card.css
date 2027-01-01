@@ -1,0 +1,132 @@
+.ag-collection-card {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  max-width: 180px;
+  min-width: 0;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: 5%;
+  background: transparent;
+  color: #f5ecda;
+  text-align: left;
+  cursor: pointer;
+  container-type: inline-size;
+  filter: drop-shadow(0 3px 5px #0009);
+}
+.ag-collection-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--collection-frame) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.ag-collection-card[data-has-frame='false'] { border: 2px solid var(--collection-accent); background: #101b29 }
+.ag-collection-art {
+  position: absolute;
+  inset: 3% 5% 43%;
+  overflow: hidden;
+  border-radius: 4%;
+  background: radial-gradient(ellipse at 50% 35%, #263b50, #0b1423 75%);
+  pointer-events: none;
+}
+.ag-collection-cost {
+  position: absolute;
+  z-index: 3;
+  top: var(--collection-cost-y);
+  left: var(--collection-cost-x);
+  transform: translate(-50%, -50%);
+  color: #f9e7b8;
+  font: 800 clamp(11px, 13cqw, 22px) var(--mono, monospace);
+  line-height: 1;
+  text-shadow: 0 1px 3px #000, 0 0 4px #000;
+  pointer-events: none;
+}
+.ag-collection-count {
+  position: absolute;
+  z-index: 3;
+  top: 5%;
+  right: 8%;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: #101c29ed;
+  color: #f8df9d;
+  font: 700 clamp(10px, 9cqw, 15px) var(--mono, monospace);
+  line-height: 1;
+  pointer-events: none;
+}
+.ag-collection-unavailable {
+  position: absolute;
+  z-index: 3;
+  top: 5%;
+  right: 8%;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: #30232aed;
+  color: #f4c4b5;
+  font: 700 clamp(11px, 10cqw, 17px) / 1 var(--mono, monospace);
+  pointer-events: none;
+}
+.ag-collection-card.unavailable .ag-collection-art { filter: saturate(.6) }
+.ag-collection-card:has(.ag-collection-count) .ag-collection-unavailable { top: 19% }
+.ag-collection-copy {
+  position: absolute;
+  z-index: 3;
+  inset: auto 8% 5%;
+  display: grid;
+  gap: 2px;
+  padding: 4% 3% 3%;
+  background: linear-gradient(#0a1523ee, #0a1523fa);
+  color: #f5ecda;
+  pointer-events: none;
+}
+.ag-collection-kind {
+  color: var(--collection-accent);
+  font: 700 clamp(9px, 7cqw, 12px) var(--mono, monospace);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.ag-collection-copy strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 700 clamp(11px, 11cqw, 18px) / 1.12 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.ag-collection-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  font: 700 clamp(10px, 10cqw, 16px) / 1.1 var(--mono, monospace);
+}
+.ag-collection-stats span:first-child { color: #f5d68f }
+.ag-collection-stats span + span { color: #ffb2bb }
+.ag-collection-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: #d6e2de;
+  font: 400 clamp(11px, 7cqw, 14px) / 1.2 system-ui, sans-serif;
+}
+.ag-collection-card.selected { filter: drop-shadow(0 0 5px #b7e4a575) drop-shadow(0 3px 5px #0009) }
+.ag-collection-card:focus-visible { outline: 2px solid #b7f4ff; outline-offset: 3px }
+.ag-collection-card:disabled { opacity: .55; cursor: not-allowed }
+.ag-collection-card.compact { max-width: 108px }
+.ag-collection-card.compact .ag-collection-art { inset: 3% 5% 24% }
+.ag-collection-card.compact .ag-collection-copy { gap: 1px; padding: 3% 2% 2% }
+.ag-collection-card.compact .ag-collection-kind { display: none }
+
+@container (max-width: 110px) {
+  .ag-collection-card .ag-collection-kind,
+  .ag-collection-card .ag-collection-text { display: none }
+  .ag-collection-card .ag-collection-art { inset: 3% 5% 31% }
+  .ag-collection-card .ag-collection-copy { gap: 1px; padding: 2px; inset-inline: 8%; bottom: 5% }
+  .ag-collection-card .ag-collection-copy strong { font-size: clamp(10px, 11.5cqw, 13px); line-height: 1.1 }
+  .ag-collection-card .ag-collection-stats { font-size: 10px }
+  .ag-collection-card .ag-collection-cost { font-size: 13px }
+}

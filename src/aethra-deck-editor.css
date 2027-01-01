@@ -1,0 +1,167 @@
+.as-editor.ad-editor { padding: 0; border: 0; background: transparent; min-width: 0; }
+.ad-editor > .as-section-head { margin-bottom: 10px; }
+.ad-hero-settings, .ad-strip {
+  border: 1px solid #625b49;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #182638, #101b2b);
+}
+.ad-hero-settings { margin-bottom: 12px; }
+.ad-hero-settings summary {
+  display: list-item;
+  min-height: 44px;
+  padding: 12px 14px;
+  cursor: pointer;
+  color: #d5c49d;
+  font-size: 14px;
+}
+.ad-hero-settings summary strong { color: #f1e6ce; }
+.ad-hero-settings-body { display: grid; gap: 12px; padding: 0 14px 10px; }
+.ad-hero-settings > .as-hint { padding: 0 14px 12px; }
+.ad-tabs { display: flex; gap: 5px; margin: 12px 0; border-bottom: 1px solid #4c4e5b; }
+.ad-tabs button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #b4c1ce;
+  font-weight: 700;
+}
+.ad-tabs button[aria-selected='true'] { color: #f2d99e; border-bottom-color: #e5c785; }
+.ad-strip { padding: 10px 12px; }
+.ad-strip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ad-strip-head h3, .ad-expanded h3 { margin: 0; font: 700 20px Georgia, serif; color: #f1e6ce; }
+.ad-strip-head strong { color: #f2d99e; font: 700 14px var(--mono, monospace); }
+.ad-strip > p, .ad-expanded > p, .ad-grid-hint { color: #b5c1cc; font-size: 13px; margin: 4px 0 9px; }
+.ad-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(54px, 1fr));
+  align-items: start;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 5px 4px 7px;
+  scrollbar-color: #81745a #142032;
+  scrollbar-width: thin;
+}
+.ad-mini-grid .ag-collection-card { max-width: 108px; justify-self: center; }
+.ad-scroll-hint { display: none; }
+.ad-empty-slot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 108px;
+  justify-self: center;
+  aspect-ratio: 3 / 4;
+  border: 1px dashed #526071;
+  border-radius: 6%;
+  color: #8191a1;
+  background: #0e1928;
+}
+.ad-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+.ad-filter-fields { display: contents; }
+.ad-filter-toggle { display: none; }
+.ad-filters label { display: grid; gap: 4px; min-width: 0; color: #c1cbd4; font-size: 12px; }
+.ad-filters :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 9px;
+  color: #edf3ed;
+  background: #111e2e;
+  border: 1px solid #526071;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+}
+.ad-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr));
+  gap: 14px 10px;
+  align-items: start;
+}
+.ad-card-item { display: grid; justify-items: center; gap: 4px; min-width: 0; scroll-margin-bottom: 110px; }
+.ad-card-item .ag-collection-card { max-width: 180px; }
+.ad-info {
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid #4b596b;
+  border-radius: 6px;
+  background: #182538;
+  color: #d7e0e8;
+  font-size: 12px;
+}
+.ad-expanded { margin-top: 12px; }
+.ad-actions.as-editor-actions {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 5;
+  gap: 6px;
+  margin-top: 14px;
+  background: #102030fa;
+  box-shadow: 0 -5px 18px #050b1377;
+}
+.ad-feedback { display: flex; flex: 1 0 100%; align-items: center; gap: 8px; min-width: 0; }
+.ad-feedback:has(> span:empty):not(:has(button)) { display: none; }
+.ad-feedback > span { flex: 1; width: auto !important; color: #e4d4ae; font-size: 13px; }
+.ad-feedback .as-quiet { min-height: 36px; }
+.ad-actions > span { flex-basis: 100%; }
+.ad-details {
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  border: 1px solid #807153;
+  border-radius: 12px;
+  background: #142132;
+  color: #edf3ed;
+}
+.ad-details::backdrop { background: #050b14bd; }
+.ad-discard h3 { margin: 0 0 8px; color: #f1e6ce; font: 700 22px Georgia, serif; }
+.ad-discard p { margin-bottom: 14px; }
+.ad-detail-content { display: grid; grid-template-columns: minmax(80px, 32%) minmax(0, 1fr); gap: 14px; }
+.ad-detail-art { aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; border: 1px solid #857552; }
+.ad-detail-copy { display: grid; align-content: start; gap: 8px; font-size: 14px; line-height: 1.45; }
+.ad-detail-copy > span, .ad-reason { color: #e0c58d; }
+.ad-detail-copy h3 { margin: 0; font: 700 22px Georgia, serif; }
+.ad-detail-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.ad-detail-actions .as-primary { padding: 8px 10px; }
+@media (min-width: 700px) {
+  .ad-hero-settings-body { grid-template-columns: 2fr 1fr; align-items: end; }
+  .ad-card-grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 16px 12px; }
+}
+@media (max-width: 600px) {
+  .ad-filters { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  .ad-search > span { display: none; }
+  .ad-filter-toggle {
+    display: block;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: #eed9a5;
+    background: #182538;
+    border: 1px solid #625b49;
+    border-radius: 7px;
+  }
+  .ad-filter-fields { display: none; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .ad-filter-fields.is-open { display: grid; }
+  .ad-filters :is(input, select) { padding-inline: 5px; font-size: 13px; }
+  .ad-strip { padding: 8px; }
+  .ad-card-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px 8px; }
+  .ad-info { width: 100%; min-height: 44px; padding-inline: 2px; }
+  .ad-actions.as-editor-actions { padding: 6px; }
+  .ad-actions > strong { font-size: 13px; }
+  .ad-actions > .as-quiet { padding: 6px 5px; min-height: 40px; }
+  .ad-actions > .as-primary { padding: 8px; font-size: 13px; }
+}
+@media (max-width: 700px) {
+  .ad-mini-grid { grid-template-columns: repeat(16, 84px); }
+  .ad-scroll-hint { display: inline; }
+}
+@media (max-width: 350px) {
+  .ad-actions.as-editor-actions { gap: 3px; }
+  .ad-actions > strong, .ad-actions > .as-quiet { font-size: 11px; white-space: nowrap; }
+  .ad-actions > .as-primary { padding: 6px; font-size: 12px; white-space: nowrap; }
+}

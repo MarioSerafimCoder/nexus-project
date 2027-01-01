@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import AethraGame from './AethraGame.tsx'
 import { AethraSigil } from './AethraSigil.tsx'
-import { AethraCardArt } from './AethraCardArt.tsx'
-import { BRAND_VISUALS, cardVisual } from './aethra-visuals.ts'
+import { BRAND_VISUALS } from './aethra-visuals.ts'
+import { DeckEditor, type Profile } from './AethraDeckEditor.tsx'
 import type { CSSProperties } from 'react'
-import { CARDS, HEROES, getCard, type Timbre } from './game/aethra/cards.ts'
+import { HEROES, getCard, type Timbre } from './game/aethra/cards.ts'
 import { createMatch, restoreMatch, type Match } from './game/aethra/engine.ts'
-import { defaultDeck, DECK_SIZE, MAX_COPIES, monoDeck, validateDeck } from './game/aethra/decks.ts'
+import { defaultDeck, validateDeck } from './game/aethra/decks.ts'
 import type { Difficulty } from './lobby-types.ts'
 import './aethra-shell.css'
 
 const PROFILE_KEY = 'aethra-profile-v1'
 const MATCH_KEY = 'aethra-match-v1'
 const TIMBRES: Timbre[] = ['Térmico', 'Cinético', 'Elétrico', 'Vibracional', 'Luminoso']
-type Profile = { hero: string; secondary: Timbre | null; deck: string[]; reducedMotion: boolean; speed: 'normal' | 'fast'; autoEnd: boolean }
 type Saved = { match: Match; difficulty: Difficulty }
 type Screen = 'home' | 'difficulty' | 'deck' | 'options'
 const LEVELS: { id: Difficulty; name: string; detail: string }[] = [
@@ -22,9 +21,6 @@ const LEVELS: { id: Difficulty; name: string; detail: string }[] = [
   { id: 'hard', name: 'Difícil', detail: 'Enfrente uma IA mais exigente.' },
 ]
 
-function listFor(hero: string, secondary: Timbre | null): string[] {
-  return secondary ? defaultDeck(hero, secondary) : monoDeck(hero)
-}
 function profileError(p: Profile): string | null {
   try {
     const error = validateDeck(p.deck, p.hero, p.secondary ?? undefined)
@@ -62,71 +58,6 @@ function readMatch(): Saved | null {
 function writeLocal(key: string, value: unknown) {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* A sessão continua em memória. */ }
 }
-function count(deck: string[], id: string) { return deck.filter(c => c === id).length }
-
-function DeckEditor({ profile, onSave, onBack }: { profile: Profile; onSave: (p: Profile) => void; onBack: () => void }) {
-  const [draft, setDraft] = useState<Profile>(() => ({ ...profile, deck: [...profile.deck] }))
-  const [query, setQuery] = useState('')
-  const primary = getCard(draft.hero).timbre
-  const error = profileError(draft)
-  const catalog = Object.values(CARDS).filter(c => c.kind !== 'hero' &&
-    (c.timbre === 'Neutro' || c.timbre === primary || c.timbre === draft.secondary) &&
-    c.name.toLocaleLowerCase('pt-BR').includes(query.toLocaleLowerCase('pt-BR').trim()))
-    .sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name, 'pt-BR'))
-  function changeHero(hero: string) {
-    const secondary = TIMBRES.find(t => t !== getCard(hero).timbre) ?? null
-    setDraft(p => ({ ...p, hero, secondary, deck: listFor(hero, secondary) }))
-  }
-  function changeSecondary(secondary: Timbre | null) {
-    setDraft(p => ({ ...p, secondary, deck: listFor(p.hero, secondary) }))
-  }
-  function change(id: string, add: boolean) {
-    setDraft(p => {
-      const deck = [...p.deck]
-      if (add && deck.length < DECK_SIZE && count(deck, id) < MAX_COPIES) deck.push(id)
-      if (!add && deck.includes(id)) deck.splice(deck.indexOf(id), 1)
-      return { ...p, deck }
-    })
-  }
-  return <section className="as-editor">
-    <div className="as-section-head"><button className="as-quiet" onClick={onBack}>← Voltar</button><h2>Acervo e deck</h2></div>
-    <div className="as-editor-top">
-      <div><h3>Herói</h3><div className="as-heroes">
-        {HEROES.map(h => <button key={h.id} className={draft.hero === h.id ? 'selected' : ''} aria-pressed={draft.hero === h.id}
-          onClick={() => changeHero(h.id)}><span className="as-hero-portrait"><AethraCardArt card={h} /></span><span>{h.timbre}</span></button>)}
-      </div></div>
-      <label className="as-select">Timbre secundário
-        <select value={draft.secondary ?? ''} onChange={e => changeSecondary((e.target.value || null) as Timbre | null)}>
-          <option value="">Nenhum</option>{TIMBRES.filter(t => t !== primary).map(t => <option key={t}>{t}</option>)}
-        </select>
-      </label>
-      <p className="as-hint">Alterar o Herói ou Timbre restaura uma lista inicial para edição. Um baralho de um só Timbre pode ativar Ressonância.</p>
-    </div>
-    <div className="as-catalog-head"><h3>Cartas disponíveis</h3><input type="search" placeholder="Buscar carta" aria-label="Buscar carta"
-      value={query} onChange={e => setQuery(e.target.value)} /></div>
-    <div className="as-catalog">
-      {catalog.map(c => <article className="as-catalog-card" key={c.id} data-timbre={c.timbre}>
-        <div className={'as-card-emblem' + (cardVisual(c.id) ? ' has-art' : '')}>
-          {cardVisual(c.id) ? <AethraCardArt card={c} loading="lazy" /> : <AethraSigil timbre={c.timbre} />}
-          <span className="as-card-cost">{c.cost}</span>
-        </div>
-        <div><small>{({ unit: 'Lacaio', spell: 'Feitiço', weapon: 'Arma', scenario: 'Cenário', hero: 'Herói' })[c.kind]} · {c.timbre}</small>
-          <h4>{c.name}</h4><p>{c.text}</p>{c.convergence && <p>Convergência · {c.convergence}</p>}</div>
-        <div className="as-stepper"><button aria-label={'Remover ' + c.name} disabled={!count(draft.deck, c.id)} onClick={() => change(c.id, false)}>−</button>
-          <span>{count(draft.deck, c.id)}</span><button aria-label={'Adicionar ' + c.name} disabled={draft.deck.length >= DECK_SIZE || count(draft.deck, c.id) >= MAX_COPIES}
-            onClick={() => change(c.id, true)}>+</button></div>
-      </article>)}
-    </div>
-    {!catalog.length && <p>Nenhuma carta encontrada.</p>}
-    <div className="as-editor-actions"><strong>{draft.deck.length}/{DECK_SIZE} cartas</strong>
-      {error && <span role="status">{error}</span>}
-      <button className="as-quiet" onClick={() => setDraft(p => ({ ...p, deck: [] }))}>Limpar</button>
-      <button className="as-quiet" onClick={() => setDraft(p => ({ ...p, deck: listFor(p.hero, p.secondary) }))}>Padrão</button>
-      <button className="as-primary" disabled={Boolean(error)} onClick={() => onSave(draft)}>Salvar deck</button>
-    </div>
-  </section>
-}
-
 export function AethraShell({ onNexus }: { onNexus: () => void }) {
   const [logoLoaded, setLogoLoaded] = useState(false)
   const [profile, setProfile] = useState(readProfile)
@@ -199,7 +130,7 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
             <button className="as-primary" onClick={start}>Substituir e iniciar</button></div>
             : <button className="as-primary" onClick={requestStart}>Iniciar partida →</button>}
         </section>}
-        {screen === 'deck' && <DeckEditor profile={profile} onBack={() => setScreen('home')} onSave={p => { setProfile(p); setScreen('home') }} />}
+        {screen === 'deck' && <DeckEditor profile={profile} validate={profileError} onBack={() => setScreen('home')} onSave={p => { setProfile(p); setScreen('home') }} />}
         {screen === 'options' && <section className="as-panel">
           <div className="as-section-head"><button className="as-quiet" onClick={() => setScreen('home')}>← Voltar</button><h2>Opções e regras</h2></div>
           <label className="as-option"><span>Reduzir animações</span><input type="checkbox" checked={profile.reducedMotion}

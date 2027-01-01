@@ -14,6 +14,7 @@ type Props = {
   onDrop?: Drop
   dropAnyDirection?: boolean
   protectActivePointer?: boolean
+  showClose?: boolean
   onDragChange?: (active: boolean) => void
   targetSelectors?: string[]
   children: ReactNode
@@ -37,7 +38,7 @@ function sourceTransform(source: HTMLElement | null, destination: DOMRect) {
   return `translate3d(${x}px, ${y}px, 0) rotate(${angleOf(source)}deg) scale(${rect.width / destination.width}, ${rect.height / destination.height})`
 }
 
-export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onClose, onDrop, dropAnyDirection, protectActivePointer = false, onDragChange, targetSelectors, children }: Props) {
+export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onClose, onDrop, dropAnyDirection, protectActivePointer = false, showClose = false, onDragChange, targetSelectors, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const card = useRef<HTMLButtonElement>(null)
   const animation = useRef<Animation | null>(null)
@@ -201,6 +202,7 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
         }}>
         {children}
       </button>
+      {showClose && <button type="button" className="motion-preview-close" onClick={dismiss}><span aria-hidden="true">×</span> Fechar</button>}
       {dragging && targetSelectors?.length ? <TargetGuide sourceSelector={sourceSelector} targetSelectors={targetSelectors} /> : null}
     </dialog>
   )

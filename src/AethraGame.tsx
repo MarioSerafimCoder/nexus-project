@@ -5,6 +5,7 @@ import type { Action, Match, Side, Target } from './game/aethra/engine.ts'
 import { chooseAction } from './game/aethra/ai.ts'
 import { AethraCardArt } from './AethraCardArt.tsx'
 import { AethraSigil } from './AethraSigil.tsx'
+import AethraResult from './AethraResult.tsx'
 import { PreviewMotion, useHandCardDrag } from './PreviewMotion.tsx'
 import { AethraCombatMotion, AethraDrawMotion, COMBAT_DURATION, IMPACT_AT, REDUCED_DURATION, SPELL_REVEAL } from './AethraMotion.tsx'
 import { isReducedMotion } from './motion.ts'
@@ -177,7 +178,7 @@ function CardPreview({ preview, playable, cost, reason, payment, targetSummary, 
 }) {
   const card = getCard(preview.id)
   const label = [card.name, cardText(card), payment?.payment, payment?.wear, payment?.convergence, payment?.effects, targetSummary, reason].filter(Boolean).join('. ')
-  return <PreviewMotion sourceSelector={preview.source} label={label}
+  return <PreviewMotion sourceSelector={preview.source} label={label} showClose
     playable={playable} onConfirm={onConfirm} onClose={onClose} onDrop={onDrop} targetSelectors={targets}
     dropAnyDirection={targets.length > 0} protectActivePointer onDragChange={onDragChange}>
     {cost !== undefined && <span className="cost">{cost}</span>}
@@ -223,6 +224,9 @@ function Core({ side, match, target, forecast, blocked, canAttack, onClick, onRe
 
 export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 'normal', speed = 'normal', autoEnd = false }: Props) {
   const [match, setMatch] = useState(initialMatch)
+  const [inspectingResult, setInspectingResult] = useState(false)
+  const resultButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => { if (inspectingResult) resultButton.current?.focus({ preventScroll: true }) }, [inspectingResult])
   const [preview, setPreview] = useState<Preview | null>(null)
   const [selection, setSelection] = useState<Selection | null>(null)
   const [draggingHand, setDraggingHand] = useState<number | null>(null)
@@ -233,6 +237,25 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
   const [ids, setIds] = useState(() => initialMatch.sides.player.hand.map((_, i) => i))
   const identity = useRef({ ids: initialMatch.sides.player.hand.map((_, i) => i), next: initialMatch.sides.player.hand.length })
   const handRef = useRef<HTMLDivElement>(null)
+  const [handScroll, setHandScroll] = useState({ previous: false, next: false })
+  const updateHandScroll = useCallback(() => {
+    const hand = handRef.current
+    if (!hand) return
+    const previous = hand.scrollLeft > 2
+    const next = hand.scrollWidth - hand.clientWidth - hand.scrollLeft > 2
+    setHandScroll(old => old.previous === previous && old.next === next ? old : { previous, next })
+  }, [])
+  useLayoutEffect(() => {
+    updateHandScroll()
+    window.addEventListener('resize', updateHandScroll)
+    return () => window.removeEventListener('resize', updateHandScroll)
+  }, [updateHandScroll, ids.length])
+  function moveHand(direction: -1 | 1) {
+    const hand = handRef.current
+    const card = hand?.querySelector<HTMLElement>('.hand-card')
+    if (!hand || !card) return
+    hand.scrollBy({ left: direction * (card.offsetWidth + 8), behavior: isReducedMotion() ? 'instant' : 'smooth' })
+  }
   const positions = useRef<{ id: number; rect: DOMRect }[] | null>(null)
   const timers = useRef<number[]>([])
   const busy = useRef(false)
@@ -546,7 +569,7 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
               <span className="unit-art ag-art"><AethraCardArt card={card} /></span>
               {ready && <span className="ready-mark" />}
               <span className="unit-caption"><Stats attack={unitAttack(unit)} health={unit.health} /></span>
-            </> : <span className="slot-cross">+</span>}
+            </> : <span className="slot-cross" aria-hidden="true">{valid ? '＋ ' : ''}{slot + 1}</span>}
           </button>
           {forecast && <span className="ag-target-forecast" aria-hidden="true">{forecast.short}</span>}
           {unit && ready && <button className="ag-slot-read" type="button" aria-label={'Ler ' + card?.name}
@@ -596,12 +619,12 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
     </svg>}
     <header className="topbar"><div className="top-inner">
       <div className="brand"><AethraSigil timbre="Luminoso" /><span>AETHRA<span>CARD GAME</span></span></div>
-      <nav aria-label="Jogo"><button type="button" className="quiet" onClick={onExit}>← Lobby</button></nav>
+      {!display.finished && <nav aria-label="Jogo"><button type="button" className="quiet" onClick={onExit}>← Lobby</button></nav>}
     </div></header>
     <main className="layout in-match aethra-match">
       <div className="game-layout" aria-busy={Boolean(combat || draw.length)}>
         <section className="arena-panel" aria-label="Campo de batalha">
-          <div className="arena-top">
+          <div className="arena-top" inert={display.finished && !inspectingResult}>
             <div className="opponent-hand" aria-label={display.sides.opponent.hand.length + ' cartas na mão da IA'}>
               {display.sides.opponent.hand.map((_, index) => <span key={index} className="card-back" aria-hidden="true"
                 data-draw-hand={'opponent-' + index} data-draw-pending={(!combat && draw.some(d => d.side === 'opponent' && d.index === index)) || undefined}>
@@ -611,7 +634,7 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
             {hero('opponent')}<Deck side="opponent" />
           </div>
           <div className="battlefield">
-            {sides.map(side => <div key={side} className={'field-row ' + side}>
+            {sides.map(side => <div key={side} className={'field-row ' + side} inert={display.finished && !inspectingResult}>
               {side === 'player' && <div className="midline"><span className="mark"><span /></span>
                 {scenario && <details className="ag-scenario"><summary>
                   <span className="ag-scenario-art" aria-hidden="true"><AethraCardArt card={scenario} /></span>{scenario.name}</summary>
@@ -620,9 +643,9 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
               </div>}
               {board(side)}
             </div>)}
-            {display.finished && <div className="match-result"><h2 role="status">{display.winner === null ? 'Empate' : display.winner === 'player' ? 'Vitória' : 'Derrota'}</h2></div>}
+            {display.finished && !inspectingResult && <AethraResult winner={display.winner} onExit={onExit} onInspect={() => setInspectingResult(true)} />}
           </div>
-          <div className="arena-bottom">
+          <div className="arena-bottom" inert={display.finished && !inspectingResult}>
             <div className="energy ag-energy" role="img" aria-label={'Ekhon ' + player.energy + ' de ' + energyCapacity +
               (counterflow ? ', Contrafluxo ativo (+1 Ekhon)' : '') +
               ', reserva ' + player.reserve + ', desgaste ' + player.wear + ' de ' + WEAR_THRESHOLD}>
@@ -632,7 +655,7 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
             </div>
             {hero('player')}
             <div className="player-actions"><div className="turn-panel"><div className="turn-buttons">
-              {display.finished ? <button className="primary" onClick={onExit}>Lobby</button> :
+              {display.finished ? inspectingResult && <button ref={resultButton} type="button" className="primary" onClick={() => setInspectingResult(false)}>Ver resultado</button> :
                 <button type="button" className={'primary' + (endReady ? ' ag-end-ready' : '')} disabled={!human} onClick={() => perform({ kind: 'end' })}
                   aria-label={match.active === 'player' ? 'Encerrar turno' : 'Turno da IA'}>
                   {match.active === 'player' ? endReady && autoEnd ? 'Encerrando…' : 'Encerrar →' : 'IA ···'}
@@ -643,14 +666,21 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
             </div></div><Deck side="player" /></div>
           </div>
         </section>
-        <section className="hand-panel" aria-label="Sua mão">
+        {!display.finished && <section className="hand-panel" aria-label="Sua mão">
           {(selection || dragPreferred) && <div className="ag-selection" role="status">
             <span>{isPlacement ? 'Escolha uma posição para o Lacaio' : selection ? 'Escolha o alvo destacado' : 'Solte no alvo destacado'}
               {selectionPayment && <span className="ag-selection-forecast">{selectionPayment.payment} · {selectionPayment.wear}
                 {selectionPayment.convergence ? ' · ' + selectionPayment.convergence : ''}
                 {selectionPayment.effects ? ' · ' + selectionPayment.effects : ''}</span>}</span>
             {selection && <button type="button" onClick={cancelChoice}>Cancelar</button>}</div>}
-          <div className="hand-cards" ref={handRef} style={{ '--hand-count': player.hand.length } as CSSProperties}>
+          {player.hand.length > 2 && <div className="ag-hand-navigation" aria-label="Navegação da mão">
+            <span>Mão · {player.hand.length} cartas</span>
+            <div>
+              <button type="button" aria-label="Cartas anteriores" disabled={!handScroll.previous} onClick={() => moveHand(-1)}>←</button>
+              <button type="button" aria-label="Próximas cartas" disabled={!handScroll.next} onClick={() => moveHand(1)}>→</button>
+            </div>
+          </div>}
+          <div className="hand-cards" ref={handRef} onScroll={updateHandScroll} style={{ '--hand-count': player.hand.length } as CSSProperties}>
             {player.hand.map((id, hand) => {
               const playable = playOptions(hand).length > 0
               return <HandCard key={ids[hand]} id={id} cost={effectiveCost(display, 'player', id)} hand={hand}
@@ -661,7 +691,7 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
                 onDrop={(x, y) => dropCard(hand, x, y)} />
             })}
           </div>
-        </section>
+        </section>}
       </div>
       {draw.length > 0 && !combat && <AethraDrawMotion cards={draw} hand={player.hand} onComplete={finishDraw} speed={speed} />}
     </main>

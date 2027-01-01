@@ -45,3 +45,9 @@
 :is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card):has([data-frame]:not([data-frame='neutro'])).blocked:focus-visible { filter: saturate(.55) brightness(.8) drop-shadow(0 0 3px #b7f4ff55) }
 
 :is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card):has([data-frame]:not([data-frame='neutro'])):focus-visible :is(.preview-copy strong, .hand-copy strong) { text-decoration: underline; text-decoration-color: #b7f4ff; text-underline-offset: .15em }
+
+/* Keyboard focus remains visible outside the illustrated frame. */
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card):has([data-frame]:not([data-frame='neutro'])):focus-visible {
+  outline: 2px solid #b7f4ff;
+  outline-offset: 3px;
+}

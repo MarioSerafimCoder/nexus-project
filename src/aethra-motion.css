@@ -43,3 +43,27 @@ html[data-reduced-motion='true'] .motion-layer .motion-number {
   animation: none;
   transform: translateY(-10px);
 }
+
+/* Keep the spell reveal within the visible area on short screens. */
+.motion-layer .motion-reveal {
+  left: max(9px, env(safe-area-inset-left, 0px));
+  overflow-wrap: anywhere;
+  max-width: calc(100vw - max(9px, env(safe-area-inset-left, 0px)) - max(9px, env(safe-area-inset-right, 0px)));
+}
+@media (max-height: 600px) {
+  .motion-layer .motion-reveal {
+    top: 50%;
+    width: min(52vw, 200px);
+    max-height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px)));
+    gap: 3px;
+    padding: 4px;
+  }
+  .motion-layer .motion-reveal .aethra-card-art {
+    height: clamp(30px, 15dvh, 82px);
+    aspect-ratio: auto;
+  }
+  .motion-layer .motion-reveal > span:last-child {
+    font-size: clamp(10px, 2.8vw, 13px);
+    line-height: 1.18;
+  }
+}

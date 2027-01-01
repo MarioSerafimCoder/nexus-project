@@ -180,3 +180,86 @@
 }
 .preview-art.ag-art { aspect-ratio: 1; background: #172328 }
 .preview-art.ag-art .aethra-card-art { width: 100%; height: 100%; display: block }
+
+/* A mão e os avisos precisam permanecer legíveis mesmo com muitas cartas. */
+.aethra-game .ag-hand-navigation { display: none }
+.aethra-game .in-match .hand-panel { overflow: visible }
+.aethra-game .in-match .ag-selection {
+  position: relative;
+  top: auto;
+  left: auto;
+  translate: none;
+  margin: 4px auto 0;
+  max-width: calc(100% - 16px);
+}
+.aethra-game .ag-selection > span { min-width: 0; overflow-wrap: anywhere }
+.aethra-game .in-match .midline:has(.ag-scenario) { opacity: 1; z-index: 5 }
+.aethra-game .in-match .midline:has(.ag-scenario)::before,
+.aethra-game .in-match .midline:has(.ag-scenario)::after { opacity: .65 }
+.aethra-game .ag-scenario p { z-index: 6; box-shadow: 0 5px 16px #0009; text-align: left }
+.aethra-game .ag-scenario summary:focus-visible { outline: 2px solid #baff98; outline-offset: 3px }
+.aethra-game .in-match .slot:not(.occupied)::after {
+  border-color: #93c3b588;
+  background: #10242c66;
+}
+.aethra-game .in-match .slot:not(.occupied) .slot-cross {
+  position: absolute;
+  z-index: 1;
+  top: 75%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  visibility: visible;
+  color: #c3d8d2;
+  font: 700 clamp(10px, 1.5vw, 13px) var(--mono);
+  text-shadow: 0 1px 3px #07151b;
+}
+.aethra-game .in-match .slot.target:not(.occupied)::after {
+  border-color: #d1ffae;
+  background: #335439aa;
+  box-shadow: 0 0 12px #aaff9160;
+}
+.aethra-game .in-match .slot.target:not(.occupied) .slot-cross { color: #e3ffd4 }
+
+@media (max-width: 650px) and (orientation: portrait) {
+  .aethra-game .ag-hand-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 12px 0;
+    color: #c9d9d1;
+    font: 700 12px var(--mono);
+  }
+  .aethra-game .ag-hand-navigation > div { display: flex; gap: 5px }
+  .aethra-game .ag-hand-navigation button {
+    width: 42px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #657d72;
+    border-radius: 6px;
+    background: #1b2c28;
+    color: #e2f3dc;
+    font-size: 17px;
+  }
+  .aethra-game .ag-hand-navigation button:disabled { opacity: .4 }
+  .aethra-game .in-match .hand-panel .hand-cards:has(> .hand-card) {
+    --card-width: clamp(108px, 30vw, 145px);
+    justify-content: safe center;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #647d70 transparent;
+    padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+    scroll-padding-inline: 12px;
+  }
+  .aethra-game .in-match .hand-cards .hand-card,
+  .aethra-game .in-match .hand-cards .hand-card + .hand-card {
+    margin: 0;
+    transform: none;
+    height: clamp(132px, 21dvh, 180px);
+  }
+  .aethra-game .in-match .hand-cards .hand-card:focus-visible { outline: 2px solid #b4f2ff; outline-offset: -3px }
+  .aethra-game .in-match .hand-cards .hand-card:not(:last-child) .hand-copy { width: 100%; padding-inline: 6px }
+  .aethra-game .in-match .hand-copy strong { font-size: clamp(12px, 3.2vw, 15px); overflow-wrap: normal }
+  .aethra-game .in-match [data-hand-drag] { touch-action: pan-x }
+}
