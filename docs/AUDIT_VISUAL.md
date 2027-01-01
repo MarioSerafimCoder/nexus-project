@@ -13,7 +13,7 @@ As 35 cartas do catálogo têm ilustrações disponíveis no projeto. A integra�
 | Compra | A animação reutiliza o verso minimalista existente. |
 | Carregamento | Artes novas são armazenadas após a primeira visualização. Os arquivos iniciais continuam no cache offline. |
 
-A revisão visual dos arquivos conferiu composição, distinção entre IDs e transparência. L09 e L10 têm aparência semelhante. C01 apresenta calor residual discreto e os ecos de C04 são sutis. As artes são propostas visuais para os nomes e regras existentes, sem alterar o cânone.
+A revisão visual dos arquivos conferiu composição, distinção entre IDs e transparência. L10 recebeu uma variante mais distinta de L09. C01 apresenta calor residual discreto e os ecos de C04 são sutis. As artes são propostas visuais para os nomes e regras existentes, sem alterar o cânone.
 
 ### Acabamentos que permanecem na fila
 
