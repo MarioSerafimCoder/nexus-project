@@ -1,0 +1,16 @@
+.aethra-card-art { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 35%, #263b50, #0b1423 75%) }
+.aethra-card-art .aethra-vector-art, .aethra-card-art .aethra-portrait { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none }
+.aethra-card-art[data-art-loaded] .aethra-vector-art { visibility: hidden }
+.as-hero-portrait { display: block; width: clamp(36px, 10vw, 68px); height: clamp(42px, 12vw, 78px); border-radius: 6px; overflow: hidden; border: 1px solid #998367; background: #0d1725; pointer-events: none }
+.as-hero-portrait .aethra-card-art { width: 100%; height: 100% }
+.as-brand-logo { display: block; width: 140px; height: 42px; object-fit: contain; object-position: left center; pointer-events: none }
+
+/* Only Aethra adopts the supplied transparent frames; controls retain their bounds. */
+.aethra-game .hand-card::before, .hand-drag-layer .ag-hand-card::before, .aethra-game .card-preview::before { content: ''; position: absolute; inset: 0; z-index: 2; background: var(--aethra-frame, none) center / 100% 100% no-repeat; pointer-events: none; opacity: .95 }
+.aethra-game .hand-card .hand-copy, .hand-drag-layer .ag-hand-card .hand-copy, .aethra-game .card-preview .preview-copy, .aethra-game .hand-card .cost, .hand-drag-layer .ag-hand-card .cost, .aethra-game .card-preview .cost { position: relative; z-index: 3 }
+.aethra-game .hand-card .cost, .hand-drag-layer .ag-hand-card .cost, .aethra-game .card-preview .cost { position: absolute }
+.aethra-game .hand-card .hand-copy, .aethra-game .card-preview .preview-copy { background: linear-gradient(#091321ee, #08111bf7); color: #f3ead7; text-shadow: 0 1px 2px #000 }
+.aethra-game .hand-card, .aethra-game .card-preview { border-color: var(--aethra-accent, #a18c64) }
+.aethra-game .card-preview .card-type { color: var(--aethra-accent, #d5b779) }
+.aethra-game .in-match .hand-card.playable { border-color: #dfd29b; box-shadow: 0 0 10px #f3d68755, 0 8px 15px #000a }
+.aethra-game .in-match .hand-card .cost, .aethra-game .card-preview .cost { background: radial-gradient(circle at 35% 25%, #efe0ae, #a98a4e); border-color: #e0c998; color: #172133; text-shadow: none }

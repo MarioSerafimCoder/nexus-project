@@ -1,15 +1,17 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 function offlineAssets(): Plugin {
+  const artFiles = (directory: string): string[] => readdirSync(`public/${directory}`, { withFileTypes: true })
+    .flatMap(entry => entry.isDirectory() ? artFiles(`${directory}/${entry.name}`) : [`${directory}/${entry.name}`])
   return {
     name: 'nexus-offline',
     apply: 'build',
     generateBundle(_options, bundle) {
       const publicFiles = ['cards.jpg', 'arena.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
-        'aethra-arena.svg', 'aethra-icon.svg', 'aethra-icon-192.png', 'aethra-icon-512.png']
+        'aethra-arena.svg', 'aethra-icon.svg', 'aethra-icon-192.png', 'aethra-icon-512.png', ...artFiles('aethra').sort()]
       const files = [...[...Object.keys(bundle), ...publicFiles].map((file) => `/${file}`), '/']
       const version = createHash('sha256')
       version.update(Object.keys(bundle).join('|'))

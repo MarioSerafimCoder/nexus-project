@@ -9,6 +9,16 @@
   min-height: 100dvh; color: #edf3ed;
   background: radial-gradient(ellipse at 60% 0, #1a3540 0, transparent 55%), #0b151e;
 }
+.aethra-shell { --as-gold: #d5b779; --as-light: #d9c69b; --as-muted: #b0bccc; --as-line: #4b5060; background: radial-gradient(ellipse at 65% 0, #25334b, transparent 55%), #080f1c }
+.as-brand-logo[hidden] { display: none }
+.as-brand.has-logo > span, .as-brand.has-logo > .aethra-sigil { display: none }
+.aethra-shell .as-hero-art { background: linear-gradient(90deg, #07102188, #111b2b22), var(--aethra-arena) center / cover, url('/aethra-arena.svg') center / cover }
+.aethra-shell .as-header { background: #080f1dee; border-color: #8b795044 }
+.aethra-shell .as-panel, .aethra-shell .as-editor { background: #0d1829ed; border-color: #8b795066 }
+.aethra-shell .as-action { background: linear-gradient(115deg, #202c40, #101b2c); border-color: #7e71534f }
+.aethra-shell .as-action.primary-action, .aethra-shell .as-primary { background: linear-gradient(120deg, #e0cca0, #b59760); border-color: #e9d5a7; color: #141b28 }
+.aethra-shell .as-levels button.selected, .aethra-shell .as-heroes button.selected { border-color: #dfc58b; background: #29364b; box-shadow: inset 0 0 0 1px #e4cc9555 }
+.aethra-shell .as-heroes button { background: #101d2e }
 .as-header {
   min-height: 62px; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
   display: flex; align-items: center; justify-content: space-between; gap: 12px;

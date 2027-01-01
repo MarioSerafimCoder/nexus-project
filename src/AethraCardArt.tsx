@@ -1,5 +1,7 @@
-import { useId } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { Card, Timbre } from './game/aethra/cards.ts'
+import { cardVisual, timbreVisual } from './aethra-visuals.ts'
+import './aethra-visuals.css'
 
 const palettes: Record<Timbre, [string, string, string]> = {
   'Térmico': ['#572b27', '#f18a50', '#ffe1a0'],
@@ -12,11 +14,39 @@ const palettes: Record<Timbre, [string, string, string]> = {
 
 // Ilustrações vetoriais originais para o protótipo, construídas a partir do Timbre e do ID.
 export function AethraCardArt({ card }: { card: Card }) {
+  const art = cardVisual(card.id)
+  const visual = timbreVisual(card.timbre)
+  const [failed, setFailed] = useState('')
+  const [loaded, setLoaded] = useState('')
+  const element = useRef<HTMLSpanElement>(null)
+  const src = art && failed !== art.src ? art.src : undefined
+  useLayoutEffect(() => {
+    // The frame belongs to the control, while its portrait remains inside the art window.
+    // Inline decorative properties also survive the existing drag-ghost clone.
+    const control = element.current?.closest<HTMLElement>('.ag-hand-card, .card-preview')
+    if (!control) return
+    const frame = visual.frame ? `url("${visual.frame.src}")` : 'none'
+    control.style.setProperty('--aethra-frame', frame)
+    control.style.setProperty('--aethra-accent', visual.accent)
+    return () => {
+      if (control.style.getPropertyValue('--aethra-frame') === frame) control.style.removeProperty('--aethra-frame')
+      if (control.style.getPropertyValue('--aethra-accent') === visual.accent) control.style.removeProperty('--aethra-accent')
+    }
+  }, [visual])
+  return <span ref={element} className="aethra-card-art" data-card-art={card.id} data-timbre={card.timbre}
+    data-frame={visual.key} data-art-loaded={Boolean(src && loaded === src) || undefined} aria-hidden="true">
+    <VectorCardArt card={card} />
+    {art && src && <img className="aethra-portrait" src={src} alt="" draggable={false} decoding="async"
+      style={{ objectFit: art.fit, objectPosition: art.position }} onLoad={() => setLoaded(src)} onError={() => setFailed(src)} />}
+  </span>
+}
+
+function VectorCardArt({ card }: { card: Card }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   const [dark, mid, light] = palettes[card.timbre]
   const n = Number(card.id.slice(1)) || 1
   const fill = `url(#${uid}gem)`
-  return <svg className="aethra-card-art" viewBox="0 0 220 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  return <svg className="aethra-vector-art" viewBox="0 0 220 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <radialGradient id={uid + 'sky'} cx="50%" cy="44%" r="70%">
         <stop stopColor={dark} /><stop offset=".58" stopColor="#142932" /><stop offset="1" stopColor="#09141e" />

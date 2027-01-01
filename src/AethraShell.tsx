@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import AethraGame from './AethraGame.tsx'
 import { AethraSigil } from './AethraSigil.tsx'
+import { AethraCardArt } from './AethraCardArt.tsx'
+import { BRAND_VISUALS } from './aethra-visuals.ts'
+import type { CSSProperties } from 'react'
 import { CARDS, HEROES, getCard, type Timbre } from './game/aethra/cards.ts'
 import { createMatch, restoreMatch, type Match } from './game/aethra/engine.ts'
 import { defaultDeck, DECK_SIZE, MAX_COPIES, monoDeck, validateDeck } from './game/aethra/decks.ts'
@@ -90,7 +93,7 @@ function DeckEditor({ profile, onSave, onBack }: { profile: Profile; onSave: (p:
     <div className="as-editor-top">
       <div><h3>Herói</h3><div className="as-heroes">
         {HEROES.map(h => <button key={h.id} className={draft.hero === h.id ? 'selected' : ''} aria-pressed={draft.hero === h.id}
-          onClick={() => changeHero(h.id)}><AethraSigil timbre={h.timbre} /><span>{h.timbre}</span></button>)}
+          onClick={() => changeHero(h.id)}><span className="as-hero-portrait"><AethraCardArt card={h} /></span><span>{h.timbre}</span></button>)}
       </div></div>
       <label className="as-select">Timbre secundário
         <select value={draft.secondary ?? ''} onChange={e => changeSecondary((e.target.value || null) as Timbre | null)}>
@@ -122,6 +125,7 @@ function DeckEditor({ profile, onSave, onBack }: { profile: Profile; onSave: (p:
 }
 
 export function AethraShell({ onNexus }: { onNexus: () => void }) {
+  const [logoLoaded, setLogoLoaded] = useState(false)
   const [profile, setProfile] = useState(readProfile)
   const [saved, setSaved] = useState(readMatch)
   const [session, setSession] = useState<(Saved & { id: number }) | null>(null)
@@ -156,8 +160,11 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
     else start()
   }
   function lobby() { setSession(null); setScreen('home'); setConfirmNew(false) }
-  return <div className="aethra-shell">
-    {!session && <header className="as-header"><button className="as-brand" onClick={lobby} aria-label="Aethra, voltar ao lobby">
+  return <div className="aethra-shell" style={{ '--aethra-arena': `url("${BRAND_VISUALS.arena.src}")`,
+    '--aethra-back': `url("${BRAND_VISUALS.cardBack.src}")`, '--aethra-logo': `url("${BRAND_VISUALS.logo.src}")` } as CSSProperties}>
+    {!session && <header className="as-header"><button className={'as-brand' + (logoLoaded ? ' has-logo' : '')} onClick={lobby} aria-label="Aethra, voltar ao lobby">
+      <img className="as-brand-logo" src={BRAND_VISUALS.logo.src} alt="" aria-hidden="true" draggable={false}
+        hidden={!logoLoaded} onLoad={() => setLogoLoaded(true)} onError={() => setLogoLoaded(false)} />
       <AethraSigil timbre="Luminoso" /><span>AETHRA <small>CARD GAME</small></span></button>
       <nav aria-label="Navegação Aethra">
         {session ? <button className="as-quiet" onClick={lobby}>Lobby</button>
