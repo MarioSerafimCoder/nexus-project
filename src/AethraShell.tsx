@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import AethraGame from './AethraGame.tsx'
+import type { OpponentEvent } from './aethra-opponent-feedback.ts'
 import { AethraSigil } from './AethraSigil.tsx'
 import { BRAND_VISUALS } from './aethra-visuals.ts'
 import { DeckEditor, type Profile } from './AethraDeckEditor.tsx'
 import type { CSSProperties } from 'react'
-import { HEROES, getCard, type Timbre } from './game/aethra/cards.ts'
+import { CARDS, HEROES, getCard, type Timbre } from './game/aethra/cards.ts'
 import { createMatch, restoreMatch, type Match } from './game/aethra/engine.ts'
 import { defaultDeck, validateDeck } from './game/aethra/decks.ts'
 import type { Difficulty } from './lobby-types.ts'
@@ -13,7 +14,7 @@ import './aethra-shell.css'
 const PROFILE_KEY = 'aethra-profile-v1'
 const MATCH_KEY = 'aethra-match-v1'
 const TIMBRES: Timbre[] = ['Térmico', 'Cinético', 'Elétrico', 'Vibracional', 'Luminoso']
-type Saved = { match: Match; difficulty: Difficulty }
+type Saved = { match: Match; difficulty: Difficulty; history?: OpponentEvent[] }
 type Screen = 'home' | 'difficulty' | 'deck' | 'options'
 const LEVELS: { id: Difficulty; name: string; detail: string }[] = [
   { id: 'easy', name: 'Fácil', detail: 'Conheça as cartas e as regras.' },
@@ -52,7 +53,14 @@ function readMatch(): Saved | null {
       if (!HEROES.some(h => h.id === p.hero) || p.board.length !== 4 || !Array.isArray(p.hand) || !Array.isArray(p.deck)) return null
       for (const id of [...p.hand, ...p.deck, ...p.board.flatMap(u => u ? [u.card] : []), ...(p.weapon ? [p.weapon.card] : [])]) getCard(id)
     }
-    return { ...saved, match: restoreMatch(m) }
+    const history = Array.isArray(saved.history) ? saved.history.filter((event): event is OpponentEvent =>
+      !!event && ['play', 'attack', 'turn'].includes(event.kind) && Number.isFinite(event.turn) &&
+      typeof event.title === 'string' && typeof event.detail === 'string' &&
+      Array.isArray(event.effects) && event.effects.every(effect => typeof effect === 'string') &&
+      (event.cardId === undefined || (typeof event.cardId === 'string' && Object.hasOwn(CARDS, event.cardId))) &&
+      (event.rule === undefined || typeof event.rule === 'string')
+    ).slice(-8) : []
+    return { ...saved, match: restoreMatch(m), history }
   } catch { return null }
 }
 function writeLocal(key: string, value: unknown) {
@@ -62,7 +70,7 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
   const [logoLoaded, setLogoLoaded] = useState(false)
   const [profile, setProfile] = useState(readProfile)
   const [saved, setSaved] = useState(readMatch)
-  const [session, setSession] = useState<(Saved & { id: number }) | null>(null)
+  const [session, setSession] = useState<(Saved & { id: number; resumed?: boolean }) | null>(null)
   const [screen, setScreen] = useState<Screen>('home')
   const [level, setLevel] = useState<Difficulty>('normal')
   const [confirmNew, setConfirmNew] = useState(false)
@@ -72,13 +80,13 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
     document.documentElement.dataset.reducedMotion = String(profile.reducedMotion)
     return () => { delete document.documentElement.dataset.reducedMotion }
   }, [profile.reducedMotion])
-  const save = useCallback((match: Match, difficulty: Difficulty) => {
-    const next = { match, difficulty }
+  const save = useCallback((match: Match, difficulty: Difficulty, history: OpponentEvent[] = []) => {
+    const next = { match, difficulty, history: history.slice(-8) }
     writeLocal(MATCH_KEY, next)
     setSaved(next)
   }, [])
-  const onSave = useCallback((match: Match) => {
-    if (session) save(match, session.difficulty)
+  const onSave = useCallback((match: Match, history: OpponentEvent[]) => {
+    if (session) save(match, session.difficulty, history)
   }, [save, session])
   function start() {
     const opponents = HEROES.filter(h => h.id !== profile.hero)
@@ -105,7 +113,7 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
           : <button className="as-quiet" onClick={onNexus}>Nexus clássico</button>}
       </nav>
     </header>}
-    {session ? <AethraGame key={session.id} initialMatch={session.match} difficulty={session.difficulty} speed={profile.speed} autoEnd={profile.autoEnd} onExit={lobby} onSave={onSave} />
+    {session ? <AethraGame key={session.id} initialMatch={session.match} initialHistory={session.history} resumed={session.resumed} difficulty={session.difficulty} speed={profile.speed} autoEnd={profile.autoEnd} onExit={lobby} onSave={onSave} />
       : <main className="as-main">
         {screen === 'home' && <>
           <section className="as-hero"><span className="as-hero-art" aria-hidden="true" /><div className="as-hero-copy"><span className="as-kicker">Aethra Card Game</span>
@@ -115,7 +123,7 @@ export function AethraShell({ onNexus }: { onNexus: () => void }) {
             <button className="as-action" onClick={() => setScreen('deck')}><span>▤</span><strong>Deck</strong><b>→</b></button>
             <button className="as-action" onClick={() => setScreen('options')}><span>⚙</span><strong>Opções e regras</strong><b>→</b></button>
             {saved && !saved.match.finished && <button className="as-action" onClick={() => {
-              setSession({ ...saved, id: Date.now() })
+              setSession({ ...saved, id: Date.now(), resumed: true })
             }}><span>↻</span><strong>Continuar partida</strong><b>→</b></button>}
           </div>
         </>}

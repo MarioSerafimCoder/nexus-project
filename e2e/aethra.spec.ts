@@ -388,7 +388,8 @@ test('ler a mão durante a vez da IA permite que o turno avance', async ({ page 
 })
 
 test('velocidade e fim automático persistem até uma partida completa', async ({ page }) => {
-  test.setTimeout(60_000)
+  // A partida completa respeita as janelas de leitura da IA em cada jogada.
+  test.setTimeout(240_000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
@@ -413,18 +414,18 @@ test('velocidade e fim automático persistem até uma partida completa', async (
   await activateHand(page.locator('.ag-hand-card').first())
   await activate(page.locator('.card-preview'))
   await activate(page.locator('[data-combat-anchor="player-0"]'))
-  await expect.poll(async () => (await savedMatch(page)).sides.player.turns, { timeout: 10_000 }).toBe(2)
+  await expect.poll(async () => (await savedMatch(page)).sides.player.turns, { timeout: 30_000 }).toBe(2)
   // Depois do primeiro Lacaio, passar deliberadamente expõe o Herói à IA.
   const end = page.getByRole('button', { name: /Encerrar turno/ })
   const result = page.locator('.ag-result-panel h2')
   for (let round = 2; round <= 20; round++) {
-    await expect(end.or(result)).toBeVisible({ timeout: 10_000 })
+    await expect(end.or(result)).toBeVisible({ timeout: 30_000 })
     if (await result.isVisible()) break
     await activate(end)
     await expect.poll(async () => {
       const state = await savedMatch(page)
       return state.finished || state.sides.player.turns > round
-    }, { timeout: 10_000 }).toBe(true)
+    }, { timeout: 30_000 }).toBe(true)
   }
   await expect(result).toHaveText('Derrota')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

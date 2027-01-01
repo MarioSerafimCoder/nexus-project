@@ -10,10 +10,13 @@ import { PreviewMotion, useHandCardDrag } from './PreviewMotion.tsx'
 import { AethraCombatMotion, AethraDrawMotion, COMBAT_DURATION, IMPACT_AT, REDUCED_DURATION, SPELL_REVEAL } from './AethraMotion.tsx'
 import { isReducedMotion } from './motion.ts'
 import { useAttackDrag } from './useAttackDrag.ts'
+import OpponentFeed from './OpponentFeed.tsx'
+import { opponentEvent, opponentReadingTime, type OpponentEvent } from './aethra-opponent-feedback.ts'
 import './aethra-game.css'
 
 type Difficulty = 'easy' | 'normal' | 'hard'
-type Props = { initialMatch: Match; onExit: () => void; onSave?: (match: Match) => void; difficulty?: Difficulty
+type Props = { initialMatch: Match; initialHistory?: OpponentEvent[]; resumed?: boolean; onExit: () => void
+  onSave?: (match: Match, history: OpponentEvent[]) => void; difficulty?: Difficulty
   speed?: 'normal' | 'fast'; autoEnd?: boolean }
 type Play = Extract<Action, { kind: 'play' }>
 type Preview = { id: string; hand?: number; target?: Target; source: string }
@@ -222,7 +225,7 @@ function Core({ side, match, target, forecast, blocked, canAttack, onClick, onRe
   </div>
 }
 
-export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 'normal', speed = 'normal', autoEnd = false }: Props) {
+export default function AethraGame({ initialMatch, initialHistory = [], resumed = false, onExit, onSave, difficulty = 'normal', speed = 'normal', autoEnd = false }: Props) {
   const [match, setMatch] = useState(initialMatch)
   const [inspectingResult, setInspectingResult] = useState(false)
   const resultButton = useRef<HTMLButtonElement>(null)
@@ -233,7 +236,9 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
   const [paymentChoice, setPaymentChoice] = useState<PaymentChoice | null>(null)
   const [convergenceChoice, setConvergenceChoice] = useState<ConvergenceChoice | null>(null)
   const [combat, setCombat] = useState<Combat | null>(null)
-  const [draw, setDraw] = useState<Draw[]>(() => openingDraws(initialMatch))
+  const [draw, setDraw] = useState<Draw[]>(() => resumed ? [] : openingDraws(initialMatch))
+  const [opponentHistory, setOpponentHistory] = useState<OpponentEvent[]>(() => initialHistory.slice(-8))
+  const [aiPaused, setAiPaused] = useState(false)
   const [ids, setIds] = useState(() => initialMatch.sides.player.hand.map((_, i) => i))
   const identity = useRef({ ids: initialMatch.sides.player.hand.map((_, i) => i), next: initialMatch.sides.player.hand.length })
   const handRef = useRef<HTMLDivElement>(null)
@@ -260,6 +265,9 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
   const timers = useRef<number[]>([])
   const busy = useRef(false)
   const opponentActionTurn = useRef(0)
+  const opponentReadyAt = useRef(resumed && initialMatch.active === 'opponent' && initialHistory.length > 0 &&
+    initialHistory.at(-1)?.kind !== 'turn'
+    ? performance.now() + opponentReadingTime(initialHistory.at(-1)!, speed) : 0)
   const paymentDialog = useRef<HTMLDialogElement>(null)
   const convergenceDialog = useRef<HTMLDialogElement>(null)
   const focusTarget = useRef(false)
@@ -277,7 +285,7 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
   const endReady = human && actions.length === 1 && actions[0]?.kind === 'end'
   const finishDraw = useCallback(() => setDraw([]), [])
   useEffect(() => () => { timers.current.forEach(window.clearTimeout); timers.current = [] }, [])
-  useEffect(() => { save.current?.(match) }, [match])
+  useEffect(() => { save.current?.(match, opponentHistory) }, [match, opponentHistory])
 
   useLayoutEffect(() => {
     if (combat || !positions.current) return
@@ -306,6 +314,15 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
     const before = match, side = before.active
     const subsequent = side === 'opponent' && opponentActionTurn.current === before.sides.opponent.turns
     if (side === 'opponent') opponentActionTurn.current = before.sides.opponent.turns
+    const event = opponentEvent(before, after, action)
+    if (event) {
+      setOpponentHistory(history => [...history, event].slice(-8))
+      // Read time runs from the action start and overlaps its animation.
+      if (side === 'opponent' && action.kind !== 'end') {
+        opponentReadyAt.current = performance.now() + opponentReadingTime(event, speed)
+      }
+    }
+    if (action.kind === 'end') opponentReadyAt.current = 0
     positions.current = Array.from(handRef.current?.querySelectorAll<HTMLElement>('[data-hand-instance]') ?? [])
       .map(el => ({ id: Number(el.dataset.handInstance), rect: el.getBoundingClientRect() }))
     const nextIds = [...identity.current.ids]
@@ -362,12 +379,13 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
     } else busy.current = false
   }
   useEffect(() => {
-    if (match.finished || match.active !== 'opponent' || combat || draw.length) return
+    if (match.finished || match.active !== 'opponent' || combat || draw.length || aiPaused) return
     const subsequent = opponentActionTurn.current === match.sides.opponent.turns
-    const delay = speed === 'fast' ? (subsequent ? 120 : 240) : (subsequent ? 280 : 500)
+    const initialDelay = subsequent ? 80 : speed === 'fast' ? 240 : 500
+    const delay = Math.max(initialDelay, opponentReadyAt.current - performance.now())
     const timer = window.setTimeout(() => perform(chooseAction(match, difficulty)), delay)
     return () => window.clearTimeout(timer)
-  }, [match, difficulty, combat, draw.length, speed])
+  }, [match, difficulty, combat, draw.length, speed, aiPaused])
 
   useEffect(() => {
     if (!autoEnd || !endReady || preview || selection || paymentChoice || convergenceChoice || draggingHand !== null) return
@@ -622,7 +640,7 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
       {!display.finished && <nav aria-label="Jogo"><button type="button" className="quiet" onClick={onExit}>← Lobby</button></nav>}
     </div></header>
     <main className="layout in-match aethra-match">
-      <div className="game-layout" aria-busy={Boolean(combat || draw.length)}>
+      <div className="game-layout">
         <section className="arena-panel" aria-label="Campo de batalha">
           <div className="arena-top" inert={display.finished && !inspectingResult}>
             <div className="opponent-hand" aria-label={display.sides.opponent.hand.length + ' cartas na mão da IA'}>
@@ -633,7 +651,9 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
             </div>
             {hero('opponent')}<Deck side="opponent" />
           </div>
-          <div className="battlefield">
+          <OpponentFeed history={opponentHistory} active={match.active === 'opponent' && !match.finished}
+            paused={aiPaused} onPause={() => setAiPaused(paused => !paused)} />
+          <div className="battlefield" aria-busy={Boolean(combat)}>
             {sides.map(side => <div key={side} className={'field-row ' + side} inert={display.finished && !inspectingResult}>
               {side === 'player' && <div className="midline"><span className="mark"><span /></span>
                 {scenario && <details className="ag-scenario"><summary>
@@ -666,7 +686,7 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
             </div></div><Deck side="player" /></div>
           </div>
         </section>
-        {!display.finished && <section className="hand-panel" aria-label="Sua mão">
+        {!display.finished && <section className="hand-panel" aria-label="Sua mão" aria-busy={Boolean(draw.length)}>
           {(selection || dragPreferred) && <div className="ag-selection" role="status">
             <span>{isPlacement ? 'Escolha uma posição para o Lacaio' : selection ? 'Escolha o alvo destacado' : 'Solte no alvo destacado'}
               {selectionPayment && <span className="ag-selection-forecast">{selectionPayment.payment} · {selectionPayment.wear}
