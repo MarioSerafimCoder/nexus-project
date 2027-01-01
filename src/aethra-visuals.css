@@ -30,6 +30,10 @@
   background: none; border: 0; border-radius: 0; box-shadow: none;
   color: #f6e4b3; text-shadow: 0 1px 3px #000, 0 0 5px #000;
 }
+:is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame][data-frame-anchor]:not([data-frame='neutro'])) .cost {
+  left: var(--aethra-cost-x); top: var(--aethra-cost-y); transform: translate(-50%, -50%);
+  width: 20%; height: 12%;
+}
 .aethra-game .card-preview:has([data-frame]:not([data-frame='neutro'])) .preview-copy { margin: 0 4% 4%; padding: 10px 6px 6px; border: 0; box-shadow: none }
 :is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro'])) :is(.preview-art, .hand-art) { background: transparent }
 :is(.aethra-game .card-preview, .aethra-game .in-match .ag-hand-card, .hand-drag-layer .ag-hand-card):has([data-frame]:not([data-frame='neutro'])) :is(.preview-art, .hand-art) .aethra-card-art { position: absolute; inset: 3% 4%; width: auto; height: auto; border-radius: 5px }

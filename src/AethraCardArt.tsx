@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { Card, Timbre } from './game/aethra/cards.ts'
-import { cardVisual, timbreVisual } from './aethra-visuals.ts'
+import { cardFrameVisual, cardVisual } from './aethra-visuals.ts'
 import './aethra-visuals.css'
 
 const palettes: Record<Timbre, [string, string, string]> = {
@@ -13,9 +13,9 @@ const palettes: Record<Timbre, [string, string, string]> = {
 }
 
 // Ilustrações vetoriais originais para o protótipo, construídas a partir do Timbre e do ID.
-export function AethraCardArt({ card }: { card: Card }) {
+export function AethraCardArt({ card, loading = 'eager' }: { card: Card; loading?: 'eager' | 'lazy' }) {
   const art = cardVisual(card.id)
-  const visual = timbreVisual(card.timbre)
+  const visual = cardFrameVisual(card)
   const [failed, setFailed] = useState('')
   const [loaded, setLoaded] = useState('')
   const element = useRef<HTMLSpanElement>(null)
@@ -28,15 +28,22 @@ export function AethraCardArt({ card }: { card: Card }) {
     const frame = visual.frame ? `url("${visual.frame.src}")` : 'none'
     control.style.setProperty('--aethra-frame', frame)
     control.style.setProperty('--aethra-accent', visual.accent)
+    if (visual.costAnchor) {
+      control.style.setProperty('--aethra-cost-x', `${visual.costAnchor[0]}%`)
+      control.style.setProperty('--aethra-cost-y', `${visual.costAnchor[1]}%`)
+    }
     return () => {
       if (control.style.getPropertyValue('--aethra-frame') === frame) control.style.removeProperty('--aethra-frame')
       if (control.style.getPropertyValue('--aethra-accent') === visual.accent) control.style.removeProperty('--aethra-accent')
+      control.style.removeProperty('--aethra-cost-x')
+      control.style.removeProperty('--aethra-cost-y')
     }
   }, [visual])
   return <span ref={element} className="aethra-card-art" data-card-art={card.id} data-timbre={card.timbre}
-    data-frame={visual.key} data-art-loaded={Boolean(src && loaded === src) || undefined} aria-hidden="true">
+    data-frame={visual.key} data-frame-anchor={visual.costAnchor ? '' : undefined}
+    data-art-loaded={Boolean(src && loaded === src) || undefined} aria-hidden="true">
     <VectorCardArt card={card} />
-    {art && src && <img className="aethra-portrait" src={src} alt="" draggable={false} decoding="async"
+    {art && src && <img className="aethra-portrait" src={src} alt="" draggable={false} decoding="async" loading={loading}
       style={{ objectFit: art.fit, objectPosition: art.position }} onLoad={() => setLoaded(src)} onError={() => setFailed(src)} />}
   </span>
 }

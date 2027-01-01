@@ -201,12 +201,16 @@ function Core({ side, match, target, forecast, blocked, canAttack, onClick, onRe
   side: Side; match: Match; target: boolean; forecast?: Forecast; blocked?: number; canAttack: boolean; onClick: (keyboard: boolean) => void; onRead: () => void
 }) {
   const p = match.sides[side], card = getCard(p.hero)
+  const equipment = p.weapon ? getCard(p.weapon.card) : null
   return <div className="core-center ag-core-wrap">
     <button type="button" className={'core ' + side + (target ? ' target' : '')} data-combat-anchor={side + '-core'}
-      aria-label={card.name + ', ' + p.health + ' de vida' + (target ? ', alvo válido' : '') +
+      aria-label={card.name + ', ' + p.health + ' de vida' + (equipment && p.weapon ? `, ${equipment.name}, durabilidade ${p.weapon.durability}` : '') + (target ? ', alvo válido' : '') +
         (blocked ? ', protegido na coluna ' + blocked : '') + (forecast ? '. ' + forecast.label : '')}
       onClick={event => onClick(event.detail === 0)}>
       <span className="core-art ag-art"><AethraCardArt card={card} /></span>
+      {equipment && p.weapon && <span className="ag-equipped-art" aria-hidden="true" title={equipment.name}>
+        <AethraCardArt card={equipment} /><small>{p.weapon.durability}</small>
+      </span>}
       <span className="core-life"><span>♥</span> {p.health}</span>
       <span className="core-info visually-hidden">{card.name}</span>
     </button>
@@ -609,7 +613,8 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
           <div className="battlefield">
             {sides.map(side => <div key={side} className={'field-row ' + side}>
               {side === 'player' && <div className="midline"><span className="mark"><span /></span>
-                {scenario && <details className="ag-scenario"><summary>{scenario.name}</summary>
+                {scenario && <details className="ag-scenario"><summary>
+                  <span className="ag-scenario-art" aria-hidden="true"><AethraCardArt card={scenario} /></span>{scenario.name}</summary>
                   <p>{display.scenario?.owner === 'player' ? 'Seu Cenário. ' : 'Cenário da IA. '}{cardText(scenario)}</p>
                 </details>}
               </div>}

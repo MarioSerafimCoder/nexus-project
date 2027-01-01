@@ -8,12 +8,13 @@ As regras e os valores das cartas ficam em `src/game/aethra/cards.ts`; o registr
 | --- | --- |
 | `branding/logo.png` | Logotipo com transparência |
 | `branding/back-minimal.jpg` | Verso minimalista original selecionado no Drive |
-| `frames/` | `termico.png`, `cinetico.png`, `eletrico.png`, `vibracional.png` e `luminoso.png` |
-| `heroes/` | `H01.png` e `H02.png`; demais retratos pendentes |
-| `characters/` | Reservada para futuras ilustrações por ID |
-| `worlds/arena-prototype.svg` | Ambiente provisório existente do próprio Aethra |
+| `frames/` | Cinco molduras de Lacaio por Timbre, cinco `hero-*`, cinco `spell-*` e três `neutral-*` |
+| `heroes/` | Retratos por ID, em PNG ou WebP |
+| `characters/` | Lacaios por ID, em PNG ou WebP |
+| `spells/` e `weapons/` | Feitiços e armas por ID |
+| `worlds/` | Cenários por ID e arena temática |
 
-A arena foi gerada na conversa do Gemini, mas o navegador interno não exportou o arquivo. Até obter o original, o jogo usa o ambiente SVG existente. H03–H05 e L06 mantêm o SVG por falta de retratos finais: o gerador integrado atingiu o limite da sessão. Nenhum caminho inexistente fica cadastrado. O build inclui automaticamente os arquivos de `public/aethra/` no cache offline e na assinatura de atualização.
+A arena temática fornecida pelo proprietário é usada em `worlds/arena.webp`. O SVG anterior permanece no projeto. O build descobre automaticamente as ilustrações por ID e pasta. Cartas sem arquivo mantêm a arte SVG. As novas ilustrações são armazenadas no cache após a primeira visualização, enquanto os arquivos iniciais continuam disponíveis no cache offline.
 
 Mantenha transparência real nos PNGs de logotipo, personagens e Heróis. As molduras precisam de transparência exterior e na janela da ilustração. A arena pode preencher todo o retângulo. Não transforme fundo quadriculado ou fundo sólido em parte da arte. Confira os PNGs sobre fundos claro e escuro antes de integrá-los.
 
@@ -21,13 +22,15 @@ Mantenha transparência real nos PNGs de logotipo, personagens e Heróis. As mol
 
 1. Para uma carta nova, defina primeiro seu ID estável, nome, tipo, Timbre e regras no catálogo. A imagem não cria uma carta nem autoriza alterar seu equilíbrio.
 2. Salve a ilustração sem textos, valores ou moldura embutidos na pasta apropriada, com nome derivado do ID. Substituir a arte de uma carta existente mantém seu ID e seus dados intactos.
-3. Adicione a entrada do ID em `CARD_VISUALS`. Cada `ArtAsset` contém somente `src`, `fit` e `position`.
+3. Use o importador com uma pasta de arquivos nomeados por ID. Execute `node scripts/import-aethra-art.mjs --input <pasta> --dry-run` para conferir e retire `--dry-run` para gravar. O importador não substitui arquivos existentes. O Vite registra os arquivos PNG e WebP existentes ao iniciar ou compilar.
 4. Use `fit: 'contain'` quando a silhueta inteira e a transparência forem importantes; use `'cover'` quando a composição puder preencher o recorte. Ajuste `position` como um `object-position` CSS para manter rosto, mãos ou outro ponto focal visível. Não corrija recortes alterando regras ou tipos de cartas.
-5. A moldura vem de `TIMBRE_VISUALS`, separada da ilustração. Mantenha símbolo e cor juntos; Neutro conserva a alternativa sem moldura de imagem. Não use a cor como única indicação de identidade ou estado.
+5. A moldura vem de `cardFrameVisual`, que considera o tipo e o Timbre. O custo usa a posição do medalhão de cada modelo. Mantenha símbolo e cor juntos. Não use a cor como única indicação de identidade ou estado.
 
 `cardVisual(id)` devolve a arte registrada ou `undefined`. Cartas sem entrada continuam com a ilustração SVG do protótipo; o componente também usa essa alternativa quando a imagem não carrega. Não cadastre uma imagem arbitrária só para esconder a ausência de arte final.
 
-Quando existe moldura PNG, ela é o único contorno decorativo da carta na mão, leitura e clone de arrasto. Não adicionar borda CSS, anéis rígidos ou cantos ornamentais do SVG por trás. O custo é apenas texto sobre o medalhão da própria moldura. Preservar a imagem inteira e recuar a janela da ilustração, em vez de ampliar o PNG e cortar seus ornamentos. Foco e disponibilidade usam brilho; cartas Neutras sem moldura PNG conservam o contorno alternativo.
+Para recortar figuras ou objetos opacos, instale `scripts/aethra-art-requirements.txt` em um ambiente Python isolado e execute `python scripts/remove-aethra-background.py --output <pasta-de-recortes> <imagens>`. A primeira execução baixa os pesos do modelo local IS-Net. O processamento usa CPU e preserva as origens. Revise os recortes antes de importar. O importador exige transparência para Heróis, Lacaios e Armas.
+
+Quando existe moldura PNG, ela é o único contorno decorativo da carta na mão, leitura e clone de arrasto. Não adicionar borda CSS, anéis rígidos ou cantos ornamentais do SVG por trás. O custo é apenas texto sobre o medalhão da própria moldura. Preservar a imagem inteira e recuar a janela da ilustração, em vez de ampliar o PNG e cortar seus ornamentos. Foco e disponibilidade usam brilho. As novas molduras são armazenadas no cache após o primeiro uso.
 
 ## Valores editáveis separados da imagem
 

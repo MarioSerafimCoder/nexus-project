@@ -15,19 +15,22 @@ Referências fornecidas pelo proprietário: [09. Direção de Arte no Drive](htt
 | frames/eletrico.png | Templates de Cartas (Timbre Elétrico).jpg |
 | frames/vibracional.png | Templates de Cartas (Timbre Vibracional) (2).jpg |
 | frames/luminoso.png | Templates de Cartas (Timbre Luminoso) (3).jpg |
+| frames/hero-*.png e frames/spell-*.png | Molduras de Herói e Feitiço extraídas das folhas originais do Drive |
+| frames/neutral-*.png | Bases Neutras adaptadas dos modelos metálicos de Lacaio, Arma e Cenário |
 | heroes/H01.png | Condutor da Brasa; personagem original gerado no modo integrado |
 | heroes/H02.png | Vetor de Marcha; personagem original gerado no modo integrado |
-| worlds/arena-prototype.svg | Cópia do ambiente SVG existente do próprio Aethra |
+| worlds/arena.webp | Arena do Gemini fornecida pelo proprietário, otimizada para WebP |
+| worlds/arena-prototype.svg | Ambiente SVG anterior preservado |
 
 As cinco molduras são extrações adaptadas por geração de imagem, baseadas no segundo modelo (LACAIO) de cada folha. Não são recortes pixel a pixel. Letras, números e preenchimentos foram removidos; textos e valores continuam em HTML. O registro visual permite reutilizar a moldura por Timbre sem duplicar atributos de combate.
 
-Os retratos são propostas visuais iniciais, sem introduzir biografias ou novos poderes no cânone. H03, H04, H05 e L06 permanecem com o SVG do protótipo porque o gerador integrado atingiu o limite de uso após H01/H02. Nenhum provedor alternativo foi usado para esses personagens.
+Os retratos são propostas visuais iniciais, sem introduzir biografias ou novos poderes no cânone. As novas ilustrações são geradas no Gemini, recortadas localmente quando necessário e exportadas para WebP. A origem de cada carta é identificada pelo seu ID no nome do arquivo.
 
 ## Gemini
 
 Foi gerada uma arena circular vista de cima, navy/verde-petróleo, ouro antigo e cinco focos de energia nas bordas, com centro livre para cartas. [Conversa da arena](https://gemini.google.com/app/5870b8923a19dc40).
 
-O resultado está visível no navegador interno. O download e a exportação de mídia não retornaram arquivo local; a cópia de imagem também não disponibilizou conteúdo. Por isso essa imagem ainda não está integrada e o jogo mantém o cenário SVG existente. Ao obter o PNG original, salvar em worlds/ e trocar apenas BRAND_VISUALS.arena.
+O proprietário forneceu a imagem original da arena em 1248×832. O arquivo otimizado está em `worlds/arena.webp` e é usado no lobby e na mesa. O [mapa de produção visual](AUDIT_VISUAL.md) registra os briefs e a auditoria inicial.
 
 Prompt enviado: Gere uma imagem original para o fundo de batalha do jogo Aethra Card Game. Arte de ambiente de fantasia arcana, pintura digital detalhada, arena circular de pedra antiga vista de cima, metal dourado envelhecido e inscrições abstratas nas bordas, ambiente azul-grafite escuro e verde-petróleo com névoa discreta. Cinco pequenos focos de energia nas bordas: brasa laranja, turquesa, violeta elétrico, âmbar e luz marfim. Centro escuro, amplo e limpo para cartas e interface. Sem personagens, cartas, números, letras, texto, logotipos ou interface pronta. Composição panorâmica 1536x1024 com recorte vertical funcional. Apenas ambiente visual, sem criar fatos de cânone.
 
@@ -59,6 +62,6 @@ Validação local: 71 testes aprovados; build aprovado; suíte móvel 45 aprovad
 
 Arquivos organizados por função e ID; instruções para inserir novas artes e editar dados em [ART_PIPELINE.md](ART_PIPELINE.md). Nenhum serviço, assinatura ou recurso pago novo foi criado.
 
-Os dez arquivos somam 14.620.916 bytes (~14,6 MB). O primeiro preenchimento do cache offline transfere esse pacote; sessões seguintes reutilizam o cache. Reduzir o peso das imagens mantendo alfa e qualidade é uma melhoria pendente antes de ampliar o acervo.
+Os dez arquivos originais somavam 14.620.916 bytes (~14,6 MB). As novas ilustrações de cartas são exportadas em WebP e carregadas sob demanda, preservando o alfa quando necessário. As novas molduras também são armazenadas após o primeiro uso.
 
 A publicação usa o pipeline já existente do Worker nexus-project, sem novos bindings ou serviços. Conferido em 01/01/2027: o limite de minutos do build não foi atingido; arquivos são servidos diretamente. [Static Assets: armazenamento e solicitações gratuitos](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).

@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { resolveConfig } from 'vite'
 import { CARDS } from '../src/game/aethra/cards.ts'
-import { BRAND_VISUALS, CARD_VISUALS, TIMBRE_VISUALS, cardVisual, timbreVisual } from '../src/aethra-visuals.ts'
+import { BRAND_VISUALS, CARD_VISUALS, TIMBRE_VISUALS, buildCardVisuals, cardFrameVisual, cardVisual, timbreVisual } from '../src/aethra-visuals.ts'
 import type { ArtAsset } from '../src/aethra-visuals.ts'
 
 function validAsset(asset: ArtAsset) {
@@ -57,4 +59,41 @@ test('registered assets are present in the public directory', () => {
   ]
   const missing = assets.filter(asset => !existsSync(new URL('../public' + asset.src, import.meta.url)))
   assert.deepEqual(missing.map(asset => asset.src), [], 'registered artwork must be available to the browser')
+})
+
+test('card artwork resolves only valid ID and folder pairs, preferring PNG', () => {
+  const visuals = buildCardVisuals([
+    '/aethra/characters/L01.png', '/aethra/characters/L01.webp', '/aethra/worlds/C01.webp',
+    '/aethra/characters/H03.png', '/aethra/spells/F01.jpg', '/aethra/weapons/../A01.png',
+  ])
+  assert.deepEqual(Object.keys(visuals).sort(), ['C01', 'L01'])
+  assert.deepEqual(visuals.L01, { src: '/aethra/characters/L01.png', fit: 'contain', position: '50% 50%' })
+  assert.equal(visuals.C01?.fit, 'cover')
+})
+
+test('Vite discovers existing public artwork without registering missing files', async () => {
+  const config = await resolveConfig({ configFile: fileURLToPath(new URL('../vite.config.ts', import.meta.url)) }, 'build')
+  const paths: string[] = JSON.parse(config.define?.__AETHRA_CARD_ART_PATHS__ as string)
+  const visuals = buildCardVisuals(paths)
+  assert.ok(visuals.H01)
+  for (const [id, visual] of Object.entries(visuals)) {
+    assert.ok(Object.hasOwn(CARDS, id), `unknown artwork ID: ${id}`)
+    assert.ok(existsSync(new URL('../public' + visual.src, import.meta.url)), visual.src)
+    validAsset(visual)
+  }
+})
+
+test('each card kind uses its own available frame and a valid cost position', () => {
+  const frames = new Set<string>()
+  for (const timbre of Object.keys(TIMBRE_VISUALS) as (keyof typeof TIMBRE_VISUALS)[]) {
+    for (const kind of ['hero', 'spell', 'unit', 'weapon', 'scenario'] as const) {
+      const visual = cardFrameVisual({ kind, timbre })
+      if (!visual.frame) { assert.equal(timbre, 'Neutro'); continue }
+      validAsset(visual.frame)
+      assert.ok(existsSync(new URL('../public' + visual.frame.src, import.meta.url)), visual.frame.src)
+      if (visual.costAnchor) assert.ok(visual.costAnchor.every(value => value > 0 && value < 100))
+      frames.add(visual.frame.src)
+    }
+  }
+  assert.equal(frames.size, 18)
 })

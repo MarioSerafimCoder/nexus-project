@@ -28,6 +28,12 @@
 .motion-layer .motion-burst { animation-duration: calc(460ms * var(--aethra-motion-tempo, 1)) }
 .motion-layer .motion-shard { animation-duration: calc(580ms * var(--aethra-motion-tempo, 1)) }
 
+.aethra-game .draw-card-back {
+  background: var(--aethra-back) center / cover no-repeat, #101b2c;
+  border-color: #b29a65;
+}
+.aethra-game .draw-card-back::before, .aethra-game .draw-card-back::after { content: none }
+
 html[data-reduced-motion='true'] .motion-layer .motion-reveal {
   animation: none;
   transform: translateY(-50%);

@@ -12,7 +12,7 @@
 .aethra-shell { --as-gold: #d5b779; --as-light: #d9c69b; --as-muted: #b0bccc; --as-line: #4b5060; background: radial-gradient(ellipse at 65% 0, #25334b, transparent 55%), #080f1c }
 .as-brand-logo[hidden] { display: none }
 .as-brand.has-logo > span, .as-brand.has-logo > .aethra-sigil { display: none }
-.aethra-shell .as-hero-art { background: linear-gradient(90deg, #07102188, #111b2b22), var(--aethra-arena) center / cover, url('/aethra-arena.svg') center / cover }
+.aethra-shell .as-hero-art { background: linear-gradient(90deg, #07102188, #111b2b22), var(--aethra-arena) center / cover }
 .aethra-shell .as-header { background: #080f1dee; border-color: #8b795044 }
 .aethra-shell .as-panel, .aethra-shell .as-editor { background: #0d1829ed; border-color: #8b795066 }
 .aethra-shell .as-action { background: linear-gradient(115deg, #202c40, #101b2c); border-color: #7e71534f }
@@ -40,7 +40,7 @@
 }
 .as-hero-art {
   position: absolute; z-index: -2; inset: -2%;
-  background: url('/aethra-arena.svg') center / cover;
+  background: var(--aethra-arena) center / cover, #10252e;
   transition: translate 480ms cubic-bezier(.2,.7,.2,1);
   animation: pl-hero-drift 13s ease-in-out infinite alternate;
 }
@@ -113,7 +113,10 @@
   background: linear-gradient(145deg, #20333d, #14242e); border: 1px solid var(--as-line); border-radius: 9px; padding: 10px;
 }
 .as-card-emblem { position: relative; display: grid; align-content: start; justify-items: center; gap: 3px }
-.as-card-emblem span { font-weight: 800; color: var(--as-gold) }
+.as-card-emblem .as-card-cost { font-weight: 800; color: var(--as-gold) }
+.as-card-emblem.has-art { width: 44px; height: 66px; border-radius: 5px; overflow: hidden; border: 1px solid #8b7959; }
+.as-card-emblem.has-art .aethra-card-art { height: 100%; }
+.as-card-emblem.has-art .as-card-cost { position: absolute; bottom: 2px; right: 2px; background: #101b2ce8; border-radius: 3px; padding: 0 4px; font-size: 11px; }
 .as-catalog-card small { font-size: 11px; color: var(--as-gold) }
 .as-catalog-card h4 { margin: 3px 0; font: 700 17px Georgia, serif; color: #f1e8d2 }
 .as-catalog-card p { margin-top: 4px }

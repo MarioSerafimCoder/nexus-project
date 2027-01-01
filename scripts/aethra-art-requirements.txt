@@ -1,0 +1,2 @@
+# Optional local cutout tool, isolated from the game's Node dependencies.
+rembg[cpu]==2.0.100

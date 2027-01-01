@@ -62,6 +62,60 @@ test('lobby reutiliza movimento ambiente e respeita movimento reduzido', async (
   await expect(art).toHaveCSS('animation-name', 'none')
 })
 
+test('arena temática e miniatura do acervo carregam as artes integradas', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.as-hero-art')).toHaveCSS('background-image', /\/aethra\/worlds\/arena\.webp/)
+  await activate(page.getByRole('button', { name: 'Deck', exact: false }))
+  const thumbnail = page.locator('.as-catalog-card').filter({ hasText: 'Guardião da Brasa' }).locator('img.aethra-portrait')
+  await thumbnail.scrollIntoViewIfNeeded()
+  await expect(thumbnail).toHaveAttribute('src', /\/aethra\/characters\/L01\.webp/)
+  await expect.poll(() => thumbnail.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
+})
+
+test('feitiço usa uma única moldura e posiciona o custo no medalhão', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  match.sides.player.hand = ['F02']
+  await resume(page, match)
+  await activateHand(page.locator('.ag-hand-card').first())
+  const preview = page.locator('.card-preview')
+  await expect(preview).toBeVisible()
+  await expect(preview).toHaveCSS('border-top-width', '0px')
+  await expect(preview).toHaveAttribute('style', /spell-cinetico\.png/)
+  await expect(preview.locator('img.aethra-portrait')).toHaveAttribute('src', /\/spells\/F02\.webp/)
+  const anchor = await preview.evaluate(element => {
+    const card = element.getBoundingClientRect()
+    const cost = element.querySelector('.cost')!.getBoundingClientRect()
+    return [(cost.x + cost.width / 2 - card.x) / card.width, (cost.y + cost.height / 2 - card.y) / card.height]
+  })
+  expect(anchor[0]).toBeCloseTo(.137, 2)
+  expect(anchor[1]).toBeCloseTo(.13, 2)
+})
+
+test('a compra usa o verso temático durante a animação', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await activate(page.getByRole('button', { name: 'Jogar partida' }))
+  await activate(page.getByRole('button', { name: /Iniciar partida/ }))
+  const back = page.locator('.draw-card-back').first()
+  await expect(back).toHaveCSS('background-image', /back-minimal\.jpg/)
+  await expect.poll(() => back.evaluate(element => getComputedStyle(element, '::before').content)).toBe('none')
+})
+
+test('cenário ativo e equipamento exibem suas próprias artes', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  match.scenario = { card: 'C01', owner: 'player', expiresOn: 3 }
+  match.sides.player.weapon = { card: 'A01', durability: 2 }
+  await resume(page, match)
+  const scenario = page.locator('.ag-scenario')
+  await expect(scenario.locator('[data-card-art="C01"]')).toBeVisible()
+  await expect(scenario.locator('img.aethra-portrait')).toHaveAttribute('src', /\/worlds\/C01\.webp/)
+  await activate(scenario.locator('summary'))
+  await expect(scenario.locator('p')).toContainText('Seu Cenário')
+  await expect(page.locator('.ag-equipped-art [data-card-art="A01"]')).toBeVisible()
+  await expect(page.locator('.ag-equipped-art img.aethra-portrait')).toHaveAttribute('src', /\/weapons\/A01\.webp/)
+  await expect(page.locator('.ag-equipped-art small')).toHaveText('2')
+})
+
 test('Contrafluxo exibe o Ekhon adicional após a retomada', async ({ page }) => {
   const { applyAction } = await import('../src/game/aethra/engine.ts')
   const match = applyAction(createMatch(() => .25, { first: 'opponent' }), { kind: 'end' })

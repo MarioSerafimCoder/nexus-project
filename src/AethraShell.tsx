@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import AethraGame from './AethraGame.tsx'
 import { AethraSigil } from './AethraSigil.tsx'
 import { AethraCardArt } from './AethraCardArt.tsx'
-import { BRAND_VISUALS } from './aethra-visuals.ts'
+import { BRAND_VISUALS, cardVisual } from './aethra-visuals.ts'
 import type { CSSProperties } from 'react'
 import { CARDS, HEROES, getCard, type Timbre } from './game/aethra/cards.ts'
 import { createMatch, restoreMatch, type Match } from './game/aethra/engine.ts'
@@ -106,7 +106,10 @@ function DeckEditor({ profile, onSave, onBack }: { profile: Profile; onSave: (p:
       value={query} onChange={e => setQuery(e.target.value)} /></div>
     <div className="as-catalog">
       {catalog.map(c => <article className="as-catalog-card" key={c.id} data-timbre={c.timbre}>
-        <div className="as-card-emblem"><AethraSigil timbre={c.timbre} /><span>{c.cost}</span></div>
+        <div className={'as-card-emblem' + (cardVisual(c.id) ? ' has-art' : '')}>
+          {cardVisual(c.id) ? <AethraCardArt card={c} loading="lazy" /> : <AethraSigil timbre={c.timbre} />}
+          <span className="as-card-cost">{c.cost}</span>
+        </div>
         <div><small>{({ unit: 'Lacaio', spell: 'Feitiço', weapon: 'Arma', scenario: 'Cenário', hero: 'Herói' })[c.kind]} · {c.timbre}</small>
           <h4>{c.name}</h4><p>{c.text}</p>{c.convergence && <p>Convergência · {c.convergence}</p>}</div>
         <div className="as-stepper"><button aria-label={'Remover ' + c.name} disabled={!count(draft.deck, c.id)} onClick={() => change(c.id, false)}>−</button>
