@@ -2,6 +2,8 @@
 
 O lobby abre em **Duelo de Timbres**, o modo Aethra. Escolha o nível da IA, monte um deck no acervo e retome a partida salva neste navegador. O botão **Nexus clássico** mantém o jogo anterior disponível com seu próprio armazenamento.
 
+No Aethra, uma unidade pronta pode atacar ao ser arrastada até um inimigo destacado. Soltar fora de um alvo válido ou cancelar o gesto não executa o ataque. Também é possível tocar na unidade e depois no alvo; o ataque ao Herói continua respeitando o bloqueio da coluna oposta.
+
 O modo Aethra usa 16 cartas por deck, até duas cópias de cada carta e até dois Timbres. A abertura garante um Lacaio de custo 1. A Reserva acumula até 2 Ekhon e pode pagar Feitiços. A cada 5 pontos de Ekhon pagos, o jogador sofre 1 de Desgaste, desde que o pagamento não seja letal. As regras e a IA estão em `src/game/aethra/`.
 
 Na revisão local de equilíbrio, o Contrafluxo concede 1 Ekhon adicional a quem joga em segundo nos três primeiros turnos próprios. Cenários custam 1 Ekhon.

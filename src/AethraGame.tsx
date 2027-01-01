@@ -8,6 +8,7 @@ import { AethraSigil } from './AethraSigil.tsx'
 import { PreviewMotion, useHandCardDrag } from './PreviewMotion.tsx'
 import { AethraCombatMotion, AethraDrawMotion, COMBAT_DURATION, IMPACT_AT, REDUCED_DURATION, SPELL_REVEAL } from './AethraMotion.tsx'
 import { isReducedMotion } from './motion.ts'
+import { useAttackDrag } from './useAttackDrag.ts'
 import './aethra-game.css'
 
 type Difficulty = 'easy' | 'normal' | 'hard'
@@ -240,6 +241,12 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
   const display = combat && !combat.landed ? combat.before : match
   const human = match.active === 'player' && !match.finished && !combat && !draw.length
   const actions = human ? legalActions(match) : []
+  const attackDrag = useAttackDrag({
+    enabled: human && !busy.current && !preview && !paymentChoice && !convergenceChoice && draggingHand === null,
+    onStart: slot => { focusTarget.current = false; setSelection({ kind: 'attack', slot }) },
+    onDrop: dropAttack,
+    onCancel: cancelAttack,
+  })
   const endReady = human && actions.length === 1 && actions[0]?.kind === 'end'
   const finishDraw = useCallback(() => setDraw([]), [])
   useEffect(() => () => { timers.current.forEach(window.clearTimeout); timers.current = [] }, [])
@@ -456,6 +463,19 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
     else perform(action)
     return true
   }
+  function cancelAttack(slot: number) {
+    setSelection(current => current?.kind === 'attack' && current.slot === slot ? null : current)
+  }
+  function dropAttack(slot: number, x: number, y: number) {
+    if (!human || busy.current || preview || paymentChoice || convergenceChoice) { cancelAttack(slot); return }
+    const action = actions.find(a => {
+      if (a.kind !== 'attack' || a.slot !== slot) return false
+      const rect = rectFor(a.target)
+      return rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
+    })
+    if (action) perform(action)
+    else cancelAttack(slot)
+  }
   function dropCard(hand: number, x: number, y: number) {
     if (!human) return false
     const contains = (r: DOMRect | null | undefined) => Boolean(r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)
@@ -511,7 +531,9 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
               (valid ? ', alvo válido. ' + forecast?.label : '')}
             aria-pressed={ready ? selected : undefined}
             aria-disabled={!unit && !valid} tabIndex={unit || valid ? 0 : -1}
+            {...attackDrag.bind(slot, ready)}
             onClick={event => {
+              if (attackDrag.suppressClick(event)) return
               if (chooseTarget(target, event.detail === 0)) return
               if (ready) { focusTarget.current = event.detail === 0; setSelection(selected ? null : { kind: 'attack', slot }); return }
               if (unit) read(unit.card, '[data-combat-anchor="' + anchor(target) + '"]', undefined, target)
@@ -554,7 +576,20 @@ export default function AethraGame({ initialMatch, onExit, onSave, difficulty = 
   const scenario = display.scenario ? getCard(display.scenario.card) : null
   const reserveAfter = human ? Math.min(RESERVE_LIMIT, match.sides.player.reserve + match.sides.player.energy) : player.reserve
   const stored = reserveAfter - player.reserve
+  const attackAim = attackDrag.aim
+  const hoveredAttack = attackAim && actions.find(a => {
+    if (a.kind !== 'attack' || a.slot !== attackAim.slot) return false
+    const rect = rectFor(a.target)
+    return rect && attackAim.x >= rect.left && attackAim.x <= rect.right && attackAim.y >= rect.top && attackAim.y <= rect.bottom
+  })
+  const attackTarget = hoveredAttack && hoveredAttack.kind === 'attack' ? rectFor(hoveredAttack.target) : null
+  const aimX = attackTarget ? attackTarget.left + attackTarget.width / 2 : attackAim?.x
+  const aimY = attackTarget ? attackTarget.top + attackTarget.height / 2 : attackAim?.y
   return <div className="aethra-game">
+    {attackAim && <svg className={'ag-attack-guide' + (attackTarget ? ' valid' : '')} aria-hidden="true">
+      <line x1={attackAim.origin.x} y1={attackAim.origin.y} x2={aimX} y2={aimY} />
+      <circle cx={aimX} cy={aimY} r="16" />
+    </svg>}
     <header className="topbar"><div className="top-inner">
       <div className="brand"><AethraSigil timbre="Luminoso" /><span>AETHRA<span>CARD GAME</span></span></div>
       <nav aria-label="Jogo"><button type="button" className="quiet" onClick={onExit}>← Lobby</button></nav>
