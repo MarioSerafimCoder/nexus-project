@@ -1,6 +1,24 @@
 import { expect, test } from '@playwright/test'
 import { createMatch } from '../src/game/aethra/engine.ts'
 
+test('controles ficam abaixo da mão no celular e acima no desktop', async ({ page }) => {
+  const match = createMatch(() => .25, { first: 'player' })
+  await page.addInitScript(state => localStorage.setItem('aethra-match-v1', JSON.stringify({ match: state, difficulty: 'normal' })), match)
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Continuar partida' }).click()
+    const hand = await page.locator('.hand-panel').boundingBox()
+    const controls = await page.locator('.arena-bottom').boundingBox()
+    expect(hand && controls).toBeTruthy()
+    if (!hand || !controls) throw new Error('Layout indisponível')
+    if (viewport.width < 650) expect(hand.y + hand.height).toBeLessThanOrEqual(controls.y + 1)
+    else expect(controls.y + controls.height).toBeLessThanOrEqual(hand.y + 1)
+    await expect(page.getByRole('button', { name: 'Encerrar turno' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+  }
+})
+
 test('mão móvel em leque mantém cartas acessíveis e permite navegar sem cobrir a seleção', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   const match = createMatch(() => .25, { first: 'player' })

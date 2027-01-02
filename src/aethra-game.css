@@ -321,3 +321,30 @@
 .aethra-game .in-match .slot.ag-foe-target {
   filter: drop-shadow(0 0 5px #ffe3a2) drop-shadow(0 0 12px #e3b56780);
 }
+
+/* Keep the controls after the hand in reading order on mobile. */
+.aethra-game .in-match .game-layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+.aethra-game .in-match .arena-panel {
+  grid-column: 1;
+  grid-row: 1;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.aethra-game .in-match .hand-panel { grid-column: 1; grid-row: 3 }
+.aethra-game .in-match .arena-bottom { grid-column: 1; grid-row: 2 }
+
+@media (max-width: 650px) and (orientation: portrait) {
+  .aethra-game .in-match .battlefield {
+    background: linear-gradient(#07112438, #080f2155), url('/aethra/worlds/arena-portrait.webp') center / cover, #101c2c;
+  }
+  .aethra-game .in-match .hand-panel .hand-cards:has(> .hand-card) {
+    padding-bottom: 12px;
+  }
+  .aethra-game .in-match .hand-panel { grid-row: 2 }
+  .aethra-game .in-match .arena-bottom {
+    grid-row: 3;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}

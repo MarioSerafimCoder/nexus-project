@@ -692,26 +692,6 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
             </div>)}
             {display.finished && !inspectingResult && <AethraResult winner={display.winner} onExit={onExit} onInspect={() => setInspectingResult(true)} />}
           </div>
-          <div className="arena-bottom" inert={display.finished && !inspectingResult}>
-            <div className="energy ag-energy" role="img" aria-label={'Ekhon ' + player.energy + ' de ' + energyCapacity +
-              (counterflow ? ', Contrafluxo ativo (+1 Ekhon)' : '') +
-              ', reserva ' + player.reserve + ', desgaste ' + player.wear + ' de ' + WEAR_THRESHOLD}>
-              <span className="energy-label" title={counterflow ? 'Contrafluxo: +1 Ekhon neste turno' : undefined}>{player.energy}<small>/{energyCapacity}</small></span>
-              <span className="pips" aria-hidden="true">{Array.from({ length: energyCapacity }, (_, i) => <span key={i} className={i < player.energy ? 'charged' : 'spent'} />)}</span>
-              <span className="ag-extra" title="Reserva e Desgaste">◇ {player.reserve}/{RESERVE_LIMIT} · {player.wear}/{WEAR_THRESHOLD}</span>
-            </div>
-            {hero('player')}
-            <div className="player-actions"><div className="turn-panel"><div className="turn-buttons">
-              {display.finished ? inspectingResult && <button ref={resultButton} type="button" className="primary" onClick={() => setInspectingResult(false)}>Ver resultado</button> :
-                <button type="button" className={'primary' + (endReady ? ' ag-end-ready' : '')} disabled={!human} onClick={() => perform({ kind: 'end' })}
-                  aria-label={match.active === 'player' ? 'Encerrar turno' : 'Turno da IA'}>
-                  {match.active === 'player' ? endReady && autoEnd ? 'Encerrando…' : 'Encerrar →' : 'IA ···'}
-                </button>}
-              {human && <span className="ag-reserve-forecast" role="status">
-                Reserva após: {reserveAfter}/{RESERVE_LIMIT}{stored > 0 ? ' (+' + stored + ')' : ''}
-              </span>}
-            </div></div><Deck side="player" /></div>
-          </div>
         </section>
         {!display.finished && <section className="hand-panel" aria-label="Sua mão" aria-busy={Boolean(draw.length)}>
           {(selection || dragPreferred) && <div className="ag-selection" role="status">
@@ -739,6 +719,26 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
             })}
           </div>
         </section>}
+        <div className="arena-bottom" inert={display.finished && !inspectingResult}>
+          <div className="energy ag-energy" role="img" aria-label={'Ekhon ' + player.energy + ' de ' + energyCapacity +
+            (counterflow ? ', Contrafluxo ativo (+1 Ekhon)' : '') +
+            ', reserva ' + player.reserve + ', desgaste ' + player.wear + ' de ' + WEAR_THRESHOLD}>
+            <span className="energy-label" title={counterflow ? 'Contrafluxo: +1 Ekhon neste turno' : undefined}>{player.energy}<small>/{energyCapacity}</small></span>
+            <span className="pips" aria-hidden="true">{Array.from({ length: energyCapacity }, (_, i) => <span key={i} className={i < player.energy ? 'charged' : 'spent'} />)}</span>
+            <span className="ag-extra" title="Reserva e Desgaste">◇ {player.reserve}/{RESERVE_LIMIT} · {player.wear}/{WEAR_THRESHOLD}</span>
+          </div>
+          {hero('player')}
+          <div className="player-actions"><div className="turn-panel"><div className="turn-buttons">
+            {display.finished ? inspectingResult && <button ref={resultButton} type="button" className="primary" onClick={() => setInspectingResult(false)}>Ver resultado</button> :
+              <button type="button" className={'primary' + (endReady ? ' ag-end-ready' : '')} disabled={!human} onClick={() => perform({ kind: 'end' })}
+                aria-label={match.active === 'player' ? 'Encerrar turno' : 'Turno da IA'}>
+                {match.active === 'player' ? endReady && autoEnd ? 'Encerrando…' : 'Encerrar →' : 'IA ···'}
+              </button>}
+            {human && <span className="ag-reserve-forecast" role="status">
+              Reserva após: {reserveAfter}/{RESERVE_LIMIT}{stored > 0 ? ' (+' + stored + ')' : ''}
+            </span>}
+          </div></div><Deck side="player" /></div>
+        </div>
       </div>
       {draw.length > 0 && !combat && <AethraDrawMotion cards={draw} hand={player.hand} onComplete={finishDraw} speed={speed} />}
     </main>
