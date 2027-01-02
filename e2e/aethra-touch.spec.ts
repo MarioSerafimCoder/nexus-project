@@ -148,3 +148,17 @@ test('deslizar a mão lateralmente preserva o atacante selecionado', async ({ pa
   await expect(page.locator('.hand-drag-ghost')).toHaveCount(0)
   expect(await save(page)).toEqual(match)
 })
+
+test('segurar o nome da carta antes de arrastar ainda permite jogar', async ({ page }) => {
+  const { cdp } = await setup(page)
+  const from = await center(page.locator('.ag-hand-card .hand-copy strong'))
+  const to = await center(page.locator('[data-combat-anchor="player-0"]'))
+  await touch(cdp, 'touchStart', [from])
+  // A pausa atravessa o limiar de toque prolongado do navegador.
+  await page.waitForTimeout(750)
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? '')).toBe('')
+  await touch(cdp, 'touchMove', [{ ...from, y: from.y - 26 }])
+  await touch(cdp, 'touchMove', [to])
+  await touch(cdp, 'touchEnd', [])
+  await expect.poll(async () => (await save(page)).sides.player.board[0]?.card).toBe('L06')
+})

@@ -1,6 +1,14 @@
 /* O campo e a mão usam a composição responsiva do Nexus. */
 .aethra-game button { -webkit-tap-highlight-color: transparent }
 .aethra-game { color: #e9e9e1; background: radial-gradient(ellipse at 50% 40%, #1b2b4055, transparent 70%), #080f1d }
+/* Impede que um toque prolongado concorra com o arrasto no Safari. */
+@media (any-pointer: coarse) {
+  .aethra-game {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
 .aethra-game .topbar { background: #091222ed; border-color: #8f79534f }
 .aethra-game .brand { color: #e5d0a1 }
 .aethra-game .brand::before { content: ''; width: 60px; height: 36px; flex: none; background: var(--aethra-logo) center / contain no-repeat; pointer-events: none }

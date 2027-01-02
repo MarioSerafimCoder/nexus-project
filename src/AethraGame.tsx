@@ -659,7 +659,11 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
   const attackTarget = hoveredAttack && hoveredAttack.kind === 'attack' ? rectFor(hoveredAttack.target) : null
   const aimX = attackTarget ? attackTarget.left + attackTarget.width / 2 : attackAim?.x
   const aimY = attackTarget ? attackTarget.top + attackTarget.height / 2 : attackAim?.y
-  return <div className="aethra-game">
+  return <div className="aethra-game" onContextMenu={event => {
+    const pointer = event.nativeEvent
+    if (('pointerType' in pointer && pointer.pointerType === 'touch') ||
+      window.matchMedia('(any-pointer: coarse)').matches) event.preventDefault()
+  }}>
     {attackAim && <svg className={'ag-attack-guide' + (attackTarget ? ' valid' : '')} aria-hidden="true">
       <line x1={attackAim.origin.x} y1={attackAim.origin.y} x2={aimX} y2={aimY} />
       <circle cx={aimX} cy={aimY} r="16" />

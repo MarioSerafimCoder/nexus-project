@@ -1,6 +1,35 @@
 import { expect, test } from '@playwright/test'
 import { createMatch } from '../src/game/aethra/engine.ts'
 
+test('combate bloqueia seleção e menu de contexto em telas de toque', async ({ page, hasTouch, browserName }) => {
+  test.skip(!hasTouch, 'Proteções para telas de toque.')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const match = createMatch(() => .25, { first: 'player' })
+  match.sides.player.hand = ['L06']
+  match.sides.player.board[0] = { card: 'L09', health: 3, ready: true, modifiers: [] }
+  await page.addInitScript(state => localStorage.setItem('aethra-match-v1', JSON.stringify({ match: state, difficulty: 'normal' })), match)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continuar partida' }).tap()
+  const game = page.locator('.aethra-game')
+  await expect(game).toHaveCSS('user-select', 'none')
+  const assertContextMenuBlocked = async (control: ReturnType<typeof page.locator>) => {
+    if (browserName === 'webkit') await expect(control).toHaveCSS('-webkit-user-select', 'none')
+    const allowed = await control.evaluate(element => element.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+    ))
+    expect(allowed).toBe(false)
+  }
+  await assertContextMenuBlocked(page.locator('.ag-hand-card .hand-copy strong'))
+  await assertContextMenuBlocked(page.locator('.slot.ready .stats span').first())
+  await page.locator('.ag-hand-card').tap()
+  await expect(page.locator('.card-preview')).toBeVisible()
+  await assertContextMenuBlocked(page.locator('.card-preview .card-desc'))
+  await page.getByRole('button', { name: 'Fechar', exact: true }).tap()
+  await expect(page.locator('.card-preview')).toHaveCount(0)
+  await page.locator('.slot.ready').tap()
+  await expect(page.locator('.ag-selection')).toContainText('Escolha o alvo destacado')
+})
+
 test('iPhone em retrato com altura reduzida mantém cabeçalho, campo e turno acessíveis', async ({ page, browserName }) => {
   test.skip(browserName !== 'webkit', 'Regressão de viewport no WebKit móvel.')
   await page.setViewportSize({ width: 320, height: 480 })
