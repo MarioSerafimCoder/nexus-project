@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
+import { listenForGestureInterruption } from './motion.ts'
 
 type Options = {
   enabled: boolean
@@ -29,6 +30,7 @@ export function useAttackDrag(options: Options) {
   }
 
   useEffect(() => { if (!options.enabled) cancel() }, [options.enabled])
+  useEffect(() => listenForGestureInterruption(() => cancel()), [])
   useEffect(() => () => {
     const start = gesture.current
     gesture.current = null

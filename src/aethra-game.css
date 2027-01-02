@@ -419,3 +419,12 @@
     height: clamp(108px, 20dvh, 138px);
   }
 }
+
+@media (max-width: 650px) and (max-height: 530px) and (orientation: portrait) {
+  .aethra-game .in-match .game-layout { min-height: 420px }
+  .aethra-game .in-match .arena-top { padding-block: 4px }
+  .aethra-game .in-match .core { width: 44px; height: 44px }
+  .aethra-game .ag-scenario { padding-block: 0 }
+  .aethra-game .in-match .hand-panel .hand-cards:has(> .hand-card) { padding-block: 12px 8px }
+  .aethra-game .in-match .hand-panel .hand-cards .hand-card { height: clamp(90px, 18dvh, 96px) }
+}

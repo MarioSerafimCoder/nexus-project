@@ -1,6 +1,36 @@
 import { expect, test } from '@playwright/test'
 import { createMatch } from '../src/game/aethra/engine.ts'
 
+test('iPhone em retrato com altura reduzida mantém cabeçalho, campo e turno acessíveis', async ({ page, browserName }) => {
+  test.skip(browserName !== 'webkit', 'Regressão de viewport no WebKit móvel.')
+  await page.setViewportSize({ width: 320, height: 480 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const match = createMatch(() => .25, { first: 'player' })
+  match.sides.player.hand = ['L06', 'F02', 'L02', 'L03', 'A02', 'C02', 'L04', 'L05']
+  match.sides.player.board[0] = { card: 'L09', health: 3, ready: true, modifiers: [] }
+  match.sides.opponent.board[0] = { card: 'L06', health: 2, ready: false, modifiers: [] }
+  match.scenario = { card: 'C05', owner: 'opponent', expiresOn: 3 }
+  await page.addInitScript(state => localStorage.setItem('aethra-match-v1', JSON.stringify({ match: state, difficulty: 'normal' })), match)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continuar partida' }).tap()
+  const attacker = page.locator('[data-combat-anchor="player-0"]')
+  const target = page.locator('[data-combat-anchor="opponent-0"]')
+  const end = page.getByRole('button', { name: 'Encerrar turno' })
+  for (const control of [page.getByRole('button', { name: /Lobby/ }), attacker, target, end]) {
+    const geometry = await control.evaluate(element => {
+      const { left, top, width, height } = element.getBoundingClientRect()
+      return { height, hit: element.contains(document.elementFromPoint(left + width / 2, top + height / 2)) }
+    })
+    expect(geometry.hit, String(control)).toBe(true)
+    expect(geometry.height, String(control)).toBeGreaterThanOrEqual(40)
+  }
+  await attacker.tap()
+  await target.tap()
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aethra-match-v1')!).match.sides.opponent.board[0])).toBeNull()
+  await end.tap()
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aethra-match-v1')!).match.sides.opponent.turns)).toBe(1)
+})
+
 test('controles ficam abaixo da mão no celular e acima no desktop', async ({ page }) => {
   const match = createMatch(() => .25, { first: 'player' })
   await page.addInitScript(state => localStorage.setItem('aethra-match-v1', JSON.stringify({ match: state, difficulty: 'normal' })), match)

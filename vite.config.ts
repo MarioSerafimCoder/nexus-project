@@ -46,6 +46,12 @@ function offlineAssets(): Plugin {
 const CACHE = ${JSON.stringify('nexus-' + build)};
 const FILES = ${JSON.stringify(files)};
 const CARD_ART = ${JSON.stringify([...cardPaths])};
+async function navigate(request) {
+  const online = await fetch(request).catch(() => undefined);
+  if (online && online.status < 500) return online;
+  const cached = await caches.match('/', { cacheName: CACHE });
+  return cached || online || Response.error();
+}
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
 });
@@ -58,7 +64,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.open(CACHE).then(cache => cache.match('/'))));
+    event.respondWith(navigate(event.request));
   } else if (CARD_ART.includes(url.pathname)) {
     event.respondWith(caches.open(CACHE).then(async cache => {
       const hit = await cache.match(url.pathname);

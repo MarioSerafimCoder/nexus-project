@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import { TargetGuide } from './TargetGuide.tsx'
-import { isReducedMotion as reducedMotion } from './motion.ts'
+import { isReducedMotion as reducedMotion, listenForGestureInterruption } from './motion.ts'
 import './preview-motion.css'
 
 type Drop = (x: number, y: number) => boolean
@@ -47,6 +47,22 @@ export function PreviewMotion({ sourceSelector, label, playable, onConfirm, onCl
   const closing = useRef(false)
   const [dragging, setDragging] = useState(false)
   const findSource = () => document.querySelector<HTMLElement>(sourceSelector)
+
+  useEffect(() => {
+    if (!protectActivePointer) return
+    return listenForGestureInterruption(() => {
+      const start = gesture.current
+      const button = card.current
+      if (!start || !button) return
+      gesture.current = null
+      suppressClick.current = true
+      setDragging(false)
+      onDragChange?.(false)
+      if (button.hasPointerCapture(start.id)) button.releasePointerCapture(start.id)
+      button.style.transform = ''
+      button.style.removeProperty('--drag-shadow')
+    })
+  }, [protectActivePointer, onDragChange])
 
   useLayoutEffect(() => {
     const modal = dialog.current
@@ -222,6 +238,7 @@ export function useHandCardDrag({ enabled, protectActivePointer = false, onTap, 
     moved: boolean; canScrollHorizontally: boolean } | null>(null)
   const ghost = useRef<{ layer: HTMLDivElement; card: HTMLElement; animation: Animation | null; source: HTMLButtonElement; visibility: string } | null>(null)
   const suppressClick = useRef(false)
+  const stopListening = useRef<(() => void) | null>(null)
 
   function clearGhost() {
     const current = ghost.current
@@ -232,7 +249,14 @@ export function useHandCardDrag({ enabled, protectActivePointer = false, onTap, 
     ghost.current = null
   }
 
+  function clearGesture() {
+    gesture.current = null
+    stopListening.current?.()
+    stopListening.current = null
+  }
+
   useEffect(() => () => {
+    stopListening.current?.()
     const current = ghost.current
     if (!current) return
     current.animation?.cancel()
@@ -268,6 +292,18 @@ export function useHandCardDrag({ enabled, protectActivePointer = false, onTap, 
       rect: source.getBoundingClientRect(), angle: angleOf(source), moved: false, canScrollHorizontally,
     }
     if (enabled) source.setPointerCapture(event.pointerId)
+    if (enabled && protectActivePointer) {
+      stopListening.current?.()
+      stopListening.current = listenForGestureInterruption(() => {
+        const start = gesture.current
+        if (!start) return
+        clearGesture()
+        suppressClick.current = true
+        if (start.source.hasPointerCapture(start.id)) start.source.releasePointerCapture(start.id)
+        if (start.moved) onDragChange?.(false)
+        clearGhost()
+      })
+    }
   }
 
   function onPointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
@@ -321,7 +357,7 @@ export function useHandCardDrag({ enabled, protectActivePointer = false, onTap, 
   function onPointerUp(event: ReactPointerEvent<HTMLButtonElement>) {
     const start = gesture.current
     if (protectActivePointer && (!start || start.id !== event.pointerId)) return
-    gesture.current = null
+    clearGesture()
     if (!start || start.id !== event.pointerId || !start.moved) return
     onDragChange?.(false)
     suppressClick.current = true
@@ -331,7 +367,7 @@ export function useHandCardDrag({ enabled, protectActivePointer = false, onTap, 
 
   function onPointerCancel(event: ReactPointerEvent<HTMLButtonElement>) {
     if (protectActivePointer && gesture.current?.id !== event.pointerId) return
-    gesture.current = null
+    clearGesture()
     onDragChange?.(false)
     suppressClick.current = true
     returnGhost()

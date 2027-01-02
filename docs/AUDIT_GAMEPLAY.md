@@ -29,3 +29,13 @@ Na versão auditada, a IA Normal realizou 436 ações em 148 turnos encerrados. 
 ## Verificação e limites
 
 Os testes cobrem sequência, pausa, retomada, informações ocultas, alvos e a mão móvel. A interface foi verificada em Chromium e WebKit emulados e em desktop. A percepção de fluidez em aparelhos físicos ainda precisa de avaliação com jogadores.
+
+## Auditoria de iOS
+
+| Cenário | Defeito reproduzido | Correção |
+| --- | --- | --- |
+| WebKit em retrato, 320 × 480, com oito cartas, unidades e cenário ativo | O tamanho mínimo da mesa forçava rolagem e tirava o cabeçalho e o acesso ao lobby da área visível ao entrar no combate. | A mão e os retratos ocupam menos altura nessas telas. Alvos, lobby e botão de turno ficam acessíveis. |
+| WebKit com arrasto em curso e evento de ocultação da página | A mira ou representação da carta podia permanecer ativa e aceitar uma soltura após a interrupção. | A interface cancela o gesto ao ocultar a página, sair dela, perder o foco ou girar a tela. |
+| WebKit com partida salva e resposta HTTP 503 ao recarregar | A tela de erro impedia retomar a partida armazenada. | O service worker já ativo abre a versão em cache em caso de falha de rede ou resposta 5xx. |
+
+O Playwright em Windows exercita o motor WebKit e toques simples. Os testes de interrupção usam eventos de ponteiro e simulam a ocultação. Arrasto nativo no Safari de um iPhone físico, suspensão do app pelo iOS e abertura pelo ícone da tela inicial precisam de verificação no próprio aparelho.

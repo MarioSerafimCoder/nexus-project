@@ -176,3 +176,72 @@ test('toques no atacante e no alvo continuam funcionando no celular', async ({ p
   await anchor(page, 'opponent-0').tap()
   await expect.poll(async () => (await saved(page)).sides.opponent.board[0]).toBeNull()
 })
+
+test('interromper a página cancela a mira e permite atacar por toque', async ({ page, browserName }) => {
+  test.skip(browserName !== 'webkit', 'Auditoria de interrupção no WebKit com perfil de iPhone.')
+  const match = matchWithAttacker()
+  match.sides.opponent.board[0] = { card: 'L06', health: 2, ready: false, modifiers: [] }
+  await resume(page, match)
+  const attacker = anchor(page, 'player-0')
+  const target = anchor(page, 'opponent-0')
+  const from = await point(attacker)
+  const to = await point(target)
+  // WebKit exposes actual taps but no touch-move transport. Run the shared
+  // pointer handlers with mouse input, then resume with a touchscreen tap.
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(to.x, to.y, { steps: 3 })
+  await expect(page.locator('.ag-attack-guide')).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })))
+  await expect(page.locator('.ag-attack-guide')).toHaveCount(0)
+  await page.mouse.up()
+  expect(await saved(page)).toEqual(match)
+  await attacker.tap()
+  await expect(target).toHaveClass(/target/)
+  await target.tap()
+  await expect.poll(async () => (await saved(page)).sides.opponent.board[0]).toBeNull()
+})
+
+for (const source of ['mão', 'prévia'] as const) {
+  test(`interromper o arrasto de carta da ${source} preserva a carta na mão`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'webkit', 'Auditoria de interrupção no WebKit com perfil de iPhone.')
+    const match = matchWithAttacker()
+    match.sides.player.hand = ['L06']
+    match.sides.player.energy = 10
+    await resume(page, match)
+    if (source === 'prévia') await page.locator('.ag-hand-card').tap()
+    const card = page.locator(source === 'mão' ? '.ag-hand-card' : '.card-preview')
+    const from = await point(card)
+    const to = await point(anchor(page, 'player-2'))
+    const dragging = page.locator(source === 'mão' ? '.hand-drag-ghost' : '.card-preview.dragging')
+    await page.mouse.move(from.x, from.y)
+    await page.mouse.down()
+    await page.mouse.move(to.x, to.y, { steps: 3 })
+    await expect(dragging).toBeVisible()
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })))
+    await expect(dragging).toHaveCount(0)
+    await page.mouse.up()
+    expect(await saved(page)).toEqual(match)
+    if (source === 'mão') await card.tap()
+    await page.locator('.card-preview').tap()
+    await anchor(page, 'player-2').tap()
+    await expect.poll(async () => (await saved(page)).sides.player.board[2]?.card).toBe('L06')
+  })
+}
+
+test('girar o iPhone durante a mira cancela o arrasto', async ({ page, browserName }) => {
+  test.skip(browserName !== 'webkit', 'Auditoria de rotação no WebKit com perfil de iPhone.')
+  const match = matchWithAttacker()
+  await resume(page, match)
+  const from = await point(anchor(page, 'player-0'))
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x, from.y - 25)
+  const guide = page.locator('.ag-attack-guide')
+  await expect(guide).toBeVisible()
+  const portrait = page.viewportSize()!
+  await page.setViewportSize({ width: portrait.height, height: portrait.width })
+  await expect(guide).toHaveCount(0)
+  await page.mouse.up()
+  expect(await saved(page)).toEqual(match)
+})
