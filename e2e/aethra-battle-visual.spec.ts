@@ -19,6 +19,23 @@ test('controles ficam abaixo da mão no celular e acima no desktop', async ({ pa
   }
 })
 
+test('arte vertical cobre a partida do cabeçalho aos controles', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const match = createMatch(() => .25, { first: 'player' })
+  await page.addInitScript(state => localStorage.setItem('aethra-match-v1', JSON.stringify({ match: state, difficulty: 'normal' })), match)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continuar partida' }).click()
+  const game = page.locator('.aethra-game')
+  await expect(game).toHaveCSS('background-image', /arena-mobile\.webp/)
+  await expect(page.locator('.battlefield')).toHaveCSS('background-image', 'none')
+  for (const selector of ['.arena-top', '.hand-panel', '.arena-bottom']) {
+    await expect(page.locator(selector)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  }
+  const box = await game.boundingBox()
+  expect(box).toMatchObject({ x: 0, y: 0, width: 390 })
+  expect(box!.height).toBeGreaterThanOrEqual(844)
+})
+
 test('mão móvel em leque mantém cartas acessíveis e permite navegar sem cobrir a seleção', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   const match = createMatch(() => .25, { first: 'player' })

@@ -51,6 +51,29 @@ test('fechar leitura da carta devolve o foco à mão sem jogar', async ({ page }
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aethra-match-v1')!).match.sides.player.hand)).toEqual(['F02'])
 })
 
+test('cartas preservam a identidade enquanto o feitiço resolve', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const match = createMatch(() => .25, { first: 'player' })
+  Object.assign(match.sides.player, { hand: ['F02', 'L06'], energy: 3, capacity: 3 })
+  match.sides.player.board[0] = { card: 'L02', health: getCard('L02').health!, ready: true, modifiers: [] }
+  await page.addInitScript(state => {
+    localStorage.setItem('aethra-match-v1', JSON.stringify({ match: state, difficulty: 'normal' }))
+  }, match)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continuar partida' }).click()
+
+  const cards = page.locator('.ag-hand-card')
+  const readIds = () => cards.evaluateAll(items => items.map(item => item.getAttribute('data-hand-instance')))
+  const before = await readIds()
+  await cards.first().press('Enter')
+  await page.locator('.card-preview').press('Enter')
+  await page.locator('[data-combat-anchor="player-0"]').press('Enter')
+
+  await expect(page.locator('.aethra-cast-sigil')).toBeAttached()
+  expect(await readIds()).toEqual(before)
+  await expect.poll(readIds).toEqual([before[1]])
+})
+
 for (const viewport of [{ width: 320, height: 568 }, { width: 568, height: 320 }]) {
   test(`leitura de carta longa cabe em ${viewport.width}×${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport)

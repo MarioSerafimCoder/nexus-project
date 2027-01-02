@@ -144,6 +144,28 @@ test('retomar uma partida salva não repete ataques já resolvidos', async ({ pa
   expect((await savedMatch(page)).sides.player.health).toBe(15)
 })
 
+test('fechar a leitura do cenário deixa a posição aliada disponível para tocar', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const match = createMatch(() => .25, { first: 'player' })
+  match.scenario = { card: 'C05', owner: 'player', expiresOn: 3 }
+  match.sides.player.hand = ['L06']
+  match.sides.player.energy = 6
+  match.sides.player.capacity = 6
+  await resume(page, match)
+
+  await activate(page.getByRole('button', { name: /Terraço de Claridade/ }))
+  const scenario = page.getByRole('dialog')
+  await expect(scenario.locator('.preview-copy')).toContainText('Terraço de Claridade')
+  await expect(scenario.locator('.preview-copy')).toContainText('Expira no início do segundo turno')
+  await activate(scenario.getByRole('button', { name: 'Fechar', exact: true }))
+  await expect(scenario).toHaveCount(0)
+
+  await activate(page.locator('.ag-hand-card'))
+  await activate(page.locator('.card-preview'))
+  await activate(page.locator('[data-combat-anchor="player-2"]'))
+  await expect.poll(async () => (await savedMatch(page)).sides.player.board[2]?.card).toBe('L06')
+})
+
 test('a IA explica uma ação sem dano', async ({ page }) => {
   const match = createMatch(() => .25, { first: 'opponent' })
   match.sides.opponent.hand = ['A01']

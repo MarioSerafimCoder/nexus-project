@@ -90,24 +90,21 @@
   font: 700 clamp(8px, 2vw, 11px) var(--mono);
   white-space: nowrap;
 }
-.aethra-game .ag-scenario { position: relative; z-index: 2; color: #d8e6d8; font-size: 11px }
-.aethra-game .ag-scenario summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 5px }
+.aethra-game .ag-scenario {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  border: 1px solid #ad986570;
+  border-radius: 5px;
+  color: #f1ead7;
+  background: #0b1729df;
+  font-size: 11px;
+}
 .aethra-game .ag-scenario-art { display: block; width: 29px; height: 20px; overflow: hidden; border: 1px solid #ad9865; border-radius: 4px }
 .aethra-game .in-match .midline:has(.ag-scenario), .aethra-game .in-match .midline:has(.ag-scenario) > .mark { opacity: 1 }
 .aethra-game .ag-equipped-art { position: absolute; top: 2px; left: 2px; width: 25px; height: 33px; overflow: hidden; border: 1px solid #b69a62; border-radius: 4px; background: #101b2c; pointer-events: none }
 .aethra-game .ag-equipped-art small { position: absolute; right: 1px; bottom: 0; color: #f2db9d; background: #101b2ce8; font: 700 9px var(--mono); padding: 0 2px; border-radius: 2px }
-.aethra-game .ag-scenario summary::-webkit-details-marker { display: none }
-.aethra-game .ag-scenario p {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  width: min(240px, 70vw);
-  padding: 10px;
-  border: 1px solid #60786e;
-  border-radius: 6px;
-  background: #152420;
-  line-height: 1.35;
-}
 .aethra-game .midline:has(.ag-scenario) { position: relative }
 .aethra-game .ag-selection {
   position: absolute;
@@ -241,8 +238,7 @@
 .aethra-game .in-match .midline:has(.ag-scenario) { opacity: 1; z-index: 5 }
 .aethra-game .in-match .midline:has(.ag-scenario)::before,
 .aethra-game .in-match .midline:has(.ag-scenario)::after { opacity: .65 }
-.aethra-game .ag-scenario p { z-index: 6; box-shadow: 0 5px 16px #0009; text-align: left }
-.aethra-game .ag-scenario summary:focus-visible { outline: 2px solid #baff98; outline-offset: 3px }
+.aethra-game .ag-scenario:focus-visible { outline: 2px solid #baff98; outline-offset: 3px }
 .aethra-game .in-match .slot:not(.occupied)::after {
   border-color: #93c3b588;
   background: #10242c66;
@@ -382,8 +378,21 @@
 .aethra-game .in-match .arena-bottom { grid-column: 1; grid-row: 2 }
 
 @media (max-width: 650px) and (orientation: portrait) {
+  .aethra-game {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(180deg, #07112470, #07112424 42%, #080f2199),
+      url('/aethra/worlds/arena-mobile.webp') center / cover no-repeat, #101c2c;
+  }
+  body:has(.aethra-match) .aethra-game .topbar {
+    background: linear-gradient(#091222b8, #09122255);
+  }
+  .aethra-game .in-match .arena-top,
+  .aethra-game .in-match .arena-bottom {
+    background: transparent;
+  }
   .aethra-game .in-match .battlefield {
-    background: linear-gradient(#07112438, #080f2155), url('/aethra/worlds/arena-mobile.webp') center / cover, #101c2c;
+    background: transparent;
   }
   .aethra-game .in-match .hand-panel .hand-cards:has(> .hand-card) {
     padding-bottom: 12px;
