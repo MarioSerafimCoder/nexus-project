@@ -218,7 +218,8 @@ type HandDragOptions = {
 
 // Bind these handlers to a hand card to support both tapping and dragging it.
 export function useHandCardDrag({ enabled, protectActivePointer = false, onTap, onDrop, onDragChange }: HandDragOptions) {
-  const gesture = useRef<{ x: number; y: number; id: number; source: HTMLButtonElement; rect: DOMRect; angle: number; moved: boolean } | null>(null)
+  const gesture = useRef<{ x: number; y: number; id: number; source: HTMLButtonElement; rect: DOMRect; angle: number;
+    moved: boolean; canScrollHorizontally: boolean } | null>(null)
   const ghost = useRef<{ layer: HTMLDivElement; card: HTMLElement; animation: Animation | null; source: HTMLButtonElement; visibility: string } | null>(null)
   const suppressClick = useRef(false)
 
@@ -259,9 +260,12 @@ export function useHandCardDrag({ enabled, protectActivePointer = false, onTap, 
     clearGhost()
     suppressClick.current = false
     const source = event.currentTarget
+    const hand = source.parentElement
+    const canScrollHorizontally = event.pointerType === 'touch' && Boolean(hand && hand.scrollWidth > hand.clientWidth) &&
+      getComputedStyle(source).touchAction === 'pan-x'
     gesture.current = {
       x: event.clientX, y: event.clientY, id: event.pointerId, source,
-      rect: source.getBoundingClientRect(), angle: angleOf(source), moved: false,
+      rect: source.getBoundingClientRect(), angle: angleOf(source), moved: false, canScrollHorizontally,
     }
     if (enabled) source.setPointerCapture(event.pointerId)
   }
@@ -276,6 +280,8 @@ export function useHandCardDrag({ enabled, protectActivePointer = false, onTap, 
     suppressClick.current = true
     if (!enabled) return
     if (!start.moved) {
+      // The browser can deliver a move before committing to a native scroll.
+      if (start.canScrollHorizontally && Math.abs(dx) >= Math.abs(dy)) return
       start.moved = true
       onDragChange?.(true)
       const layer = document.createElement('div')

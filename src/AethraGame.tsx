@@ -186,7 +186,7 @@ function CardPreview({ preview, playable, cost, reason, payment, targetSummary, 
   const label = [card.name, preview.context, cardText(card), payment?.payment, payment?.wear, payment?.convergence, payment?.effects, targetSummary, reason].filter(Boolean).join('. ')
   return <PreviewMotion sourceSelector={preview.source} label={label} showClose
     playable={playable} onConfirm={onConfirm} onClose={onClose} onDrop={onDrop} targetSelectors={targets}
-    dropAnyDirection={targets.length > 0} protectActivePointer onDragChange={onDragChange}>
+    dropAnyDirection={playable} protectActivePointer onDragChange={onDragChange}>
     {cost !== undefined && <span className="cost">{cost}</span>}
     <span className="preview-art ag-art"><AethraCardArt card={card} /></span>
     <span className="preview-copy">
@@ -538,17 +538,17 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
   }
   function dropAttack(slot: number, x: number, y: number) {
     if (!human || busy.current || preview || paymentChoice || convergenceChoice) { cancelAttack(slot); return }
-    const action = actions.find(a => {
-      if (a.kind !== 'attack' || a.slot !== slot) return false
-      const rect = rectFor(a.target)
-      return rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
-    })
+    const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-combat-anchor]')
+    const action = actions.find(a => a.kind === 'attack' && a.slot === slot &&
+      hit?.dataset.combatAnchor === anchor(a.target))
     if (action) perform(action)
     else cancelAttack(slot)
   }
   function dropCard(hand: number, x: number, y: number) {
     if (!human) return false
     const contains = (r: DOMRect | null | undefined) => Boolean(r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)
+    const hit = document.elementFromPoint(x, y)
+    if (!preview && hit?.closest('.ag-opponent-tools, .ag-scenario, .ag-selection-forecast')) return false
     const options = playOptions(hand)
     const slot = Array.from({ length: SLOT_COUNT }, (_, i) => i).find(i => contains(rectFor({ side: 'player', slot: i })))
     if (slot !== undefined && options.some(a => a.slot === slot)) { selectPlay(hand, undefined, slot); return true }
@@ -653,11 +653,9 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
   const reserveAfter = human ? Math.min(RESERVE_LIMIT, match.sides.player.reserve + match.sides.player.energy) : player.reserve
   const stored = reserveAfter - player.reserve
   const attackAim = attackDrag.aim
-  const hoveredAttack = attackAim && actions.find(a => {
-    if (a.kind !== 'attack' || a.slot !== attackAim.slot) return false
-    const rect = rectFor(a.target)
-    return rect && attackAim.x >= rect.left && attackAim.x <= rect.right && attackAim.y >= rect.top && attackAim.y <= rect.bottom
-  })
+  const aimHit = attackAim && document.elementFromPoint(attackAim.x, attackAim.y)?.closest<HTMLElement>('[data-combat-anchor]')
+  const hoveredAttack = attackAim && actions.find(a => a.kind === 'attack' && a.slot === attackAim.slot &&
+    aimHit?.dataset.combatAnchor === anchor(a.target))
   const attackTarget = hoveredAttack && hoveredAttack.kind === 'attack' ? rectFor(hoveredAttack.target) : null
   const aimX = attackTarget ? attackTarget.left + attackTarget.width / 2 : attackAim?.x
   const aimY = attackTarget ? attackTarget.top + attackTarget.height / 2 : attackAim?.y

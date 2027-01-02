@@ -70,6 +70,47 @@ test.describe('ataque por arrasto touch nativo Chromium', () => {
     })
   })
 
+  test('soltar sobre o histórico aberto não ataca a unidade coberta', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const match = matchWithAttacker()
+    match.sides.opponent.board[3] = { card: 'L06', health: 2, ready: false, modifiers: [] }
+    const history = [{ kind: 'play', turn: 1, title: 'Lacaio adversário', detail: 'O Lacaio entrou na quarta posição',
+      effects: ['O Lacaio ocupa a quarta posição', 'A próxima ação pode escolher outro alvo'] }]
+    await page.addInitScript(({ key, match, history }) => {
+      localStorage.setItem(key, JSON.stringify({ match, difficulty: 'normal', history }))
+    }, { key, match, history })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Continuar partida' }).tap()
+    const historyButton = page.locator('.ag-opponent-history > summary')
+    await historyButton.tap()
+    const cdp = await page.context().newCDPSession(page)
+    const attacker = anchor(page, 'player-0')
+    const target = anchor(page, 'opponent-3')
+    const [unit, panel] = await Promise.all([target.boundingBox(), page.locator('.ag-opponent-history ol').boundingBox()])
+    if (!unit || !panel) throw new Error('Unidade ou histórico fora da tela')
+    const to = {
+      x: (Math.max(unit.x, panel.x) + Math.min(unit.x + unit.width, panel.x + panel.width)) / 2,
+      y: (Math.max(unit.y, panel.y) + Math.min(unit.y + unit.height, panel.y + panel.height)) / 2,
+      id: 1,
+    }
+    expect(await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest('.ag-opponent-history ol')), to)).toBe(true)
+    const from = await point(attacker)
+    await touch(cdp, 'touchStart', [from])
+    await touch(cdp, 'touchMove', [{ ...from, y: from.y - 18 }])
+    await touch(cdp, 'touchMove', [to])
+    await touch(cdp, 'touchEnd', [])
+    expect(await saved(page)).toEqual(match)
+    await historyButton.press('Enter')
+    await expect(page.locator('.ag-opponent-history')).not.toHaveAttribute('open', '')
+    const exposed = await point(target)
+    expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('[data-combat-anchor]')?.getAttribute('data-combat-anchor'), exposed)).toBe('opponent-3')
+    await drag(cdp, attacker, target, async () => {
+      await expect(attacker).toHaveAttribute('data-attack-dragging', 'true')
+    })
+    await expect.poll(async () => (await saved(page)).sides.opponent.board[3]).toBeNull()
+  })
+
   test('Herói bloqueado pela coluna não recebe ataque; novo arrasto contra a unidade funciona', async ({ page }) => {
     const match = matchWithAttacker()
     match.sides.opponent.board[0] = { card: 'L06', health: 2, ready: false, modifiers: [] }

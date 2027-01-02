@@ -13,14 +13,16 @@ async function center(locator: Locator): Promise<Point> {
 async function touch(cdp: CDPSession, type: string, points: Point[]) {
   await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points })
 }
-async function setup(page: Page) {
+async function setup(page: Page, card = 'L06', scrollingHand = false) {
   const match = createMatch(() => .25, { first: 'player' })
-  Object.assign(match.sides.player, { hand: ['L06'], energy: 10, capacity: 10, reserve: 0, wear: 0, turns: 3 })
+  Object.assign(match.sides.player, { hand: scrollingHand ? Array<string>(8).fill(card) : [card],
+    energy: 10, capacity: 10, reserve: 0, wear: 0, turns: 3 })
+  if (scrollingHand) match.sides.player.board[0] = { card: 'L09', health: 3, ready: true, modifiers: [] }
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(({ key, match }) => localStorage.setItem(key, JSON.stringify({ match, difficulty: 'normal' })), { key, match })
   await page.goto('/')
   await page.getByRole('button', { name: 'Continuar partida' }).tap()
-  await expect(page.locator('[data-hand-drag]')).toHaveCount(1)
+  await expect(page.locator('[data-hand-drag]')).toHaveCount(match.sides.player.hand.length)
   const cdp = await page.context().newCDPSession(page)
   return { match, cdp }
 }
@@ -106,4 +108,43 @@ test('prévia aceita destino abaixo e lateral ao dedo, sem rota de mouse', async
   await touch(cdp, 'touchMove', [target])
   await touch(cdp, 'touchEnd', [])
   await expect.poll(async () => (await save(page)).sides.player.board[3]?.card).toBe('L06')
+})
+
+for (const card of ['A02', 'C02']) {
+  test(`prévia de ${card} aceita soltar no campo abaixo do dedo`, async ({ page }) => {
+    const { cdp } = await setup(page, card)
+    await page.locator('.hand-cards .ag-hand-card').tap()
+    const preview = page.locator('.card-preview')
+    const from = await center(preview)
+    from.x -= 45
+    from.y -= 85
+    const target = await center(page.locator('[data-combat-anchor="player-3"]'))
+    expect(target.y).toBeGreaterThan(from.y)
+    await touch(cdp, 'touchStart', [from])
+    await touch(cdp, 'touchMove', [{ ...from, x: from.x + 20 }])
+    await touch(cdp, 'touchMove', [target])
+    await touch(cdp, 'touchEnd', [])
+    await expect.poll(async () => (await save(page)).sides.player.hand).toEqual([])
+    const match = await save(page)
+    expect(card === 'A02' ? match.sides.player.weapon?.card : match.scenario?.card).toBe(card)
+  })
+}
+
+test('deslizar a mão lateralmente preserva o atacante selecionado', async ({ page }) => {
+  const { match, cdp } = await setup(page, 'L06', true)
+  await page.locator('[data-combat-anchor="player-0"]').tap()
+  const selection = page.getByText('Escolha o alvo destacado')
+  await expect(selection).toBeVisible()
+  const hand = page.locator('.hand-cards')
+  const box = (await hand.boundingBox())!
+  const point = { x: box.x + box.width - 35, y: box.y + box.height / 2, id: 1 }
+  await touch(cdp, 'touchStart', [point])
+  for (const distance of [4, 10, 20, 45, 75, 150]) {
+    await touch(cdp, 'touchMove', [{ ...point, x: point.x - distance }])
+  }
+  await touch(cdp, 'touchEnd', [])
+  await expect.poll(() => hand.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+  await expect(selection).toBeVisible()
+  await expect(page.locator('.hand-drag-ghost')).toHaveCount(0)
+  expect(await save(page)).toEqual(match)
 })
