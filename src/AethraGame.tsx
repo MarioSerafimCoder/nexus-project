@@ -694,19 +694,24 @@ export default function AethraGame({ initialMatch, initialHistory = [], resumed 
           </div>
         </section>
         {!display.finished && <section className="hand-panel" aria-label="Sua mão" aria-busy={Boolean(draw.length)}>
-          {(selection || dragPreferred) && <div className="ag-selection" role="status">
-            <span>{isPlacement ? 'Escolha uma posição para o Lacaio' : selection ? 'Escolha o alvo destacado' : 'Solte no alvo destacado'}
-              {selectionPayment && <span className="ag-selection-forecast">{selectionPayment.payment} · {selectionPayment.wear}
-                {selectionPayment.convergence ? ' · ' + selectionPayment.convergence : ''}
-                {selectionPayment.effects ? ' · ' + selectionPayment.effects : ''}</span>}</span>
-            {selection && <button type="button" onClick={cancelChoice}>Cancelar</button>}</div>}
-          {player.hand.length > 2 && (handScroll.previous || handScroll.next) && <div className="ag-hand-navigation" aria-label="Navegação da mão">
-            <span>Mão · {player.hand.length} cartas</span>
-            <div>
-              <button type="button" aria-label="Cartas anteriores" disabled={!handScroll.previous} onClick={() => moveHand(-1)}>←</button>
-              <button type="button" aria-label="Próximas cartas" disabled={!handScroll.next} onClick={() => moveHand(1)}>→</button>
-            </div>
-          </div>}
+          <div className="ag-hand-toolbar">
+            {selection || dragPreferred ? <div className="ag-selection">
+              <span className="ag-selection-label" role="status">{isPlacement ? 'Escolha uma posição para o Lacaio' : selection ? 'Escolha o alvo destacado' : 'Solte no alvo destacado'}</span>
+              {selectionPayment && <details className="ag-selection-details">
+                <summary>Detalhes</summary>
+                <span className="ag-selection-forecast">{selectionPayment.payment} · {selectionPayment.wear}
+                  {selectionPayment.convergence ? ' · ' + selectionPayment.convergence : ''}
+                  {selectionPayment.effects ? ' · ' + selectionPayment.effects : ''}</span>
+              </details>}
+              {selection && <button type="button" onClick={cancelChoice}>Cancelar</button>}
+            </div> : <div className="ag-hand-navigation" aria-label="Navegação da mão">
+              <span>Mão · {player.hand.length} cartas</span>
+              {player.hand.length > 2 && (handScroll.previous || handScroll.next) && <div>
+                <button type="button" aria-label="Cartas anteriores" disabled={!handScroll.previous} onClick={() => moveHand(-1)}>←</button>
+                <button type="button" aria-label="Próximas cartas" disabled={!handScroll.next} onClick={() => moveHand(1)}>→</button>
+              </div>}
+            </div>}
+          </div>
           <div className="hand-cards" ref={handRef} onScroll={updateHandScroll} style={{ '--hand-count': player.hand.length } as CSSProperties}>
             {player.hand.map((id, hand) => {
               const playable = playOptions(hand).length > 0

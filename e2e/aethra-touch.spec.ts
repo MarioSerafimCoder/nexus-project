@@ -94,7 +94,10 @@ test('prévia aceita destino abaixo e lateral ao dedo, sem rota de mouse', async
   const { cdp } = await setup(page)
   await page.locator('.hand-cards .ag-hand-card').tap()
   const preview = page.locator('.card-preview')
+  await expect.poll(() => preview.evaluate(element => element.getAnimations().length)).toBe(0)
   const first = await center(preview)
+  first.x -= 45
+  first.y -= 55
   const target = await center(page.locator('[data-combat-anchor="player-3"]'))
   expect(target.y).toBeGreaterThan(first.y)
   expect(target.x).toBeGreaterThan(first.x)

@@ -22,6 +22,8 @@ Na versão auditada, a IA Normal realizou 436 ações em 148 turnos encerrados. 
 - O histórico e a pausa ficam em controles opcionais. O status acessível mantém os detalhes disponíveis para leitores de tela.
 - O intervalo mínimo por ação varia com o tipo e a quantidade de efeitos. Na velocidade normal, vai de 850 a 1.305 ms e na rápida de 520 a 815 ms. Animações mais longas ainda precisam terminar antes da próxima ação.
 - No celular, a mão forma um leque. Quando as cartas excedem a largura disponível, a mão pode ser deslizada ou navegada pelos controles.
+- Em retrato, a arena usa a ilustração vertical fornecida. A barra da mão mantém a altura durante a seleção e as previsões ficam fora dos retratos.
+- Os controles de pausa e histórico da IA ficam acima do campo em retrato, deixando os Lacaios adversários acessíveis ao toque.
 - A retomada preserva a partida e o histórico. As regras, os valores das cartas e a escolha de ações da IA permanecem iguais.
 
 ## Verificação e limites

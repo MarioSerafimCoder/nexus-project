@@ -108,6 +108,29 @@ test('pausar a IA impede a próxima ação e retomar conclui o turno', async ({ 
   await expect(history).toContainText(getCard('L06').name)
 })
 
+test('pausa e histórico ficam acima dos alvos em 320×568', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const match = attackMatch()
+  const history = [{ kind: 'attack', turn: 1, title: 'A IA atacou', detail: 'Alvo: Herói', effects: [] }]
+  await page.addInitScript(state => localStorage.setItem('aethra-match-v1', JSON.stringify(state)),
+    { match, history, difficulty: 'normal' })
+  await page.goto('/')
+  await activate(page.getByRole('button', { name: 'Continuar partida' }))
+  const pause = page.getByRole('button', { name: 'Pausar IA' })
+  const tools = page.locator('.ag-opponent-tools')
+  const field = page.locator('.battlefield')
+  const toolBox = await tools.boundingBox(), fieldBox = await field.boundingBox()
+  expect(toolBox && fieldBox).toBeTruthy()
+  if (!toolBox || !fieldBox) throw new Error('Layout indisponível')
+  expect(toolBox.y + toolBox.height).toBeLessThanOrEqual(fieldBox.y)
+  await activate(pause)
+  const historyButton = page.locator('.ag-opponent-history summary')
+  await activate(historyButton)
+  await expect(page.locator('.ag-opponent-history ol')).toBeVisible()
+  await activate(historyButton)
+  await activate(page.getByRole('button', { name: 'Retomar IA' }))
+})
+
 test('retomar uma partida salva não repete ataques já resolvidos', async ({ page }) => {
   const match = attackMatch()
   match.sides.opponent.board[1]!.ready = false

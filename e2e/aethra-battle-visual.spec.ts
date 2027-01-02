@@ -85,3 +85,71 @@ test('posições vazias mostram números e distinguem alvos válidos', async ({ 
   const target = page.locator('.ag-slot-main.target:not(.occupied) .slot-cross').first()
   await expect(target).toContainText('＋')
 })
+
+test('selecionar ataque mantém as unidades legíveis em tela pequena', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  const match = createMatch(() => .25, { first: 'player' })
+  match.sides.player.hand = ['F02', 'L03', 'L04', 'A02', 'C02', 'L05', 'F03']
+  match.sides.player.board[0] = { card: 'L09', health: 3, ready: true, modifiers: [] }
+  match.sides.opponent.board[0] = { card: 'L06', health: 2, ready: false, modifiers: [] }
+  await page.addInitScript(state => localStorage.setItem('aethra-match-v1', JSON.stringify({ match: state, difficulty: 'normal' })), match)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continuar partida' }).click()
+  await page.locator('[data-combat-anchor="player-0"]').click()
+  await expect(page.locator('.ag-selection')).toBeVisible()
+  for (const anchor of ['player-0', 'opponent-0']) {
+    const unit = await page.locator(`[data-combat-anchor="${anchor}"]`).boundingBox()
+    expect(unit?.height, `${anchor} deve manter espaço para a arte`).toBeGreaterThanOrEqual(65)
+  }
+  await page.locator('[data-combat-anchor="opponent-0"]').click()
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('aethra-match-v1')!).match.sides.opponent.board[0])).toBeNull()
+})
+
+test('previsões de ataque não cobrem os retratos', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const match = createMatch(() => .25, { first: 'player' })
+  match.sides.player.board[0] = { card: 'L09', health: 3, ready: true, modifiers: [] }
+  match.sides.opponent.board[0] = { card: 'L06', health: 2, ready: false, modifiers: [] }
+  await page.addInitScript(state => localStorage.setItem('aethra-match-v1', JSON.stringify({ match: state, difficulty: 'normal' })), match)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Continuar partida' }).click()
+  await page.locator('[data-combat-anchor="player-0"]').click()
+  const overlaps = await page.evaluate(() => {
+    const portraits = [...document.querySelectorAll('.unit-art, .core-art')].map(el => el.getBoundingClientRect())
+    return [...document.querySelectorAll('.ag-target-forecast')].some(el => {
+      const style = getComputedStyle(el), r = el.getBoundingClientRect()
+      if (style.display === 'none' || style.visibility === 'hidden' || !r.width || !r.height) return false
+      return portraits.some(p => Math.min(r.right, p.right) - Math.max(r.left, p.left) > 3 &&
+        Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top) > 3)
+    })
+  })
+  expect(overlaps).toBe(false)
+})
+
+for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+  test(`seleção e cancelamento mantêm alvos no lugar em ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    const match = createMatch(() => .25, { first: 'player' })
+    match.sides.player.board[0] = { card: 'L09', health: 3, ready: true, modifiers: [] }
+    match.sides.opponent.board[0] = { card: 'L06', health: 2, ready: false, modifiers: [] }
+    await page.addInitScript(state => localStorage.setItem('aethra-match-v1', JSON.stringify({ match: state, difficulty: 'normal' })), match)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Continuar partida' }).click()
+    await expect(page.locator('.ag-hand-toolbar')).toBeVisible()
+    const target = page.locator('[data-combat-anchor="opponent-0"]')
+    const before = await target.boundingBox()
+    await page.locator('[data-combat-anchor="player-0"]').click()
+    await expect(page.locator('.ag-selection')).toBeVisible()
+    const selected = await target.boundingBox()
+    await page.getByRole('button', { name: 'Cancelar' }).click()
+    const canceled = await target.boundingBox()
+    expect(before && selected && canceled).toBeTruthy()
+    if (!before || !selected || !canceled) throw new Error('Alvo indisponível')
+    for (const box of [selected, canceled]) {
+      expect(Math.abs(box.x - before.x)).toBeLessThanOrEqual(1)
+      expect(Math.abs(box.y - before.y)).toBeLessThanOrEqual(1)
+      expect(Math.abs(box.width - before.width)).toBeLessThanOrEqual(1)
+      expect(Math.abs(box.height - before.height)).toBeLessThanOrEqual(1)
+    }
+  })
+}
